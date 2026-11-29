@@ -85,12 +85,13 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 
 ## 10. Trạng thái & việc tiếp theo
 - Đã có: Reading/Listening/Writing, Cambridge/Gateway/General, Placement, Exam Levels, Admin, Analytics, AI, Zalo login, CI/CD cPanel.
-- Navbar: đã gom điều hướng chính thành Tests, Games, Submissions, Reports; mục Games hiện disabled với nhãn `Coming soon` trong `frontend/src/shared/components/AdminNavbar.jsx`.
-- Việc tiếp theo: Khi tính năng Games có route và quyền truy cập, enable mục Games trên desktop/mobile, nối route, bỏ trạng thái disabled/`Coming soon` và cập nhật navbar tests.
+- Games: đã có thư viện trò chơi theo IX, Gateway, Prepare, Orange (KET/PET/Flyers/Movers/Starters), General tại `/games`; game đầu tiên Weather Memory Match (Orange/Starters) đã chuyển sang React. Navbar Games đã được nối route cho giáo viên và học sinh.
+- Việc tiếp theo: Bổ sung game vào `frontend/src/domains/games/gameCatalog.js`; mỗi game mới cần có level, trang React và test tương ứng.
 
 ## 11. Nhật ký phiên
 - 2026-11-28: Tạo skill.md ban đầu.
 - 2026-11-28: Thêm hướng dẫn Copilot tự đọc project context, làm rõ Git sync và thay placeholder TODO.
 - 2026-11-28: Ghi nhận breakdown Orange level trong admin usage overview.
 - 2026-11-28: Cho phép giáo viên xem Test activity qua navbar.
-- 2026-11-29: Sắp xếp lại navbar theo Tests/Games/Submissions/Reports; Games đang disabled “Coming soon”, chờ tính năng và route để enable.
+- 2026-11-29: Sắp xếp lại navbar theo Tests/Games/Submissions/Reports; Games mở thư viện trò chơi.
+- 2026-11-29: Tạo thư viện Games theo level và chuyển Weather Memory Match từ HTML sang React.

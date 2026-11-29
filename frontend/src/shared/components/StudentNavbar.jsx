@@ -470,6 +470,7 @@ const StudentNavbar = () => {
 
   const getPreferredMobileTab = () => {
     const pathname = String(location.pathname || "").toLowerCase();
+    if (pathname.startsWith("/games")) return "games";
     if (pathname.startsWith("/my-feedback")) return "feedback";
     if (pathname.startsWith("/gateway/")) return "gateway";
     if (pathname.startsWith("/cambridge")) return "orange";
@@ -531,9 +532,11 @@ const StudentNavbar = () => {
     pathname.startsWith("/gateway/");
   const isFeedbackCurrent = pathname.startsWith("/my-feedback");
   const isProfileCurrent = pathname.startsWith("/profile");
+  const isGamesCurrent = pathname.startsWith("/games");
 
   const mobileDrawerTabs = [
     { key: "overview", label: "Overview" },
+    { key: "games", label: "Games" },
     { key: "ielts", label: "IX" },
     { key: "gateway", label: "Gateway" },
     { key: "orange", label: "Orange" },
@@ -589,6 +592,7 @@ const StudentNavbar = () => {
       <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
         <div className="studentNavbar__mobileSectionTitle">Quick access</div>
         <div className="studentNavbar__mobileQuickGrid">
+          {renderMobileQuickLink("/games", "Games", "Play English learning games", "cambridge")}
           {renderMobileQuickLink(ixHubPath, "IX", "Open the IX test list", "tests")}
           {renderMobileQuickLink(gatewayHubPath, "Gateway", "Open Gateway to the World tests", "tests")}
           {renderMobileQuickLink(orangeHubPath, "Orange", "Open Orange practice tests", "cambridge")}
@@ -759,7 +763,22 @@ const StudentNavbar = () => {
     </>
   );
 
+  const renderMobileGames = () => (
+    <>
+      <div className="studentNavbar__mobileMenuTop">
+        <div className="studentNavbar__mobileMenuTitle">Games</div>
+        <div className="studentNavbar__mobileMenuHint">
+          Play English games by level.
+        </div>
+      </div>
+      <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
+        {renderMobileQuickLink("/games", "Open Games", "Browse games by level", "cambridge")}
+      </div>
+    </>
+  );
+
   const renderMobileDrawerContent = () => {
+    if (mobileDrawerTab === "games") return renderMobileGames();
     if (mobileDrawerTab === "ielts") return renderMobileIelts();
     if (mobileDrawerTab === "orange") return renderMobileOrange();
     if (mobileDrawerTab === "general") return renderMobileGeneral();
@@ -896,6 +915,15 @@ const StudentNavbar = () => {
           <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
           <span className="studentNavbar__label">{generalDisplayName}</span>
         </Link>
+        <Link
+          to="/games"
+          className={`studentNavbar__link${isGamesCurrent ? " studentNavbar__link--active" : ""}`}
+          title="Games"
+          aria-current={isGamesCurrent ? "page" : undefined}
+        >
+          <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="cambridge" /></span>
+          <span className="studentNavbar__label">Games</span>
+        </Link>
         {examLevels.map((level) => (
           <Link
             key={level.code}
@@ -931,7 +959,7 @@ const StudentNavbar = () => {
 
         <div className="studentNavbar__more" ref={moreDropdownRef}>
           <span
-            className="studentNavbar__moreToggle"
+            className={`studentNavbar__moreToggle${isGamesCurrent ? " studentNavbar__moreToggle--active" : ""}`}
             onClick={() => setMoreDropdownVisible((prev) => !prev)}
             title="More"
           >
@@ -940,6 +968,14 @@ const StudentNavbar = () => {
           </span>
           {moreDropdownVisible && (
             <div className="studentNavbar__menu">
+              <Link
+                to="/games"
+                className="studentNavbar__menuItem"
+                onClick={() => setMoreDropdownVisible(false)}
+              >
+                <span className="studentNavbar__menuItemIcon" aria-hidden="true"><NavIcon name="cambridge" /></span>
+                <span>Games</span>
+              </Link>
               <Link
                 to={ixHubPath}
                 className="studentNavbar__menuItem"

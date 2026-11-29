@@ -12,6 +12,7 @@ const WritingTest = lazy(() => import('../../features/writing/pages/WritingTest'
 const DoReadingTest = lazy(() => import('../../features/reading/pages/DoReadingTest'));
 const DoListeningTest = lazy(() => import('../../features/listening/pages/DoListeningTest'));
 const DoCambridgeTestEntry = lazy(() => import('../../domains/cambridge/shared/pages/DoCambridgeTestEntryPage'));
+const GamesPage = lazy(() => import('../../domains/games/pages/GamesPage'));
 
 export const buildCoreRoutes = ({ isAuthenticated }) => [
   <Route key="login" path="/login" element={<Login />} />,
@@ -32,6 +33,16 @@ export const buildCoreRoutes = ({ isAuthenticated }) => [
     key="select-test"
     path="/select-test"
     element={renderAuthenticated(isAuthenticated, <SelectTest />)}
+  />,
+  <Route
+    key="games-library"
+    path="/games"
+    element={renderAuthenticated(isAuthenticated, <GamesPage />)}
+  />,
+  <Route
+    key="games-play"
+    path="/games/:gameId"
+    element={renderAuthenticated(isAuthenticated, <GamesPage />)}
   />,
   <Route
     key="my-feedback"
