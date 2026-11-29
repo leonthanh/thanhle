@@ -66,11 +66,13 @@ describe('AdminNavbar auth sync', () => {
     await waitFor(() => {
       expect(screen.getByText('Thanh Le')).toBeInTheDocument();
     });
-    expect(screen.getByRole('link', { name: 'Thanh Le' })).toHaveAttribute('href', '/profile');
-    expect(screen.getByText('Admin')).toBeInTheDocument();
+    const accountButton = screen.getByRole('button', { name: 'Thanh Le' });
+    fireEvent.click(accountButton);
+    expect(screen.getByRole('link', { name: 'Profile' })).toHaveAttribute('href', '/profile');
+    expect(screen.getByText('Admin', { exact: true })).toBeInTheDocument();
   });
 
-  test('shows Test activity in the desktop teacher navbar without exposing Admin', async () => {
+  test('shows Test activity under Reports without exposing Admin to teachers', async () => {
     const originalWidth = window.innerWidth;
     window.innerWidth = 1280;
     getStoredUser.mockReturnValue({
@@ -87,6 +89,7 @@ describe('AdminNavbar auth sync', () => {
     );
 
     try {
+      fireEvent.click(await screen.findByRole('button', { name: 'Reports' }));
       const link = await screen.findByRole('link', { name: 'Test activity' });
       expect(link).toHaveAttribute('href', '/admin/display-settings');
       expect(link).toHaveAttribute('aria-current', 'page');
@@ -97,7 +100,7 @@ describe('AdminNavbar auth sync', () => {
     }
   });
 
-  test('shows Prepare navigation even when the active exam-level list does not include it', async () => {
+  test('shows Prepare navigation inside the Tests drawer', async () => {
     getStoredUser.mockReturnValue({
       id: 8,
       name: 'Teacher',
@@ -111,14 +114,17 @@ describe('AdminNavbar auth sync', () => {
       </MemoryRouter>
     );
 
-    const prepareButton = await screen.findByRole('button', { name: 'Prepare' });
-    expect(prepareButton).toHaveAttribute('aria-expanded', 'false');
-
-    fireEvent.click(prepareButton);
-
-    expect(prepareButton).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByRole('dialog', { name: 'Prepare menu' })).toBeInTheDocument();
-    expect(screen.getByText('Prepare submissions')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Tests' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Tests menu' });
+    const prepareTab = within(drawer).getByRole('button', { name: 'Prepare' });
+    expect(prepareTab).toBeInTheDocument();
+    fireEvent.click(prepareTab);
+    fireEvent.click(within(drawer).getByRole('button', { name: 'Submissions' }));
+    expect(within(drawer).getByText('Prepare submissions')).toBeInTheDocument();
+    expect(within(drawer).getByRole('link', { name: 'View submissions' })).toHaveAttribute(
+      'href',
+      '/prepare/submissions'
+    );
   });
 
   test('switches the desktop General drawer between Create and Submissions', async () => {
@@ -138,8 +144,9 @@ describe('AdminNavbar auth sync', () => {
     );
 
     try {
-      fireEvent.click(await screen.findByTitle('General'));
-      const drawer = await screen.findByRole('dialog', { name: 'General menu' });
+      fireEvent.click(await screen.findByRole('button', { name: 'Tests' }));
+      const drawer = await screen.findByRole('dialog', { name: 'Tests menu' });
+      fireEvent.click(within(drawer).getByRole('button', { name: 'General' }));
 
       fireEvent.click(within(drawer).getByRole('button', { name: 'Create' }));
       expect(
@@ -178,8 +185,10 @@ describe('AdminNavbar auth sync', () => {
     try {
       fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }));
       const drawer = await screen.findByRole('dialog');
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Tests' }));
       fireEvent.click(within(drawer).getByRole('button', { name: 'General' }));
-      fireEvent.click(within(drawer).getByRole('button', { name: 'Submissions' }));
+      const submissionTabs = within(drawer).getAllByRole('button', { name: 'Submissions' });
+      fireEvent.click(submissionTabs[submissionTabs.length - 1]);
 
       expect(
         within(drawer).getByRole('link', { name: 'View submissions' })
@@ -210,20 +219,16 @@ describe('AdminNavbar auth sync', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }));
       const drawer = await screen.findByRole('dialog');
 
-      for (const section of ['Review', 'IX', 'Gateway', 'Prepare', 'Orange', 'General', 'Overview']) {
+      for (const section of ['Tests', 'Games', 'Submissions', 'Reports', 'Account']) {
         expect(within(drawer).getByRole('button', { name: section })).toBeInTheDocument();
       }
+      expect(within(drawer).getByRole('button', { name: 'Games' })).toBeDisabled();
 
-      expect(
-        within(drawer).getByRole('link', { name: /Test activity/ })
-      ).toHaveAttribute('href', '/admin/display-settings');
-      expect(within(drawer).queryByRole('button', { name: 'Admin' })).not.toBeInTheDocument();
-      const progressReportsToggle = within(drawer).getByRole('button', {
-        name: /Progress Reports/,
-      });
-      expect(progressReportsToggle).toHaveAttribute('aria-expanded', 'false');
-      fireEvent.click(progressReportsToggle);
-      expect(progressReportsToggle).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Reports' }));
+      expect(within(drawer).getByRole('link', { name: 'Test activity' })).toHaveAttribute(
+        'href',
+        '/admin/display-settings'
+      );
       expect(within(drawer).getByRole('link', { name: 'Star Edu' })).toHaveAttribute(
         'href',
         '/admin/progress-reports?report=general'
@@ -255,10 +260,8 @@ describe('AdminNavbar auth sync', () => {
     );
 
     try {
-      const progressReportsToggle = await screen.findByRole('button', {
-        name: 'Progress Reports',
-      });
-      fireEvent.click(progressReportsToggle);
+      const reportsToggle = await screen.findByRole('button', { name: 'Reports' });
+      fireEvent.click(reportsToggle);
 
       expect(screen.getByRole('link', { name: 'Star Edu' })).toHaveAttribute(
         'href',
@@ -278,7 +281,7 @@ describe('AdminNavbar auth sync', () => {
     }
   });
 
-  test('hides the Prepare quick link from Overview but keeps the main Prepare section', async () => {
+  test('keeps exam levels available from the Tests drawer', async () => {
     const originalWidth = window.innerWidth;
     window.innerWidth = 900;
     getStoredUser.mockReturnValue({
@@ -314,17 +317,19 @@ describe('AdminNavbar auth sync', () => {
     try {
       fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }));
       const drawer = await screen.findByRole('dialog');
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Tests' }));
+      const testsDrawer = within(drawer).getByRole('region', { name: 'Tests navigation' });
+      fireEvent.click(within(testsDrawer).getByRole('button', { name: 'All' }));
+      expect(within(testsDrawer).getByRole('link', { name: 'All tests' })).toHaveAttribute(
+        'href',
+        '/select-test'
+      );
+      expect(within(testsDrawer).getByRole('link', { name: 'Gateway' })).toHaveAttribute(
+        'href',
+        '/exam-levels/gateway'
+      );
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Prepare' }));
       expect(within(drawer).getByRole('button', { name: 'Prepare' })).toBeInTheDocument();
-      expect(
-        await within(drawer).findByRole('link', {
-          name: /Open Gateway tests and submissions/,
-        })
-      ).toHaveAttribute('href', '/exam-levels/gateway');
-      expect(
-        within(drawer).queryByRole('link', {
-          name: /Open Prepare tests and submissions/,
-        })
-      ).not.toBeInTheDocument();
     } finally {
       unmount();
       window.innerWidth = originalWidth;

@@ -70,8 +70,7 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
         {items.map((item, index) => (
           <section key={index} style={styles.itemCard}>
             <div style={styles.itemHeader}>
-              <span style={styles.questionNumber}>{startingNumber + index}</span>
-              <strong>Câu {index + 1}</strong>
+              <span style={styles.questionNumber}>Câu {startingNumber + index}</span>
               <button
                 type="button"
                 onClick={() => removeItem(index)}
@@ -98,7 +97,7 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
             <label style={{ ...styles.label, marginTop: 12 }}>Tính từ đúng</label>
             <input
               type="text"
-              aria-label={`Tính từ đúng câu ${index + 1}`}
+              aria-label={`Tính từ đúng câu ${startingNumber + index}`}
               value={item.correctAnswer || ''}
               onChange={(event) => updateItem(index, 'correctAnswer', event.target.value)}
               placeholder="stressful"
@@ -164,7 +163,7 @@ const styles = {
   itemsList: { display: 'grid', gap: 12, marginTop: 16 },
   itemCard: { padding: 14, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' },
   itemHeader: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, color: '#1f2937' },
-  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%', background: '#e0e7ff', color: '#4338ca', fontWeight: 700 },
+  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 58, padding: '5px 10px', borderRadius: 999, background: '#e0e7ff', color: '#4338ca', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' },
   removeButton: { marginLeft: 'auto', padding: '6px 10px', border: 0, borderRadius: 5, background: '#fee2e2', color: '#b91c1c', fontWeight: 600 },
   preview: { marginTop: 20, padding: 16, border: '1px solid #86efac', borderRadius: 8, background: '#f0fdf4' },
   previewTitle: { margin: '0 0 12px', color: '#166534', fontSize: 14 },

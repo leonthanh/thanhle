@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import AdminNavbar from "../AdminNavbar";
 
@@ -31,10 +31,10 @@ describe("AdminNavbar progress report access", () => {
   });
 
   test.each([
-    ["teacher", "/admin/progress-reports"],
-    ["admin", "/admin/progress-reports"],
-    ["student", null],
-  ])("exposes the progress report link for %s users only", (role, expectedHref) => {
+    ["teacher", true],
+    ["admin", true],
+    ["student", false],
+  ])("exposes Reports for %s users only", (role, isVisible) => {
     getStoredUser.mockReturnValue({
       id: 12,
       name: "Test User",
@@ -48,7 +48,15 @@ describe("AdminNavbar progress report access", () => {
       </MemoryRouter>
     );
 
-    const reportLink = screen.queryByRole("link", { name: "Progress Reports" });
-    expect(reportLink && reportLink.getAttribute("href")).toBe(expectedHref);
+    const reportsButton = screen.queryByRole("button", { name: "Reports" });
+    expect(Boolean(reportsButton)).toBe(isVisible);
+
+    if (reportsButton) {
+      fireEvent.click(reportsButton);
+      expect(screen.getByRole("link", { name: "Star Edu" })).toHaveAttribute(
+        "href",
+        "/admin/progress-reports?report=general"
+      );
+    }
   });
 });

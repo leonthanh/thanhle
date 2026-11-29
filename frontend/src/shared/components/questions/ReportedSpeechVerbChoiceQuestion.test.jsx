@@ -10,12 +10,14 @@ test('editor previews the example and choice pairs and edits sentence frames', (
   const onChange = jest.fn();
   render(<ReportedSpeechVerbChoiceEditor question={question} onChange={onChange} startingNumber={6} />);
 
+  expect(screen.getByText('Câu 6', { exact: true })).toBeTruthy();
+  expect(screen.queryByText('Câu 1', { exact: true })).toBeNull();
   const preview = screen.getByRole('region', { name: 'Xem trước câu hỏi' });
   expect(within(preview).getByText(/The headmaster/)).toBeTruthy();
   expect(within(preview).getByText(/Example\./)).toBeTruthy();
   expect(within(preview).getByText('6.')).toBeTruthy();
 
-  fireEvent.change(screen.getByLabelText('Câu sau lựa chọn 1'), {
+  fireEvent.change(screen.getByLabelText('Câu sau lựa chọn 6'), {
     target: { value: ' we would have three weeks off for Christmas.' },
   });
   expect(onChange).toHaveBeenCalledWith(

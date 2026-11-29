@@ -14,12 +14,14 @@ test('editor previews first-letter clues with lengths based on the answer', () =
   const onChange = jest.fn();
   render(<DefinitionCompletionEditor question={question} onChange={onChange} startingNumber={6} />);
 
+  expect(screen.getByText('Câu 6', { exact: true })).toBeTruthy();
+  expect(screen.queryByText('Câu 1', { exact: true })).toBeNull();
   const preview = screen.getByRole('region', { name: 'Xem trước câu hỏi' });
   expect(within(preview).getByText('6.')).toBeTruthy();
   expect(within(preview).getAllByText('s')).toHaveLength(2);
   expect(within(preview).getByText('________')).toBeTruthy();
 
-  fireEvent.change(screen.getByLabelText('Đáp án đúng câu 1'), { target: { value: 'statue' } });
+  fireEvent.change(screen.getByLabelText('Đáp án đúng câu 6'), { target: { value: 'statue' } });
   expect(onChange).toHaveBeenCalledWith(
     'items',
     expect.arrayContaining([expect.objectContaining({ correctAnswer: 'statue' })])

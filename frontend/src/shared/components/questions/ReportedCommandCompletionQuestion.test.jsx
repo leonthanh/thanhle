@@ -10,12 +10,14 @@ test('editor includes an unscored example and previews numbered reported command
   const onChange = jest.fn();
   render(<ReportedCommandCompletionEditor question={question} onChange={onChange} startingNumber={11} />);
 
+  expect(screen.getByText('Câu 11', { exact: true })).toBeTruthy();
+  expect(screen.queryByText('Câu 1', { exact: true })).toBeNull();
   const preview = screen.getByRole('region', { name: 'Xem trước câu hỏi' });
   expect(within(preview).getByText('0.')).toBeTruthy();
   expect(within(preview).getByText('11.')).toBeTruthy();
   expect(within(preview).getByText(/asked me to do her a favour/)).toBeTruthy();
 
-  fireEvent.change(screen.getByLabelText('Câu 1, đáp án đúng'), {
+  fireEvent.change(screen.getByLabelText('Câu 11, đáp án đúng'), {
     target: { value: 'warned everyone not to open that email' },
   });
   expect(onChange).toHaveBeenCalledWith(

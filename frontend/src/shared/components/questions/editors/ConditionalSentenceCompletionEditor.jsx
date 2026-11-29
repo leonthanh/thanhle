@@ -87,8 +87,7 @@ const ConditionalSentenceCompletionEditor = ({ question = {}, onChange, starting
         {items.map((item, index) => (
           <section key={index} style={styles.itemCard}>
             <div style={styles.itemHeader}>
-              <span style={styles.questionNumber}>{startingNumber + index}</span>
-              <strong>Câu {index + 1}</strong>
+              <span style={styles.questionNumber}>Câu {startingNumber + index}</span>
               <button
                 type="button"
                 onClick={() => removeItem(index)}
@@ -104,7 +103,7 @@ const ConditionalSentenceCompletionEditor = ({ question = {}, onChange, starting
             </div>
             <label style={styles.label}>Câu hỏi — chèn {'{1}'} và {'{2}'} vào chỗ trống</label>
             <textarea
-              aria-label={`Nội dung câu ${index + 1}`}
+              aria-label={`Nội dung câu ${startingNumber + index}`}
               value={item.questionText || ''}
               onChange={(event) => updateItem(index, 'questionText', event.target.value)}
               placeholder="If you {1} (go) to Peru, you {2} (see) Machu Picchu."
@@ -117,7 +116,7 @@ const ConditionalSentenceCompletionEditor = ({ question = {}, onChange, starting
                   Đáp án ô {blankIndex + 1}
                   <input
                     type="text"
-                    aria-label={`Đáp án ô ${blankIndex + 1} câu ${index + 1}`}
+                    aria-label={`Đáp án ô ${blankIndex + 1} câu ${startingNumber + index}`}
                     value={item.blankAnswers?.[blankIndex] || ''}
                     onChange={(event) => updateAnswer(item, index, blankIndex, event.target.value)}
                     placeholder={blankIndex === 0 ? 'go' : 'will see'}
@@ -179,7 +178,7 @@ const styles = {
   itemsList: { display: 'grid', gap: 12, marginTop: 16 },
   itemCard: { padding: 14, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' },
   itemHeader: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#1f2937' },
-  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: '50%', background: '#eff6ff', color: '#1d4ed8', fontWeight: 700 },
+  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 58, padding: '5px 10px', borderRadius: 999, background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' },
   removeButton: { marginLeft: 'auto', padding: '5px 9px', border: '1px solid #fecaca', borderRadius: 5, background: '#fff', color: '#b91c1c' },
   answerFields: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 12 },
   answerLabel: { display: 'block', color: '#374151', fontWeight: 600, fontSize: 12 },

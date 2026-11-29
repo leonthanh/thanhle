@@ -10,12 +10,14 @@ test('editor previews passive frames and updates the answer key', () => {
   const onChange = jest.fn();
   render(<PastSimplePassiveTransformationEditor question={question} onChange={onChange} startingNumber={6} />);
 
+  expect(screen.getByText('Câu 6', { exact: true })).toBeTruthy();
+  expect(screen.queryByText('Câu 1', { exact: true })).toBeNull();
   const preview = screen.getByRole('region', { name: 'Xem trước câu hỏi' });
   expect(within(preview).getByText('6.')).toBeTruthy();
   expect(within(preview).getByText('Did they make your shoes in Spain?')).toBeTruthy();
-  expect(within(preview).getByLabelText('Ô trả lời câu 5')).toBeTruthy();
+  expect(within(preview).getByLabelText('Ô trả lời câu 10')).toBeTruthy();
 
-  fireEvent.change(screen.getByLabelText('Đáp án đúng câu 5'), {
+  fireEvent.change(screen.getByLabelText('Đáp án đúng câu 10'), {
     target: { value: 'were your shoes made in Spain' },
   });
   expect(onChange).toHaveBeenCalledWith(

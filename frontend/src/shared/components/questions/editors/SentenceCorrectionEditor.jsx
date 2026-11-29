@@ -59,8 +59,7 @@ const SentenceCorrectionEditor = ({
           return (
             <div key={index} style={styles.itemCard}>
               <div style={styles.itemHeader}>
-                <span style={styles.questionNumber}>{questionNumber}</span>
-                <strong style={{ color: "#1f2937" }}>Câu {index + 1}</strong>
+                <span style={styles.questionNumber}>Câu {questionNumber}</span>
                 <button
                   type="button"
                   onClick={() => removeItem(index)}
@@ -167,13 +166,14 @@ const styles = {
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    width: 32,
-    height: 32,
-    borderRadius: "50%",
+    minWidth: 58,
+    padding: "5px 10px",
+    borderRadius: 999,
     backgroundColor: "#0f766e",
     color: "white",
     fontWeight: 700,
-    fontSize: 13,
+    fontSize: 12,
+    whiteSpace: "nowrap",
   },
   label: {
     display: "block",

@@ -41,6 +41,7 @@ import { normalizeAudioReference, normalizeListeningPartsAudio } from "../../../
 import resolveAuthUserDisplayName from "../../../../shared/utils/authUserDisplayName";
 import GATEWAY_WRITING_RUBRIC from "../../../../shared/config/gatewayWritingRubric";
 import PrepareQuestionsEditor from "../../../prepare/PrepareQuestionsEditor";
+import PrepareFillSectionPreview from "../../../prepare/PrepareFillSectionPreview";
 import { PREPARE_LISTENING_AUDIO_PLAYS_PER_PART } from "../../../prepare/prepareListeningConfig";
 import {
   buildPrepareReadingWritingParts,
@@ -3855,6 +3856,16 @@ const ExamCoreTestBuilder = ({
                       </div>
                     );
                   })}
+
+                  {prepareFlexibleReadingWriting && currentSection.questionType === 'fill' && (
+                    <PrepareFillSectionPreview
+                      key={`prepare-fill-preview-${selectedPartIndex}-${selectedSectionIndex}`}
+                      section={currentSection}
+                      startingNumber={questionStarts.sectionStart[`${selectedPartIndex}-${selectedSectionIndex}`] || 1}
+                      testType={testType}
+                      previewId={`${selectedPartIndex}-${selectedSectionIndex}`}
+                    />
+                  )}
                   
                   {!prepareReadingWriting && <button
                     onClick={handleAddQuestion}

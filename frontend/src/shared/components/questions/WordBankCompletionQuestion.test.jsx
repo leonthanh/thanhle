@@ -25,6 +25,20 @@ test('editor exposes two word banks, an example, and editable two-blank question
   );
 });
 
+test('editor continues global question numbering in the item headers', () => {
+  render(
+    <WordBankCompletionEditor
+      question={question}
+      onChange={jest.fn()}
+      startingNumber={11}
+    />
+  );
+
+  expect(screen.getByText('Câu 11')).toBeTruthy();
+  expect(screen.getByText('Câu 15')).toBeTruthy();
+  expect(screen.queryByText('Câu 1', { exact: true })).toBeNull();
+});
+
 test('student display saves both answers with distinct keys and shows the example', () => {
   const onAnswerChange = jest.fn();
   render(
