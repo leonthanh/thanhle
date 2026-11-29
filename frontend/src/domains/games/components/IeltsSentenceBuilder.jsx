@@ -12,6 +12,7 @@ const PRAISE = [
   "Brilliant!",
   "You nailed it!",
 ];
+const FEMALE_ENGLISH_VOICE_NAME = /\b(female|woman|samantha|ava|aria|jenny|zira|salli|joanna|kendra|ivy|kimberly|michelle|susan|emma|libby|lucy|natasha|victoria|allison|serena|tessa|sarah|kate|moira|fiona|google us english)\b/i;
 
 const SCENES = [
   [/water|rain|river|sea\b|seas\b|wells?\b|barrel|filter|irrigation|rivers/, "💧"],
@@ -103,6 +104,22 @@ const getUnitScenes = (text, unit) => {
 };
 
 const normalizeWord = (word) => word.toLowerCase().replace(/[^a-z'-]/g, "");
+
+export const selectFemaleEnglishVoice = (voices = []) => {
+  const englishVoices = voices.filter((voice) => /^en(?:[-_]|$)/i.test(voice.lang || ""));
+  const usVoices = englishVoices.filter((voice) => /^en[-_]US/i.test(voice.lang || ""));
+  const candidates = [
+    ...usVoices,
+    ...englishVoices.filter((voice) => !usVoices.includes(voice)),
+  ];
+  return candidates.find((voice) => (
+    String(voice.gender || "").toLowerCase() === "female"
+    || /female|woman/i.test(voice.name || "")
+  )) || candidates.find((voice) => FEMALE_ENGLISH_VOICE_NAME.test(voice.name || ""))
+    || usVoices[0]
+    || englishVoices[0]
+    || null;
+};
 
 const getSentenceIpa = (text) => {
   const pronunciations = String(text || "").split(/\s+/).map((word) => IPA[normalizeWord(word)]);
@@ -206,6 +223,7 @@ const IeltsSentenceBuilder = () => {
   const [streak, setStreak] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
+  const [speechVoices, setSpeechVoices] = useState([]);
   const [isEndScreen, setIsEndScreen] = useState(false);
   const [activeSpokenWord, setActiveSpokenWord] = useState(-1);
   const [confettiPieces, setConfettiPieces] = useState([]);
@@ -224,6 +242,16 @@ const IeltsSentenceBuilder = () => {
       label: `Unit ${unit} (${SENTENCES_BY_UNIT[unit]})`,
     })),
   ], []);
+
+  useEffect(() => {
+    const speech = window.speechSynthesis;
+    if (!speech || typeof speech.getVoices !== "function") return undefined;
+    const refreshVoices = () => setSpeechVoices(speech.getVoices());
+    refreshVoices();
+    if (typeof speech.addEventListener !== "function") return undefined;
+    speech.addEventListener("voiceschanged", refreshVoices);
+    return () => speech.removeEventListener("voiceschanged", refreshVoices);
+  }, []);
 
   const saveMissed = (nextMissed) => {
     missedRef.current = nextMissed;
@@ -267,10 +295,14 @@ const IeltsSentenceBuilder = () => {
     const utterance = new window.SpeechSynthesisUtterance(text);
     utterance.lang = "en-US";
     utterance.rate = rate;
-    const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find((item) => /^en[-_]US/i.test(item.lang))
-      || voices.find((item) => /^en/i.test(item.lang));
-    if (voice) utterance.voice = voice;
+    const availableVoices = speechVoices.length
+      ? speechVoices
+      : window.speechSynthesis.getVoices();
+    const voice = selectFemaleEnglishVoice(availableVoices);
+    if (voice) {
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    }
 
     const wordOffsets = [];
     let offset = 0;
@@ -790,12 +822,7 @@ const IeltsSentenceBuilder = () => {
                   className={`sentence-builder__slot${tokenId === null ? "" : " is-filled"}${index === lockedSlot ? " is-locked" : ""}${wrongSlots.has(index) ? " is-wrong" : ""}${solved ? " is-correct" : ""}`}
                   aria-label={`Answer position ${index + 1}${tokenId === null ? ", empty" : `, ${tokenText(tokenId)}`}`}
                   onDragOver={(event) => event.preventDefault()}
-                  onDrop={(event) => {
-                    event.preventDefault();
-                    const dragged = dragRef.current;
-                    if (dragged) placeToken(dragged.tokenId, index, dragged.sourceIndex);
-                    dragRef.current = null;
-                  }}
+                  onDrop={(event) => dropOnSlot(event, index)}
                 >
                   {tokenId === null ? (
                     <span>{index + 1}</span>

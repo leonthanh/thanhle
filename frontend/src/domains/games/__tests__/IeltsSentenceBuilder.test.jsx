@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import IeltsSentenceBuilder from "../components/IeltsSentenceBuilder";
+import IeltsSentenceBuilder, { selectFemaleEnglishVoice } from "../components/IeltsSentenceBuilder";
 import { SENTENCE_BANK } from "../ieltsSentenceBuilderData";
 
 describe("IELTS Sentence Builder", () => {
@@ -11,6 +11,23 @@ describe("IELTS Sentence Builder", () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
+  });
+
+  test("prefers an available female English voice, then falls back to English", () => {
+    const voices = [
+      { name: "Male US", lang: "en-US", gender: "male" },
+      { name: "Female UK", lang: "en-GB", gender: "female" },
+      { name: "Female US", lang: "en-US", gender: "female" },
+    ];
+
+    expect(selectFemaleEnglishVoice(voices).name).toBe("Female US");
+    expect(selectFemaleEnglishVoice([
+      { name: "Male US", lang: "en-US" },
+      { name: "Google US English", lang: "en-US" },
+    ]).name).toBe("Google US English");
+    expect(selectFemaleEnglishVoice([{ name: "English default", lang: "en-US" }]).name)
+      .toBe("English default");
+    expect(selectFemaleEnglishVoice([{ name: "French voice", lang: "fr-FR" }])).toBeNull();
   });
 
   test("loads sentence-bank units and lets the player choose a timer", () => {
