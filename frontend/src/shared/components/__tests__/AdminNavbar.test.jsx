@@ -72,6 +72,32 @@ describe('AdminNavbar auth sync', () => {
     expect(screen.getByText('Admin', { exact: true })).toBeInTheDocument();
   });
 
+  test('links the Games navigation to the game library', async () => {
+    const originalWidth = window.innerWidth;
+    window.innerWidth = 1280;
+    getStoredUser.mockReturnValue({
+      id: 16,
+      name: 'Teacher',
+      role: 'teacher',
+      canManageTests: true,
+    });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/games']}>
+        <AdminNavbar />
+      </MemoryRouter>
+    );
+
+    try {
+      const link = await screen.findByRole('link', { name: 'Games' });
+      expect(link).toHaveAttribute('href', '/games');
+      expect(link).toHaveAttribute('aria-current', 'page');
+    } finally {
+      unmount();
+      window.innerWidth = originalWidth;
+    }
+  });
+
   test('shows Test activity under Reports without exposing Admin to teachers', async () => {
     const originalWidth = window.innerWidth;
     window.innerWidth = 1280;
@@ -222,7 +248,7 @@ describe('AdminNavbar auth sync', () => {
       for (const section of ['Tests', 'Games', 'Submissions', 'Reports', 'Account']) {
         expect(within(drawer).getByRole('button', { name: section })).toBeInTheDocument();
       }
-      expect(within(drawer).getByRole('button', { name: 'Games' })).toBeDisabled();
+      expect(within(drawer).getByRole('button', { name: 'Games' })).toBeEnabled();
 
       fireEvent.click(within(drawer).getByRole('button', { name: 'Reports' }));
       expect(within(drawer).getByRole('link', { name: 'Test activity' })).toHaveAttribute(

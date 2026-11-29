@@ -281,6 +281,7 @@
 }
 
 .studentNavbar__link--active,
+.studentNavbar__moreToggle--active,
 .studentNavbar__notificationPill--current,
 .studentNavbar__user--active {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.1) 100%);

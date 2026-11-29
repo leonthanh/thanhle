@@ -61,4 +61,26 @@ describe('StudentNavbar profile navigation', () => {
       expect(screen.getByText('Profile Page')).toBeInTheDocument();
     });
   });
+
+  test('shows an active Games link for students', async () => {
+    render(
+      <MemoryRouter initialEntries={['/games']}>
+        <Routes>
+          <Route
+            path="/games"
+            element={
+              <>
+                <StudentNavbar />
+                <div>Games Page</div>
+              </>
+            }
+          />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const gamesLink = await screen.findByRole('link', { name: 'Games' });
+    expect(gamesLink).toHaveAttribute('href', '/games');
+    expect(gamesLink).toHaveAttribute('aria-current', 'page');
+  });
 });

@@ -778,6 +778,7 @@ const AdminNavbar = () => {
   const getPreferredMobileDrawerTab = () => {
     const pathname = String(location?.pathname || "").toLowerCase();
 
+    if (pathname.startsWith("/games")) return "games";
     if (pathname.startsWith("/review")) return "submissions";
     if (pathname.startsWith("/admin/progress-reports") || pathname.startsWith("/admin/display-settings")) {
       return "reports";
@@ -1795,7 +1796,7 @@ const AdminNavbar = () => {
   ].filter(Boolean);
   const mobileDrawerTabs = [
     { key: "tests", label: "Tests" },
-    { key: "games", label: "Games", disabled: true, title: "Coming soon" },
+    { key: "games", label: "Games" },
     {
       key: "submissions",
       label: unseenNotificationCount > 0 ? `Submissions (${unseenNotificationCount})` : "Submissions",
@@ -2380,6 +2381,20 @@ const AdminNavbar = () => {
     </>
   );
 
+  const renderMobileGamesMenu = () => (
+    <>
+      <div className="adminNavbar__mobileMenuTop">
+        <div className="adminNavbar__mobileMenuTitle">Games</div>
+        <div className="adminNavbar__mobileMenuHint">
+          Browse English practice games by level.
+        </div>
+      </div>
+      <div className="adminNavbar__mobileMenuBody adminNavbar__mobileMenuBody--compact">
+        {renderMobileQuickLink("/games", "Open Games", "Browse games by level", "tests")}
+      </div>
+    </>
+  );
+
   const renderMobileAccountMenu = () => (
     <>
       <div className="adminNavbar__mobileMenuTop">
@@ -2463,6 +2478,10 @@ const AdminNavbar = () => {
       return renderMobileTestsMenu();
     }
 
+    if (mobileDrawerTab === "games") {
+      return renderMobileGamesMenu();
+    }
+
     if (mobileDrawerTab === "submissions") {
       return renderMobileAlerts();
     }
@@ -2509,7 +2528,14 @@ const AdminNavbar = () => {
                 </button>
               </div>
 
-              {renderMobileTabs(mobileDrawerTabs, mobileDrawerTab, setMobileDrawerTab)}
+              {renderMobileTabs(mobileDrawerTabs, mobileDrawerTab, (tab) => {
+                if (tab === "games") {
+                  closeMobileDrawer();
+                  navigate("/games");
+                  return;
+                }
+                setMobileDrawerTab(tab);
+              })}
 
               <div
                 key={mobileDrawerTab}
@@ -2696,15 +2722,14 @@ const AdminNavbar = () => {
           <span className="adminNavbar__caret"><NavIcon name="chevron-down" /></span>
         </button>
 
-        <button
-          type="button"
-          className="adminNavbar__link adminNavbar__link--disabled"
-          title="Coming soon"
-          aria-disabled="true"
-          disabled
+        <Link
+          to="/games"
+          className={`adminNavbar__link${pathname.startsWith("/games") ? " adminNavbar__link--active" : ""}`}
+          title="Games"
+          aria-current={pathname.startsWith("/games") ? "page" : undefined}
         >
           <span className="adminNavbar__label">Games</span>
-        </button>
+        </Link>
 
         <Link
           to="/review"
