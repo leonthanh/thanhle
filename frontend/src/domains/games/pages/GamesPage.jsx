@@ -7,6 +7,11 @@ import { GAME_LEVELS, GAMES, getGameLevelLabel, getGamesForLevel } from "../game
 import "./GamesPage.css";
 
 const WeatherMemoryMatch = lazy(() => import("../components/WeatherMemoryMatch"));
+const IeltsSentenceBuilder = lazy(() => import("../components/IeltsSentenceBuilder"));
+const GAME_COMPONENTS = {
+  "ielts-sentence-builder": IeltsSentenceBuilder,
+  "weather-memory-match": WeatherMemoryMatch,
+};
 
 const isTeacherShell = () => ["admin", "teacher"].includes(getStoredUser()?.role);
 
@@ -17,6 +22,7 @@ const GamesPage = () => {
   const teacherShell = isTeacherShell();
   const ShellNavbar = teacherShell ? AdminNavbar : StudentNavbar;
   const game = GAMES.find((item) => item.id === gameId);
+  const GameComponent = gameId ? GAME_COMPONENTS[gameId] : null;
   const games = useMemo(() => getGamesForLevel(GAMES, activeLevel), [activeLevel]);
   const activeLevelLabel = useMemo(() => {
     if (activeLevel === "all") return "All games";
@@ -32,7 +38,7 @@ const GamesPage = () => {
     document.title = game ? `${game.title} | Games` : "Games";
   }, [game]);
 
-  if (gameId && game?.id === "weather-memory-match") {
+  if (gameId && game && GameComponent) {
     return (
       <>
         <ShellNavbar />
@@ -44,7 +50,7 @@ const GamesPage = () => {
             <span className="games-page__playLevel">{getGameLevelLabel(game)}</span>
           </div>
           <Suspense fallback={<div className="games-page__loading" role="status">Loading game…</div>}>
-            <WeatherMemoryMatch />
+            <GameComponent />
           </Suspense>
         </main>
       </>
@@ -176,7 +182,14 @@ const GamesPage = () => {
                       aria-label={`Play ${item.title}`}
                     >
                       <div className="game-card__imageWrap">
-                        <img src={item.image} alt={item.imageAlt} className="game-card__image" />
+                        {item.image ? (
+                          <img src={item.image} alt={item.imageAlt} className="game-card__image" />
+                        ) : (
+                          <div className="game-card__placeholder">
+                            <span aria-hidden="true">{item.previewEmoji || "🧩"}</span>
+                            <span>{item.previewLabel || item.activityLabel}</span>
+                          </div>
+                        )}
                         <span className="game-card__playIcon" aria-hidden="true">▶</span>
                         <span className="game-card__level">{getGameLevelLabel(item)}</span>
                       </div>
@@ -187,9 +200,9 @@ const GamesPage = () => {
                         </div>
                         <p>{item.description}</p>
                         <div className="game-card__meta">
-                          <span>{item.pairCount} pairs</span>
+                          <span>{item.pairCount ? `${item.pairCount} pairs` : `${item.questionCount} questions`}</span>
                           <span aria-hidden="true">·</span>
-                          <span>Memory</span>
+                          <span>{item.activityLabel || "Memory"}</span>
                         </div>
                       </div>
                     </Link>

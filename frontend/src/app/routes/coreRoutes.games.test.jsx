@@ -21,3 +21,15 @@ test("registers an authenticated games library route", async () => {
 
   expect(await screen.findByRole("heading", { name: "Games", level: 1 })).toBeInTheDocument();
 });
+
+test("registers the IX Band 4-5 sentence builder route", async () => {
+  render(
+    <MemoryRouter initialEntries={["/games/ielts-sentence-builder"]}>
+      <Suspense fallback={<div>Loading game</div>}>
+        <Routes>{buildCoreRoutes({ isAuthenticated: true })}</Routes>
+      </Suspense>
+    </MemoryRouter>
+  );
+
+  expect(await screen.findByRole("heading", { name: "IELTS Sentence Builder" })).toBeInTheDocument();
+});

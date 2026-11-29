@@ -38,6 +38,17 @@ export const GAME_LEVELS = [
 
 export const GAMES = [
   {
+    id: "ielts-sentence-builder",
+    title: "IELTS Sentence Builder",
+    description: "Reorder word cards, practise pronunciation, and build IELTS-level sentences.",
+    level: "ix",
+    sublevel: "band-4-5",
+    previewEmoji: "🧩",
+    previewLabel: "Build correct sentences",
+    questionCount: 10,
+    activityLabel: "Sentence building",
+  },
+  {
     id: "weather-memory-match",
     title: "Weather Memory Match",
     description: "Match weather pictures with words and practise saying them aloud.",

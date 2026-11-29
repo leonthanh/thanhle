@@ -43,6 +43,19 @@ describe("Games page", () => {
     expect(screen.getByRole("link", { name: "Play Weather Memory Match" })).toBeInTheDocument();
   });
 
+  test("lists and opens the IELTS Sentence Builder in IX Band 4-5", async () => {
+    renderGames();
+    const levelNav = screen.getByRole("navigation", { name: "Game levels" });
+
+    fireEvent.click(within(levelNav).getByRole("button", { name: /^IX/ }));
+    fireEvent.click(within(levelNav).getByRole("button", { name: /Band 4-5/ }));
+    expect(screen.getByRole("heading", { name: "IX · Band 4-5" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Play IELTS Sentence Builder" }));
+
+    expect(await screen.findByRole("region", { name: "IELTS Sentence Builder game" })).toBeInTheDocument();
+    expect(await screen.findByText("Complete IELTS · Units 1-10")).toBeInTheDocument();
+  });
+
   test("shows an empty state for levels without games and opens the React game from its card", async () => {
     renderGames();
     const levelNav = screen.getByRole("navigation", { name: "Game levels" });
