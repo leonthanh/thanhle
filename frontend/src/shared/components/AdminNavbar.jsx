@@ -371,8 +371,8 @@ const AdminNavbar = () => {
     typeof window !== "undefined" ? window.innerWidth <= COMPACT_NAVBAR_BREAKPOINT : false
   );
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [mobileProgressReportsOpen, setMobileProgressReportsOpen] = useState(false);
-  const [mobileDrawerTab, setMobileDrawerTab] = useState("overview");
+  const [mobileDrawerTab, setMobileDrawerTab] = useState("tests");
+  const [mobileTestPlatform, setMobileTestPlatform] = useState("all");
   const [mobileCambridgeSection, setMobileCambridgeSection] = useState("ket");
   const [mobileCambridgeGroup, setMobileCambridgeGroup] = useState("flyers");
   const [mobileSubmissionSection, setMobileSubmissionSection] =
@@ -381,6 +381,7 @@ const AdminNavbar = () => {
   const [mobileGatewaySection, setMobileGatewaySection] = useState("create");
   const [mobilePrepareSection, setMobilePrepareSection] = useState("create");
   const [desktopDrawerMode, setDesktopDrawerMode] = useState(null);
+  const [desktopTestPlatform, setDesktopTestPlatform] = useState("all");
   const [desktopCambridgeSection, setDesktopCambridgeSection] = useState("ket");
   const [desktopCambridgeGroup, setDesktopCambridgeGroup] = useState("flyers");
   const [desktopSubmissionSection, setDesktopSubmissionSection] =
@@ -725,7 +726,7 @@ const AdminNavbar = () => {
         progressReportsDropdownToggleRef.current?.focus();
       }
       setMobileDrawerOpen(false);
-      setMobileProgressReportsOpen(false);
+      setAdminDropdownVisible(false);
       setDesktopDrawerMode(null);
       setProgressReportsDropdownVisible(false);
     };
@@ -736,6 +737,7 @@ const AdminNavbar = () => {
 
   useEffect(() => {
     setDesktopDrawerMode(null);
+    setAdminDropdownVisible(false);
     setProgressReportsDropdownVisible(false);
   }, [location.pathname, location.search]);
 
@@ -753,34 +755,40 @@ const AdminNavbar = () => {
     setDesktopDrawerMode(null);
   };
 
+  const getPreferredTestPlatformKey = () => {
+    const pathname = String(location?.pathname || "").toLowerCase();
+    const platform = pathname === "/select-test"
+      ? new URLSearchParams(location?.search || "").get("platform")
+      : null;
+
+    if (pathname.includes("prepare") || platform === "prepare") return "prepare";
+    if (pathname.includes("gateway") || platform === "gateway") return "gateway";
+    if (pathname.includes("cambridge") || pathname.includes("pet-writing") || platform === "orange") {
+      return "orange";
+    }
+    if (
+      pathname.includes("general") ||
+      pathname.includes("create-general") ||
+      platform === "general"
+    ) return "general";
+    if (pathname === "/select-test" || pathname.startsWith("/exam-levels/")) return "all";
+    return "ix";
+  };
+
   const getPreferredMobileDrawerTab = () => {
     const pathname = String(location?.pathname || "").toLowerCase();
 
-    if (pathname.startsWith("/review")) return "review";
-    if (pathname.includes("/exam-levels/prepare") || pathname.startsWith("/prepare")) return "prepare";
-    if (pathname.includes("gateway")) return "gateway";
-    if (pathname === "/select-test") {
-      const platform = new URLSearchParams(location?.search || "").get("platform");
-      if (platform === "prepare") return "prepare";
-      if (platform === "gateway") return "gateway";
-      if (platform === "general") return "general";
-    }
-    if (pathname.includes("cambridge")) return "orange";
-    if (
-      pathname.includes("/general") ||
-      pathname.includes("create-general") ||
-      pathname.includes("general-submissions")
-    ) {
-      return "general";
+    if (pathname.startsWith("/review")) return "submissions";
+    if (pathname.startsWith("/admin/progress-reports") || pathname.startsWith("/admin/display-settings")) {
+      return "reports";
     }
     if (
-      pathname === "/select-test" ||
-      pathname.startsWith("/admin/create") ||
-      pathname.includes("submissions")
-    ) {
-      return "ix";
-    }
-    return "overview";
+      pathname.startsWith("/profile") ||
+      pathname.startsWith("/admin/users") ||
+      pathname.startsWith("/admin/teacher-permissions") ||
+      pathname.startsWith("/admin/runtime-sync-metrics")
+    ) return "account";
+    return "tests";
   };
 
   const getPreferredDesktopSubmissionSection = () => {
@@ -860,17 +868,29 @@ const AdminNavbar = () => {
 
   const closeMobileDrawer = () => {
     setMobileDrawerOpen(false);
-    setMobileProgressReportsOpen(false);
   };
   const openMobileDrawer = () => {
     closeDesktopMenus();
     const preferredTab = getPreferredMobileDrawerTab();
     setMobileDrawerTab(preferredTab);
-    if (preferredTab === "gateway") {
+    const preferredTestPlatform = getPreferredTestPlatformKey();
+    setMobileTestPlatform(preferredTestPlatform);
+    if (preferredTestPlatform === "gateway") {
       setMobileGatewaySection(getPreferredDesktopGatewaySection());
     }
-    if (preferredTab === "prepare") {
+    if (preferredTestPlatform === "prepare") {
       setMobilePrepareSection(getPreferredDesktopPrepareSection());
+    }
+    if (preferredTestPlatform === "general") {
+      setMobileGeneralSection(getPreferredDesktopGeneralSection());
+    }
+    if (preferredTestPlatform === "orange") {
+      const preferredCambridgeState = getPreferredDesktopCambridgeState();
+      setMobileCambridgeSection(preferredCambridgeState.section);
+      setMobileCambridgeGroup(preferredCambridgeState.group);
+    }
+    if (preferredTestPlatform === "ix") {
+      setMobileSubmissionSection(getPreferredDesktopSubmissionSection());
     }
     setMobileDrawerOpen(true);
   };
@@ -950,6 +970,23 @@ const AdminNavbar = () => {
 
     if (mode === "prepare") {
       setDesktopPrepareSection(getPreferredDesktopPrepareSection());
+    }
+    if (mode === "tests") {
+      const preferredPlatform = getPreferredTestPlatformKey();
+      setDesktopTestPlatform(preferredPlatform);
+      if (preferredPlatform === "ix") {
+        setDesktopSubmissionSection(getPreferredDesktopSubmissionSection());
+      } else if (preferredPlatform === "orange") {
+        const preferredCambridgeState = getPreferredDesktopCambridgeState();
+        setDesktopCambridgeSection(preferredCambridgeState.section);
+        setDesktopCambridgeGroup(preferredCambridgeState.group);
+      } else if (preferredPlatform === "general") {
+        setDesktopGeneralSection(getPreferredDesktopGeneralSection());
+      } else if (preferredPlatform === "gateway") {
+        setDesktopGatewaySection(getPreferredDesktopGatewaySection());
+      } else if (preferredPlatform === "prepare") {
+        setDesktopPrepareSection(getPreferredDesktopPrepareSection());
+      }
     }
 
     setDesktopDrawerMode(mode);
@@ -1352,13 +1389,6 @@ const AdminNavbar = () => {
     () =>
       [
         buildAdminLinkItem(
-          "display-settings",
-          "/admin/display-settings",
-          "Test Activity",
-          true,
-          "admin"
-        ),
-        buildAdminLinkItem(
           "runtime-sync-metrics",
           "/admin/runtime-sync-metrics",
           "Runtime Sync Metrics",
@@ -1390,40 +1420,30 @@ const AdminNavbar = () => {
     }, 120);
 
     const timerId = window.setTimeout(() => {
-      if (mobileDrawerTab === "ix") {
-        preloadAdminItems(flattenAdminSections(ieltsSections));
+      if (mobileDrawerTab === "tests") {
+        if (mobileTestPlatform === "ix") {
+          preloadAdminItems(flattenAdminSections(ieltsSections));
+        } else if (mobileTestPlatform === "orange") {
+          preloadAdminItems(flattenAdminSections(cambridgeSections));
+          preloadAdminRoute("/admin/cambridge-submissions");
+        } else if (mobileTestPlatform === "general") {
+          preloadAdminItems(flattenAdminSections(generalSections));
+          preloadAdminRoute("/admin/general-submissions");
+        } else if (mobileTestPlatform === "gateway") {
+          preloadAdminItems(flattenAdminSections(gatewaySections));
+          preloadAdminRoute("/admin/gateway-submissions");
+        } else if (mobileTestPlatform === "prepare") {
+          preloadAdminItems(flattenAdminSections(prepareSections));
+        } else {
+          preloadAdminRoute("/select-test");
+          examLevels.forEach((level) => {
+            preloadAdminRoute(`/exam-levels/${encodeURIComponent(level.code)}`);
+          });
+        }
         return;
       }
 
-      if (mobileDrawerTab === "orange") {
-        preloadAdminItems(flattenAdminSections(cambridgeSections));
-        preloadAdminRoute("/admin/cambridge-submissions");
-        return;
-      }
-
-      if (mobileDrawerTab === "general") {
-        preloadAdminItems(flattenAdminSections(generalSections));
-        preloadAdminRoute("/admin/general-submissions");
-        return;
-      }
-
-      if (mobileDrawerTab === "gateway") {
-        preloadAdminItems(flattenAdminSections(gatewaySections));
-        preloadAdminRoute("/admin/gateway-submissions");
-        return;
-      }
-
-      if (mobileDrawerTab === "prepare") {
-        preloadAdminItems(flattenAdminSections(prepareSections));
-        return;
-      }
-
-      if (mobileDrawerTab === "admin") {
-        preloadAdminItems(adminItems);
-        return;
-      }
-
-      if (mobileDrawerTab === "review") {
+      if (mobileDrawerTab === "submissions") {
         preloadAdminRoute("/review");
         preloadAdminRoute("/admin/writing-submissions");
         preloadAdminRoute("/admin/reading-submissions");
@@ -1432,8 +1452,20 @@ const AdminNavbar = () => {
         return;
       }
 
+      if (mobileDrawerTab === "reports") {
+        preloadAdminRoute("/admin/display-settings");
+        preloadAdminRoute("/admin/progress-reports");
+        preloadAdminRoute("/admin/progress-reports?report=ielts");
+        return;
+      }
+
+      if (mobileDrawerTab === "account") {
+        preloadAdminRoute("/profile");
+        if (user?.role === "admin") preloadAdminItems(adminItems);
+        return;
+      }
+
       preloadAdminRoute("/select-test");
-      preloadAdminRoute("/review");
     }, 0);
 
     return () => {
@@ -1443,12 +1475,15 @@ const AdminNavbar = () => {
   }, [
     mobileDrawerOpen,
     mobileDrawerTab,
+    mobileTestPlatform,
     adminItems,
     generalSections,
     gatewaySections,
     prepareSections,
     cambridgeSections,
     ieltsSections,
+    examLevels,
+    user?.role,
   ]);
 
   useEffect(() => {
@@ -1457,6 +1492,29 @@ const AdminNavbar = () => {
     }
 
     const timerId = window.setTimeout(() => {
+      if (desktopDrawerMode === "tests") {
+        if (desktopTestPlatform === "ix") {
+          preloadAdminItems(flattenAdminSections(ieltsSections));
+        } else if (desktopTestPlatform === "orange") {
+          preloadAdminItems(flattenAdminSections(cambridgeSections));
+          preloadAdminRoute("/admin/cambridge-submissions");
+        } else if (desktopTestPlatform === "general") {
+          preloadAdminItems(flattenAdminSections(generalSections));
+          preloadAdminRoute("/admin/general-submissions");
+        } else if (desktopTestPlatform === "gateway") {
+          preloadAdminItems(flattenAdminSections(gatewaySections));
+          preloadAdminRoute("/admin/gateway-submissions");
+        } else if (desktopTestPlatform === "prepare") {
+          preloadAdminItems(flattenAdminSections(prepareSections));
+        } else {
+          preloadAdminRoute("/select-test");
+          examLevels.forEach((level) => {
+            preloadAdminRoute(`/exam-levels/${encodeURIComponent(level.code)}`);
+          });
+        }
+        return;
+      }
+
       if (desktopDrawerMode === "ix") {
         preloadAdminItems(flattenAdminSections(ieltsSections));
         return;
@@ -1482,7 +1540,17 @@ const AdminNavbar = () => {
     return () => {
       window.clearTimeout(timerId);
     };
-  }, [isCompactMenu, desktopDrawerMode, generalSections, prepareSections, cambridgeSections, ieltsSections]);
+  }, [
+    isCompactMenu,
+    desktopDrawerMode,
+    desktopTestPlatform,
+    generalSections,
+    gatewaySections,
+    prepareSections,
+    cambridgeSections,
+    ieltsSections,
+    examLevels,
+  ]);
 
   const activeCambridgeSection =
     cambridgeSections.find((section) => section.key === mobileCambridgeSection) ||
@@ -1667,6 +1735,7 @@ const AdminNavbar = () => {
   const isReviewCurrent = pathname.startsWith("/review");
   const isProfileCurrent = pathname.startsWith("/profile");
   const isProgressReportsCurrent = pathname.startsWith("/admin/progress-reports");
+  const isExamLevelCurrent = pathname.startsWith("/exam-levels/");
   const activeProgressReportId =
     new URLSearchParams(location.search || "").get("report") === "ielts"
       ? "ielts"
@@ -1678,30 +1747,61 @@ const AdminNavbar = () => {
     iconName: "review",
     active: isProgressReportsCurrent && report.id === activeProgressReportId,
   }));
+  const isTestActivityCurrent = pathname.startsWith("/admin/display-settings");
+  const isReportsCurrent = isProgressReportsCurrent || isTestActivityCurrent;
+  const isTestsCurrent =
+    isIxCurrent ||
+    isGatewayCurrent ||
+    isOrangeCurrent ||
+    isGeneralCurrent ||
+    isPrepareCurrent ||
+    isTestListCurrent ||
+    isExamLevelCurrent;
   const isAdminCurrent =
     pathname.startsWith("/admin/users") ||
     pathname.startsWith("/admin/teacher-permissions") ||
-    pathname.startsWith("/admin/display-settings") ||
-    pathname.startsWith("/admin/prepare") ||
     pathname.startsWith("/admin/runtime-sync-metrics");
-  const isTestActivityCurrent = pathname.startsWith("/admin/display-settings");
-  const isExamLevelCurrent = pathname.startsWith("/exam-levels/");
-  const prepareLevelName =
-    examLevels.find((level) => String(level.code || "").toLowerCase() === "prepare")?.name ||
-    "Prepare";
-
-  const mobileDrawerTabs = [
-    {
-      key: "review",
-      label: `Review${unseenNotificationCount > 0 ? ` (${unseenNotificationCount})` : ""}`,
-    },
+  const testPlatformTabs = [
+    { key: "all", label: "All" },
     { key: "ix", label: "IX" },
     { key: "gateway", label: "Gateway" },
-    { key: "prepare", label: prepareLevelName },
     { key: "orange", label: "Orange" },
-    { key: "general", label: generalDisplayName },
-    { key: "overview", label: "Overview" },
-    ...(user?.role === "admin" ? [{ key: "admin", label: "Admin" }] : []),
+    { key: "general", label: "General" },
+    { key: "prepare", label: "Prepare" },
+  ];
+  const allTestsMenuItems = [
+    buildAdminLinkItem("all-tests", "/select-test", "All tests", true, "tests"),
+    ...examLevels
+      .filter((level) => String(level.code || "").toLowerCase() !== "prepare")
+      .map((level) => buildAdminLinkItem(
+        `exam-level-${level.code}`,
+        `/exam-levels/${encodeURIComponent(level.code)}`,
+        level.name,
+        true,
+        "tests"
+      )),
+  ].filter(Boolean);
+  const reportsMenuItems = [
+    ...(["admin", "teacher"].includes(user?.role)
+      ? [{
+          key: "test-activity",
+          to: "/admin/display-settings",
+          label: "Test activity",
+          iconName: "analytics",
+          active: isTestActivityCurrent,
+        }]
+      : []),
+    ...progressReportMenuItems,
+  ].filter(Boolean);
+  const mobileDrawerTabs = [
+    { key: "tests", label: "Tests" },
+    { key: "games", label: "Games", disabled: true, title: "Coming soon" },
+    {
+      key: "submissions",
+      label: unseenNotificationCount > 0 ? `Submissions (${unseenNotificationCount})` : "Submissions",
+    },
+    { key: "reports", label: "Reports" },
+    { key: "account", label: "Account" },
   ];
 
   const renderMenuItems = (items, onClose, variant = "dropdown") =>
@@ -1791,39 +1891,6 @@ const AdminNavbar = () => {
         <span className="adminNavbar__mobileQuickMeta">{meta}</span>
       </span>
     </Link>
-  );
-
-  const renderMobileProgressReports = () => (
-    <div className="adminNavbar__mobileProgressReports">
-      <button
-        type="button"
-        className="adminNavbar__mobileQuickLink adminNavbar__mobileProgressReportsToggle"
-        aria-expanded={mobileProgressReportsOpen}
-        aria-controls="admin-navbar-mobile-progress-reports"
-        onClick={() => setMobileProgressReportsOpen((isOpen) => !isOpen)}
-      >
-        <span className="adminNavbar__mobileQuickIcon" aria-hidden="true">
-          <NavIcon name="review" />
-        </span>
-        <span className="adminNavbar__mobileQuickText">
-          <span className="adminNavbar__mobileQuickTitle">Progress Reports</span>
-          <span className="adminNavbar__mobileQuickMeta">
-            Choose Star Edu or IELTS report
-          </span>
-        </span>
-        <span className="adminNavbar__mobileProgressReportsChevron" aria-hidden="true">
-          <NavIcon name="chevron-down" />
-        </span>
-      </button>
-      {mobileProgressReportsOpen ? (
-        <div
-          id="admin-navbar-mobile-progress-reports"
-          className="adminNavbar__mobileProgressReportsOptions"
-        >
-          {renderMenuItems(progressReportMenuItems, closeMobileDrawer, "mobile")}
-        </div>
-      ) : null}
-    </div>
   );
 
   const renderDesktopDrawerTabs = (sections, activeKey, onChange) => (
@@ -2014,14 +2081,51 @@ const AdminNavbar = () => {
     );
   };
 
+  const renderDesktopTestsDrawerContent = () => {
+    let activePlatformContent = null;
+    if (desktopTestPlatform === "ix") {
+      activePlatformContent = renderDesktopSubmissionDrawerContent();
+    } else if (desktopTestPlatform === "gateway") {
+      activePlatformContent = renderDesktopGatewayDrawerContent();
+    } else if (desktopTestPlatform === "orange") {
+      activePlatformContent = renderDesktopCambridgeDrawerContent();
+    } else if (desktopTestPlatform === "general") {
+      activePlatformContent = renderDesktopGeneralDrawerContent();
+    } else if (desktopTestPlatform === "prepare") {
+      activePlatformContent = renderDesktopPrepareDrawerContent();
+    }
+
+    return (
+      <>
+        {renderDesktopDrawerTabs(
+          testPlatformTabs,
+          desktopTestPlatform,
+          setDesktopTestPlatform
+        )}
+        {desktopTestPlatform === "all" ? (
+          <div className="adminNavbar__desktopDrawerBody">
+            <div className="adminNavbar__desktopDrawerSectionTitle">All tests</div>
+            <div className="adminNavbar__desktopDrawerList">
+              {renderMenuItems(allTestsMenuItems, closeDesktopDrawer, "drawer")}
+            </div>
+          </div>
+        ) : activePlatformContent}
+      </>
+    );
+  };
+
   const renderMobileTabs = (sections, activeKey, onChange) => (
     <div className="adminNavbar__mobileTabs">
       {sections.map((section) => (
         <button
           key={section.key}
           type="button"
+          disabled={Boolean(section.disabled)}
+          title={section.title}
           className={`adminNavbar__mobileTab${
             activeKey === section.key ? " adminNavbar__mobileTab--active" : ""
+          }${
+            section.disabled ? " adminNavbar__mobileTab--disabled" : ""
           }`}
           onClick={() => onChange(section.key)}
         >
@@ -2223,63 +2327,80 @@ const AdminNavbar = () => {
     );
   };
 
-  const renderMobileAdminMenu = () => (
+  const renderMobileTestsMenu = () => {
+    let activePlatformContent = null;
+    if (mobileTestPlatform === "ix") {
+      activePlatformContent = renderMobileSubmissionMenu();
+    } else if (mobileTestPlatform === "gateway") {
+      activePlatformContent = renderMobileGatewayMenu();
+    } else if (mobileTestPlatform === "orange") {
+      activePlatformContent = renderMobileCambridgeMenu();
+    } else if (mobileTestPlatform === "general") {
+      activePlatformContent = renderMobileGeneralMenu();
+    } else if (mobileTestPlatform === "prepare") {
+      activePlatformContent = renderMobilePrepareMenu();
+    }
+
+    return (
+      <section aria-label="Tests navigation">
+        {renderMobileTabs(testPlatformTabs, mobileTestPlatform, setMobileTestPlatform)}
+        <div
+          key={mobileTestPlatform}
+          className="adminNavbar__mobileAnimatedStage"
+        >
+          {mobileTestPlatform === "all" ? (
+            <>
+              <div className="adminNavbar__mobileMenuTop">
+                <div className="adminNavbar__mobileMenuTitle">All tests</div>
+                <div className="adminNavbar__mobileMenuHint">
+                  Browse test libraries and exam levels.
+                </div>
+              </div>
+              <div className="adminNavbar__mobileMenuBody adminNavbar__mobileMenuBody--compact">
+                {renderMenuItems(allTestsMenuItems, closeMobileDrawer, "mobile")}
+              </div>
+            </>
+          ) : activePlatformContent}
+        </div>
+      </section>
+    );
+  };
+
+  const renderMobileReportsMenu = () => (
     <>
       <div className="adminNavbar__mobileMenuTop">
-        <div className="adminNavbar__mobileMenuTitle">Admin</div>
+        <div className="adminNavbar__mobileMenuTitle">Reports</div>
         <div className="adminNavbar__mobileMenuHint">
-          System administration tools are grouped in a dedicated mobile panel.
+          Review activity and progress reports.
         </div>
       </div>
       <div className="adminNavbar__mobileMenuBody adminNavbar__mobileMenuBody--compact">
-        {renderMenuItems(adminItems, closeMobileDrawer, "mobile")}
+        {renderMenuItems(reportsMenuItems, closeMobileDrawer, "mobile")}
       </div>
     </>
   );
 
-  const renderMobileOverview = () => (
+  const renderMobileAccountMenu = () => (
     <>
       <div className="adminNavbar__mobileMenuTop">
-        <div className="adminNavbar__mobileMenuTitle">{user?.name || "Teacher"}</div>
+        <div className="adminNavbar__mobileMenuTitle">Account</div>
         <div className="adminNavbar__mobileMenuHint">
-          Open the sections below to manage tests, review submissions, and switch appearance.
+          Manage your profile and account settings.
         </div>
       </div>
       <div className="adminNavbar__mobileMenuBody adminNavbar__mobileMenuBody--compact">
-        <div className="adminNavbar__mobileSectionTitle">Quick access</div>
-        <div className="adminNavbar__mobileQuickGrid">
-          {renderMobileQuickLink("/review", "Review", "Open review queue and submission flow", "review")}
-          {renderMobileQuickLink("/select-test", "Test List", "Browse and edit available tests", "tests")}
-          {user?.role === "teacher"
-            ? renderMobileQuickLink(
-                "/admin/display-settings",
-                "Test activity",
-                "View platform-wide test activity and submissions",
-                "analytics"
-              )
-            : null}
-          {["admin", "teacher"].includes(user?.role)
-            ? renderMobileProgressReports()
-            : null}
-          {examLevels
-            .filter((level) => String(level.code || "").toLowerCase() !== "prepare")
-            .map((level) =>
-              renderMobileQuickLink(
-                `/exam-levels/${encodeURIComponent(level.code)}`,
-                level.name,
-                `Open ${level.name} tests and submissions`,
-                "tests"
-              )
-            )}
-        </div>
-
-        <div className="adminNavbar__mobileSectionTitle">Account</div>
         {renderMobileQuickLink(
           "/profile",
           "Profile",
-          "Cập nhật avatar, email, địa chỉ và mật khẩu",
+          "Manage your profile",
           "user"
         )}
+        {user?.role === "admin" ? (
+          <>
+            <div className="adminNavbar__mobileSectionTitle">Admin</div>
+            {renderMenuItems(adminItems, closeMobileDrawer, "mobile")}
+          </>
+        ) : null}
         <button
           type="button"
           className="adminNavbar__mobileLogout"
@@ -2290,7 +2411,7 @@ const AdminNavbar = () => {
           </span>
           <span className="adminNavbar__mobileQuickText">
             <span className="adminNavbar__mobileQuickTitle">Log Out</span>
-            <span className="adminNavbar__mobileQuickMeta">Sign out of the teacher account</span>
+            <span className="adminNavbar__mobileQuickMeta">Sign out</span>
           </span>
         </button>
       </div>
@@ -2300,9 +2421,9 @@ const AdminNavbar = () => {
   const renderMobileAlerts = () => (
     <>
       <div className="adminNavbar__mobileMenuTop">
-        <div className="adminNavbar__mobileMenuTitle">Review & Alerts</div>
+        <div className="adminNavbar__mobileMenuTitle">Submissions</div>
         <div className="adminNavbar__mobileMenuHint">
-          Review queue first, then pending submissions across writing, reading, listening, Orange, and Gateway.
+          Review the queue and pending submissions.
         </div>
       </div>
       <div className="adminNavbar__mobileMenuBody adminNavbar__mobileMenuBody--compact">
@@ -2338,35 +2459,19 @@ const AdminNavbar = () => {
   );
 
   const renderMobileDrawerContent = () => {
-    if (mobileDrawerTab === "review") {
+    if (mobileDrawerTab === "tests") {
+      return renderMobileTestsMenu();
+    }
+
+    if (mobileDrawerTab === "submissions") {
       return renderMobileAlerts();
     }
 
-    if (mobileDrawerTab === "orange") {
-      return renderMobileCambridgeMenu();
+    if (mobileDrawerTab === "reports") {
+      return renderMobileReportsMenu();
     }
 
-    if (mobileDrawerTab === "ix") {
-      return renderMobileSubmissionMenu();
-    }
-
-    if (mobileDrawerTab === "general") {
-      return renderMobileGeneralMenu();
-    }
-
-    if (mobileDrawerTab === "gateway") {
-      return renderMobileGatewayMenu();
-    }
-
-    if (mobileDrawerTab === "prepare") {
-      return renderMobilePrepareMenu();
-    }
-
-    if (mobileDrawerTab === "admin") {
-      return renderMobileAdminMenu();
-    }
-
-    return renderMobileOverview();
+    return renderMobileAccountMenu();
   };
 
   const mobileDrawer =
@@ -2388,9 +2493,9 @@ const AdminNavbar = () => {
                     className="adminNavbar__drawerLogo"
                   />
                   <div className="adminNavbar__drawerBrandText">
-                    <div className="adminNavbar__drawerBrandTitle">Teacher Menu</div>
+                    <div className="adminNavbar__drawerBrandTitle">Navigation</div>
                     <div className="adminNavbar__drawerBrandMeta">
-                      Clean mobile navigation for review, tests, and account actions
+                      Tests, submissions, reports, and account.
                     </div>
                   </div>
                 </div>
@@ -2432,7 +2537,9 @@ const AdminNavbar = () => {
               role="dialog"
               aria-modal="true"
               aria-label={
-                desktopDrawerMode === "orange"
+                desktopDrawerMode === "tests"
+                  ? "Tests menu"
+                  : desktopDrawerMode === "orange"
                   ? "Orange menu"
                   : desktopDrawerMode === "gateway"
                   ? "Gateway menu"
@@ -2448,7 +2555,9 @@ const AdminNavbar = () => {
                   <span className="adminNavbar__desktopDrawerIcon" aria-hidden="true">
                     <NavIcon
                       name={
-                        desktopDrawerMode === "orange"
+                        desktopDrawerMode === "tests"
+                          ? "tests"
+                          : desktopDrawerMode === "orange"
                           ? "cambridge"
                           : desktopDrawerMode === "gateway"
                           ? "reading"
@@ -2463,7 +2572,9 @@ const AdminNavbar = () => {
                       Teacher Navigation
                     </div>
                     <div className="adminNavbar__desktopDrawerTitle">
-                      {desktopDrawerMode === "orange"
+                      {desktopDrawerMode === "tests"
+                        ? "Tests"
+                        : desktopDrawerMode === "orange"
                         ? "Orange Drawer"
                         : desktopDrawerMode === "gateway"
                         ? "Gateway Drawer"
@@ -2474,7 +2585,9 @@ const AdminNavbar = () => {
                         : "IX Drawer"}
                     </div>
                     <div className="adminNavbar__desktopDrawerMeta">
-                      {desktopDrawerMode === "orange"
+                      {desktopDrawerMode === "tests"
+                        ? "Create and browse tests by program."
+                        : desktopDrawerMode === "orange"
                         ? "Cambridge creation and submissions collected into a cleaner side panel."
                         : desktopDrawerMode === "gateway"
                         ? "Gateway creation, test library, and submissions in a dedicated side panel."
@@ -2497,9 +2610,10 @@ const AdminNavbar = () => {
               </div>
 
               <div
-                key={desktopDrawerMode}
+                key={`${desktopDrawerMode}-${desktopTestPlatform}`}
                 className="adminNavbar__desktopDrawerStage"
               >
+                {desktopDrawerMode === "tests" && renderDesktopTestsDrawerContent()}
                 {desktopDrawerMode === "orange" && renderDesktopCambridgeDrawerContent()}
                 {desktopDrawerMode === "ix" && renderDesktopSubmissionDrawerContent()}
                 {desktopDrawerMode === "general" && renderDesktopGeneralDrawerContent()}
@@ -2516,7 +2630,7 @@ const AdminNavbar = () => {
     return (
       <nav className="adminNavbar adminNavbar--compact">
         <div className="adminNavbar__mobileBar">
-          <Link to="/select-test" className="adminNavbar__logoLink" title="Test list">
+          <Link to="/select-test" className="adminNavbar__logoLink" title="Tests">
             <img
               src={hostPath("uploads/staredu.jpg")}
               alt="Logo"
@@ -2559,7 +2673,7 @@ const AdminNavbar = () => {
     <>
     <nav ref={navRef} className="adminNavbar">
       <div className="adminNavbar__left">
-        <Link to="/select-test" className="adminNavbar__logoLink" title="Test list">
+        <Link to="/select-test" className="adminNavbar__logoLink" title="Tests">
           <img
             src={hostPath("uploads/staredu.jpg")}
             alt="Logo"
@@ -2567,120 +2681,40 @@ const AdminNavbar = () => {
           />
         </Link>
 
-        <div className="adminNavbar__dropdown">
-          <span
-            className={`adminNavbar__link adminNavbar__dropdownToggle${isIxCurrent || desktopDrawerMode === "ix" ? " adminNavbar__link--active" : ""}`}
-            onClick={() => toggleDesktopDrawer("ix")}
-            title="IX"
-          >
-            <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-            <span className="adminNavbar__label">IX</span>
-            <span className="adminNavbar__caret"><NavIcon name="chevron-down" /></span>
-          </span>
-        </div>
-
-        <div className="adminNavbar__dropdown">
-          <span
-            className={`adminNavbar__link adminNavbar__dropdownToggle${isGatewayCurrent || desktopDrawerMode === "gateway" ? " adminNavbar__link--active" : ""}`}
-            onClick={() => toggleDesktopDrawer("gateway")}
-            title="Gateway"
-          >
-            <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="reading" /></span>
-            <span className="adminNavbar__label">Gateway</span>
-            <span className="adminNavbar__caret"><NavIcon name="chevron-down" /></span>
-          </span>
-        </div>
-
-        {/* Cambridge Tests Dropdown */}
-        <div className="adminNavbar__dropdown">
-          <span
-            className={`adminNavbar__link adminNavbar__dropdownToggle${isOrangeCurrent || desktopDrawerMode === "orange" ? " adminNavbar__link--active" : ""}`}
-            onClick={() => toggleDesktopDrawer("orange")}
-            title="Orange"
-          >
-            <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="cambridge" /></span>
-            <span className="adminNavbar__label">Orange</span>
-            <span className="adminNavbar__caret"><NavIcon name="chevron-down" /></span>
-          </span>
-        </div>
-
-        <div className="adminNavbar__dropdown">
-          <span
-            className={`adminNavbar__link adminNavbar__dropdownToggle${isGeneralCurrent || desktopDrawerMode === "general" ? " adminNavbar__link--active" : ""}`}
-            onClick={() => toggleDesktopDrawer("general")}
-            title={generalDisplayName}
-          >
-            <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-            <span className="adminNavbar__label">{generalDisplayName}</span>
-            <span className="adminNavbar__caret"><NavIcon name="chevron-down" /></span>
-          </span>
-        </div>
-
-        <div className="adminNavbar__dropdown">
-          <span
-            className={`adminNavbar__link adminNavbar__dropdownToggle${isPrepareCurrent || desktopDrawerMode === "prepare" ? " adminNavbar__link--active" : ""}`}
-            onClick={() => toggleDesktopDrawer("prepare")}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                toggleDesktopDrawer("prepare");
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-haspopup="dialog"
-            aria-expanded={desktopDrawerMode === "prepare"}
-            title={prepareLevelName}
-          >
-            <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="reading" /></span>
-            <span className="adminNavbar__label">{prepareLevelName}</span>
-            <span className="adminNavbar__caret"><NavIcon name="chevron-down" /></span>
-          </span>
-        </div>
-
-        {examLevels
-          .filter((level) => String(level.code || "").toLowerCase() !== "prepare")
-          .map((level) => {
-          const isLevelActive =
-            isExamLevelCurrent &&
-            pathname.startsWith(`/exam-levels/${String(level.code).toLowerCase()}`);
-
-          return (
-            <Link
-              key={level.code}
-              to={`/exam-levels/${encodeURIComponent(level.code)}`}
-              className={`adminNavbar__link${isLevelActive ? " adminNavbar__link--active" : ""}`}
-              title={level.name}
-            >
-              <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-              <span className="adminNavbar__label">{level.name}</span>
-            </Link>
-          );
-        })}
-
-        <Link to="/select-test" className={`adminNavbar__link${isTestListCurrent ? " adminNavbar__link--active" : ""}`} title="Test list">
+        <button
+          type="button"
+          className={`adminNavbar__link adminNavbar__dropdownToggle${
+            isTestsCurrent || desktopDrawerMode === "tests" ? " adminNavbar__link--active" : ""
+          }`}
+          onClick={() => toggleDesktopDrawer("tests")}
+          title="Tests"
+          aria-haspopup="dialog"
+          aria-expanded={desktopDrawerMode === "tests"}
+        >
           <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-          <span className="adminNavbar__label">Test List</span>
-        </Link>
+          <span className="adminNavbar__label">Tests</span>
+          <span className="adminNavbar__caret"><NavIcon name="chevron-down" /></span>
+        </button>
 
-        <Link to="/review" className={`adminNavbar__link${isReviewCurrent ? " adminNavbar__link--active" : ""}`} title="Review">
+        <button
+          type="button"
+          className="adminNavbar__link adminNavbar__link--disabled"
+          title="Coming soon"
+          aria-disabled="true"
+          disabled
+        >
+          <span className="adminNavbar__label">Games</span>
+        </button>
+
+        <Link
+          to="/review"
+          className={`adminNavbar__link${isReviewCurrent ? " adminNavbar__link--active" : ""}`}
+          title="Submissions"
+          aria-current={isReviewCurrent ? "page" : undefined}
+        >
           <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="review" /></span>
-          <span className="adminNavbar__label">Review</span>
+          <span className="adminNavbar__label">Submissions</span>
         </Link>
-
-        {user?.role === "teacher" ? (
-          <Link
-            to="/admin/display-settings"
-            className={`adminNavbar__link${isTestActivityCurrent ? " adminNavbar__link--active" : ""}`}
-            title="Test activity"
-            aria-current={isTestActivityCurrent ? "page" : undefined}
-            onMouseEnter={() => preloadAdminRoute("/admin/display-settings")}
-            onFocus={() => preloadAdminRoute("/admin/display-settings")}
-          >
-            <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="analytics" /></span>
-            <span className="adminNavbar__label">Test activity</span>
-          </Link>
-        ) : null}
 
         {["admin", "teacher"].includes(user?.role) && (
           <div
@@ -2691,13 +2725,13 @@ const AdminNavbar = () => {
               ref={progressReportsDropdownToggleRef}
               type="button"
               className={`adminNavbar__link adminNavbar__dropdownToggle adminNavbar__progressReportsToggle${
-                isProgressReportsCurrent || progressReportsDropdownVisible
+                isReportsCurrent || progressReportsDropdownVisible
                   ? " adminNavbar__link--active"
                   : ""
               }`}
-              title="Progress Reports"
+              title="Reports"
               aria-expanded={progressReportsDropdownVisible}
-              aria-controls="admin-navbar-progress-reports-options"
+              aria-controls="admin-navbar-reports-options"
               onClick={() => {
                 setAdminDropdownVisible(false);
                 setNotificationDropdownVisible(false);
@@ -2708,43 +2742,19 @@ const AdminNavbar = () => {
               <span className="adminNavbar__icon" aria-hidden="true">
                 <NavIcon name="review" />
               </span>
-              <span className="adminNavbar__label">Progress Reports</span>
+              <span className="adminNavbar__label">Reports</span>
               <span className="adminNavbar__caret" aria-hidden="true">
                 <NavIcon name="chevron-down" />
               </span>
             </button>
             {progressReportsDropdownVisible ? (
               <div
-                id="admin-navbar-progress-reports-options"
+                id="admin-navbar-reports-options"
                 className="adminNavbar__menu"
               >
-                {renderMenuItems(
-                  progressReportMenuItems,
-                  () => setProgressReportsDropdownVisible(false)
-                )}
+                {renderMenuItems(reportsMenuItems, () => setProgressReportsDropdownVisible(false))}
               </div>
             ) : null}
-          </div>
-        )}
-
-        {user?.role === 'admin' && (
-          <div className="adminNavbar__dropdown" ref={adminDropdownRef}>
-            <span
-              className={`adminNavbar__link adminNavbar__dropdownToggle${isAdminCurrent || adminDropdownVisible ? " adminNavbar__link--active" : ""}`}
-              onClick={() => setAdminDropdownVisible(!adminDropdownVisible)}
-              title="Admin"
-            >
-              <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="admin" /></span>
-              <span className="adminNavbar__label">Admin</span>
-              <span className="adminNavbar__caret"><NavIcon name="chevron-down" /></span>
-            </span>
-            {adminDropdownVisible && (
-              isCompactMenu ? renderMobileAdminMenu() : (
-                <div className="adminNavbar__menu">
-                  {renderMenuItems(adminItems, closeAdminMenu)}
-                </div>
-              )
-            )}
           </div>
         )}
 
@@ -2916,24 +2926,58 @@ const AdminNavbar = () => {
         )}
       </div>
 
-      {/* Hiển thị tên giáo viên và nút logout */}
       <div className="adminNavbar__right">
-        <Link
-          to="/profile"
-          className={`adminNavbar__teacherName${isProfileCurrent ? " adminNavbar__teacherName--active" : ""}`}
-          title={`Open profile for ${userDisplayName}`}
-        >
-          <span className="adminNavbar__icon adminNavbar__icon--user" aria-hidden="true"><NavIcon name="user" /></span>
-          <span>{userDisplayName}</span>
-        </Link>
-        <button
-          onClick={handleLogout}
-          className="adminNavbar__logout"
-          title="Logout"
-        >
-          <span className="adminNavbar__icon" aria-hidden="true"><NavIcon name="logout" /></span>
-          <span className="adminNavbar__logoutLabel">Log Out</span>
-        </button>
+        <div className="adminNavbar__dropdown" ref={adminDropdownRef}>
+          <button
+            type="button"
+            className={`adminNavbar__teacherName${
+              isProfileCurrent || isAdminCurrent || adminDropdownVisible
+                ? " adminNavbar__teacherName--active"
+                : ""
+            }`}
+            title="Account"
+            aria-haspopup="menu"
+            aria-expanded={adminDropdownVisible}
+            onClick={() => {
+              setNotificationDropdownVisible(false);
+              setProgressReportsDropdownVisible(false);
+              setDesktopDrawerMode(null);
+              setAdminDropdownVisible((isVisible) => !isVisible);
+            }}
+          >
+            <span className="adminNavbar__icon adminNavbar__icon--user" aria-hidden="true">
+              <NavIcon name="user" />
+            </span>
+            <span>{userDisplayName}</span>
+            <span className="adminNavbar__caret" aria-hidden="true">
+              <NavIcon name="chevron-down" />
+            </span>
+          </button>
+          {adminDropdownVisible ? (
+            <div className="adminNavbar__menu adminNavbar__accountMenu" role="menu">
+              {renderMenuItems(
+                [buildAdminLinkItem("profile", "/profile", "Profile", true, "user")],
+                closeAdminMenu
+              )}
+              {user?.role === "admin" ? (
+                <>
+                  <div className="adminNavbar__accountMenuSectionTitle">Admin</div>
+                  {renderMenuItems(adminItems, closeAdminMenu)}
+                </>
+              ) : null}
+              <button
+                type="button"
+                className="adminNavbar__accountLogout"
+                onClick={handleLogout}
+              >
+                <span className="adminNavbar__icon" aria-hidden="true">
+                  <NavIcon name="logout" />
+                </span>
+                <span>Log Out</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
 
     </nav>

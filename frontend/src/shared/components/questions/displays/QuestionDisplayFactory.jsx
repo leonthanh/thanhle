@@ -47,6 +47,7 @@ const QuestionDisplayFactory = ({
   sectionQuestionCount = 1,
   gatewayQuestionNumbers = false,
   gatewayOptionBadges = false,
+  inlineFillInput = false,
 }) => {
   const singleQuestion = section?.questions?.[0] || {};
   const baseKey = `${section?.id || 'section'}-${questionIndex}`;
@@ -66,6 +67,34 @@ const QuestionDisplayFactory = ({
       const userAnswer = answers[baseKey] || '';
       const correctAnswer = singleQuestion?.correctAnswer;
       const isCorrect = submitted && acceptedAnswers(correctAnswer).some((ans) => normalize(ans) === normalize(userAnswer));
+      const questionText = String(singleQuestion?.questionText || '');
+      const blankMatch = inlineFillInput ? /_{3,}/.exec(questionText) : null;
+      const hasInlineBlank = Boolean(blankMatch);
+      const answerInput = (
+        <input
+          type="text"
+          aria-label={inlineFillInput ? `Câu ${startingNumber || questionIndex + 1}` : undefined}
+          value={userAnswer}
+          disabled={submitted}
+          onChange={(e) => onAnswerChange(baseKey, e.target.value)}
+          placeholder={hasInlineBlank ? '' : 'Type your answer...'}
+          style={{
+            width: hasInlineBlank ? '140px' : '100%',
+            maxWidth: hasInlineBlank ? '100%' : undefined,
+            padding: hasInlineBlank ? '5px 8px' : '10px 12px',
+            border: hasInlineBlank ? '1px solid #94a3b8' : '2px solid #d1d5db',
+            borderRadius: '6px',
+            fontSize: '15px',
+            ...(hasInlineBlank ? { boxSizing: 'border-box', margin: '0 3px', verticalAlign: 'baseline' } : {}),
+            ...(submitted
+              ? {
+                  backgroundColor: isCorrect ? '#dcfce7' : '#fee2e2',
+                  borderColor: isCorrect ? '#22c55e' : '#ef4444',
+                }
+              : {}),
+          }}
+        />
+      );
       return (
         <div style={{ marginTop: 8 }}>
           {isGatewayReadingWriting && singleQuestion?.passageTitle && (
@@ -78,31 +107,18 @@ const QuestionDisplayFactory = ({
               {singleQuestion.instruction}
             </p>
           )}
-          {singleQuestion?.questionText && (
+          {questionText && (
             <div style={{ marginBottom: 10, fontSize: 15, lineHeight: 1.7, color: '#1f2937' }}>
-              {singleQuestion.questionText}
+              {hasInlineBlank ? (
+                <>
+                  {questionText.slice(0, blankMatch.index)}
+                  {answerInput}
+                  {questionText.slice(blankMatch.index + blankMatch[0].length)}
+                </>
+              ) : questionText}
             </div>
           )}
-          <input
-            type="text"
-            value={userAnswer}
-            disabled={submitted}
-            onChange={(e) => onAnswerChange(baseKey, e.target.value)}
-            placeholder="Type your answer..."
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              border: '2px solid #d1d5db',
-              borderRadius: '6px',
-              fontSize: '15px',
-              ...(submitted
-                ? {
-                    backgroundColor: isCorrect ? '#dcfce7' : '#fee2e2',
-                    borderColor: isCorrect ? '#22c55e' : '#ef4444',
-                  }
-                : {}),
-            }}
-          />
+          {!hasInlineBlank && answerInput}
           {submitted && !isCorrect && correctAnswer && (
             <div style={{ marginTop: 8, fontSize: 13, color: '#166534' }}>
               Correct: <strong>{String(correctAnswer).split(/[|/]/)[0]}</strong>

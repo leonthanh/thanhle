@@ -4716,6 +4716,10 @@ const ExamCoreReadingRuntimePage = ({
                       gatewayQuestionNumbers={isGatewayReadingWriting}
                       gatewayMetadata={currentQuestion.section.questions?.[0] || {}}
                       sectionQuestionCount={currentQuestion.section.questions?.length || 1}
+                      inlineFillInput={
+                        isFlexiblePrepareReadingWriting
+                        && currentQuestion.section.questionType === 'fill'
+                      }
                     />}
                   </div>
                 </div>

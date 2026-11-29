@@ -113,8 +113,7 @@ const ReportedCommandCompletionEditor = ({ question = {}, onChange, startingNumb
         {items.map((item, index) => (
           <section key={index} style={styles.itemCard}>
             <div style={styles.itemHeader}>
-              <span style={styles.questionNumber}>{startingNumber + index}</span>
-              <strong>Câu {index + 1}</strong>
+              <span style={styles.questionNumber}>Câu {startingNumber + index}</span>
               <button
                 type="button"
                 onClick={() => removeItem(index)}
@@ -128,7 +127,7 @@ const ReportedCommandCompletionEditor = ({ question = {}, onChange, startingNumb
                 Xóa
               </button>
             </div>
-            {renderItemFields(item, (field, value) => updateItem(index, field, value), `Câu ${index + 1}`)}
+            {renderItemFields(item, (field, value) => updateItem(index, field, value), `Câu ${startingNumber + index}`)}
           </section>
         ))}
       </div>
@@ -171,7 +170,7 @@ const ReportedCommandCompletionEditor = ({ question = {}, onChange, startingNumb
               </div>
               <div style={styles.previewResponse}>
                 ↳ {item.sentenceStarter || '________'}{' '}
-                <span style={styles.blank} aria-label={`Ô trả lời câu ${index + 1}`}>_____________________</span>.{' '}
+                <span style={styles.blank} aria-label={`Ô trả lời câu ${startingNumber + index}`}>_____________________</span>.{' '}
                 ({item.reportingVerb || 'verb'})
               </div>
             </div>
@@ -199,7 +198,7 @@ const styles = {
   itemsList: { display: 'grid', gap: 12, marginTop: 16 },
   itemCard: { padding: 14, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' },
   itemHeader: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#1f2937' },
-  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: '50%', background: '#eff6ff', color: '#1d4ed8', fontWeight: 700 },
+  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 58, padding: '5px 10px', borderRadius: 999, background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' },
   removeButton: { marginLeft: 'auto', padding: '5px 9px', border: '1px solid #fecaca', borderRadius: 5, background: '#fff', color: '#b91c1c' },
   addButton: { marginTop: 12, padding: '8px 12px', border: '1px solid #bfdbfe', borderRadius: 6, background: '#eff6ff', color: '#1d4ed8', fontWeight: 700, cursor: 'pointer' },
   preview: { marginTop: 18, padding: 16, border: '1px solid #e2e8f0', borderRadius: 8, background: '#f8fafc', color: '#1f2937', fontFamily: 'serif' },

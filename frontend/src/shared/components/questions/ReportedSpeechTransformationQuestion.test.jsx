@@ -10,12 +10,14 @@ test('editor previews both source and target forms and edits item data', () => {
   const onChange = jest.fn();
   render(<ReportedSpeechTransformationEditor question={question} onChange={onChange} startingNumber={16} />);
 
+  expect(screen.getByText('Câu 16', { exact: true })).toBeTruthy();
+  expect(screen.queryByText('Câu 1', { exact: true })).toBeNull();
   const preview = screen.getByRole('region', { name: 'Xem trước câu hỏi' });
   expect(within(preview).getByText('16.')).toBeTruthy();
   expect(within(preview).getByText(/Alice said,/)).toBeTruthy();
-  expect(within(preview).getByLabelText('Ô trả lời câu 1')).toBeTruthy();
+  expect(within(preview).getByLabelText('Ô trả lời câu 16')).toBeTruthy();
 
-  fireEvent.change(screen.getByLabelText('Đáp án đúng câu 1'), {
+  fireEvent.change(screen.getByLabelText('Đáp án đúng câu 16'), {
     target: { value: 'she really loved reading fashion magazines' },
   });
   expect(onChange).toHaveBeenCalledWith(

@@ -52,8 +52,7 @@ const ReportedSpeechTransformationEditor = ({ question = {}, onChange, startingN
         {items.map((item, index) => (
           <section key={index} style={styles.itemCard}>
             <div style={styles.itemHeader}>
-              <span style={styles.questionNumber}>{startingNumber + index}</span>
-              <strong>Câu {index + 1}</strong>
+              <span style={styles.questionNumber}>Câu {startingNumber + index}</span>
               <button
                 type="button"
                 onClick={() => removeItem(index)}
@@ -71,7 +70,7 @@ const ReportedSpeechTransformationEditor = ({ question = {}, onChange, startingN
             <label style={styles.label}>
               Câu gốc
               <textarea
-                aria-label={`Câu gốc câu ${index + 1}`}
+                aria-label={`Câu gốc câu ${startingNumber + index}`}
                 value={item.sourceText || ''}
                 onChange={(event) => updateItem(index, 'sourceText', event.target.value)}
                 rows={2}
@@ -84,7 +83,7 @@ const ReportedSpeechTransformationEditor = ({ question = {}, onChange, startingN
                 Phần câu trước chỗ trống
                 <input
                   type="text"
-                  aria-label={`Phần trước câu ${index + 1}`}
+                  aria-label={`Phần trước câu ${startingNumber + index}`}
                   value={item.targetPrefix || ''}
                   onChange={(event) => updateItem(index, 'targetPrefix', event.target.value)}
                   placeholder="Alice said "
@@ -95,7 +94,7 @@ const ReportedSpeechTransformationEditor = ({ question = {}, onChange, startingN
                 Phần câu sau chỗ trống
                 <input
                   type="text"
-                  aria-label={`Phần sau câu ${index + 1}`}
+                  aria-label={`Phần sau câu ${startingNumber + index}`}
                   value={item.targetSuffix || ''}
                   onChange={(event) => updateItem(index, 'targetSuffix', event.target.value)}
                   placeholder="."
@@ -108,7 +107,7 @@ const ReportedSpeechTransformationEditor = ({ question = {}, onChange, startingN
               Đáp án đúng — phần học sinh cần viết
               <input
                 type="text"
-                aria-label={`Đáp án đúng câu ${index + 1}`}
+                aria-label={`Đáp án đúng câu ${startingNumber + index}`}
                 value={item.correctAnswer || ''}
                 onChange={(event) => updateItem(index, 'correctAnswer', event.target.value)}
                 placeholder="she loved reading fashion magazines"
@@ -143,7 +142,7 @@ const ReportedSpeechTransformationEditor = ({ question = {}, onChange, startingN
               <div><strong>{startingNumber + index}.</strong> {item.sourceText || 'Câu gốc'}</div>
               <div style={styles.targetSentence}>
                 <span>{item.targetPrefix || '...'}</span>
-                <span style={styles.blank} aria-label={`Ô trả lời câu ${index + 1}`}>________________________</span>
+                <span style={styles.blank} aria-label={`Ô trả lời câu ${startingNumber + index}`}>________________________</span>
                 <span>{item.targetSuffix}</span>
               </div>
             </div>
@@ -170,7 +169,7 @@ const styles = {
   itemsList: { display: 'grid', gap: 12, marginTop: 14 },
   itemCard: { padding: 14, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' },
   itemHeader: { display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12, color: '#1f2937' },
-  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: '50%', background: '#eff6ff', color: '#1d4ed8', fontWeight: 700 },
+  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 58, padding: '5px 10px', borderRadius: 999, background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' },
   removeButton: { marginLeft: 'auto', padding: '5px 9px', border: '1px solid #fecaca', borderRadius: 5, background: '#fff', color: '#b91c1c' },
   addButton: { marginTop: 12, padding: '8px 12px', border: '1px solid #bfdbfe', borderRadius: 6, background: '#eff6ff', color: '#1d4ed8', fontWeight: 700, cursor: 'pointer' },
   preview: { marginTop: 18, padding: 16, border: '1px solid #e2e8f0', borderRadius: 8, background: '#f8fafc', color: '#1f2937', fontFamily: 'serif' },

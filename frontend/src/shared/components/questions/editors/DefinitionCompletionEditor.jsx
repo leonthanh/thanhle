@@ -52,8 +52,7 @@ const DefinitionCompletionEditor = ({ question = {}, onChange, startingNumber = 
           return (
             <section key={index} style={styles.itemCard}>
               <div style={styles.itemHeader}>
-                <span style={styles.questionNumber}>{startingNumber + index}</span>
-                <strong>Câu {index + 1}</strong>
+                <span style={styles.questionNumber}>Câu {startingNumber + index}</span>
                 <button
                   type="button"
                   onClick={() => removeItem(index)}
@@ -80,7 +79,7 @@ const DefinitionCompletionEditor = ({ question = {}, onChange, startingNumber = 
               <label style={{ ...styles.label, marginTop: 12 }}>Đáp án đúng</label>
               <input
                 type="text"
-                aria-label={`Đáp án đúng câu ${index + 1}`}
+                aria-label={`Đáp án đúng câu ${startingNumber + index}`}
                 value={item.correctAnswer || ''}
                 onChange={(event) => updateItem(index, 'correctAnswer', event.target.value)}
                 placeholder="sculpture"
@@ -154,7 +153,7 @@ const styles = {
   itemsList: { display: 'grid', gap: 12, marginTop: 16 },
   itemCard: { padding: 14, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' },
   itemHeader: { display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, color: '#1f2937' },
-  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 28, height: 28, borderRadius: '50%', background: '#e0e7ff', color: '#4338ca', fontWeight: 700 },
+  questionNumber: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 58, padding: '5px 10px', borderRadius: 999, background: '#e0e7ff', color: '#4338ca', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' },
   removeButton: { marginLeft: 'auto', padding: '6px 10px', border: 0, borderRadius: 5, background: '#fee2e2', color: '#b91c1c', fontWeight: 600 },
   itemPreview: { marginTop: 12, padding: 10, borderRadius: 6, background: '#f8fafc' },
   previewLabel: { display: 'block', marginBottom: 6, color: '#64748b', fontSize: 11 },

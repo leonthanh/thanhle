@@ -90,8 +90,7 @@ const ReadingOpenQuestionsEditor = ({ question = {}, onChange, startingNumber = 
             return (
               <div key={index} style={styles.itemCard}>
                 <div style={styles.itemHeader}>
-                  <span style={styles.questionNumber}>{questionNumber}</span>
-                  <strong style={{ color: "#1f2937" }}>Sentence {index + 1}</strong>
+                  <span style={styles.questionNumber}>Câu {questionNumber}</span>
                   <button
                     type="button"
                     onClick={() => removeItem(index)}
@@ -207,8 +206,7 @@ const ReadingOpenQuestionsEditor = ({ question = {}, onChange, startingNumber = 
           return (
             <div key={index} style={styles.itemCard}>
               <div style={styles.itemHeader}>
-                <span style={styles.questionNumber}>{questionNumber}</span>
-                <strong style={{ color: "#1f2937" }}>Câu {index + 1}</strong>
+                <span style={styles.questionNumber}>Câu {questionNumber}</span>
                 <button
                   type="button"
                   onClick={() => removeItem(index)}
@@ -374,13 +372,14 @@ const styles = {
     display: "inline-flex",
     alignItems: "center",
     justifyContent: "center",
-    width: 32,
-    height: 32,
-    borderRadius: "50%",
-    backgroundColor: "#2563eb",
-    color: "white",
+    minWidth: 58,
+    padding: "5px 10px",
+    borderRadius: 999,
+    backgroundColor: "#e0e7ff",
+    color: "#4338ca",
     fontWeight: 700,
-    fontSize: 13,
+    fontSize: 12,
+    whiteSpace: "nowrap",
   },
   helpText: {
     margin: "-4px 0 10px",

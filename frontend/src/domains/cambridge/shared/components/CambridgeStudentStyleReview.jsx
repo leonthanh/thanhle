@@ -1194,7 +1194,18 @@ function SectionShell({ title, typeLabel, rangeLabel, headerActions = null, chil
   );
 }
 
-function FillOrChoiceQuestion({ section, question, partIdx, secIdx, qIdx, questionNumber, answers, examType, testType }) {
+function FillOrChoiceQuestion({
+  section,
+  question,
+  partIdx,
+  secIdx,
+  qIdx,
+  questionNumber,
+  answers,
+  examType,
+  testType,
+  inlineFillInput = false,
+}) {
   return (
     <div style={styles.singleQuestionCard}>
       <div style={styles.singleQuestionHeader}>
@@ -1214,6 +1225,7 @@ function FillOrChoiceQuestion({ section, question, partIdx, secIdx, qIdx, questi
         questionIndex={qIdx}
         examType={examType}
         testType={testType}
+        inlineFillInput={inlineFillInput}
       />
     </div>
   );
@@ -2283,6 +2295,7 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
   const testType = submission?.testType || test?.testType || '';
   const examType = getExamType(testType);
   const isListeningTest = /listening/i.test(testType);
+  const isFlexiblePrepareReadingWriting = test?.parts?.[0]?.examFormat === 'prepare-reading-writing-v2';
   const isGatewayListeningTest = String(testType).trim().toLowerCase().startsWith('gateway-listening');
   const isGatewayReadingWritingReview =
     String(testType).trim().toLowerCase().startsWith('gateway-reading-writing') &&
@@ -3037,6 +3050,7 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
                       answers={answers}
                       examType={examType}
                       testType={testType}
+                      inlineFillInput={isFlexiblePrepareReadingWriting && sectionType === 'fill'}
                     />
                   );
                 }

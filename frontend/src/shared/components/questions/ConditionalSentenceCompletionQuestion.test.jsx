@@ -10,6 +10,8 @@ test('editor previews two blanks per item and loads the Second Conditional templ
   const onChange = jest.fn();
   render(<ConditionalSentenceCompletionEditor question={question} onChange={onChange} startingNumber={6} />);
 
+  expect(screen.getByText('Câu 6', { exact: true })).toBeTruthy();
+  expect(screen.queryByText('Câu 1', { exact: true })).toBeNull();
   const preview = screen.getByRole('region', { name: 'Xem trước câu hỏi' });
   expect(within(preview).getByText('6.')).toBeTruthy();
   expect(within(preview).getAllByLabelText(/Ô trả lời/)).toHaveLength(10);

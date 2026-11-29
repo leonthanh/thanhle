@@ -10,12 +10,14 @@ test('editor previews numbered adjective questions and edits accepted answers', 
   const onChange = jest.fn();
   render(<WordBankAdjectiveFormationEditor question={question} onChange={onChange} startingNumber={6} />);
 
+  expect(screen.getByText('Câu 6', { exact: true })).toBeTruthy();
+  expect(screen.queryByText('Câu 1', { exact: true })).toBeNull();
   expect(screen.getByLabelText('Word bank').value).toContain('history');
   const preview = screen.getByRole('region', { name: 'Xem trước câu hỏi' });
   expect(within(preview).getByText('6.')).toBeTruthy();
   expect(within(preview).getAllByText('________________')).toHaveLength(5);
 
-  fireEvent.change(screen.getByLabelText('Tính từ đúng câu 1'), { target: { value: 'stressfull' } });
+  fireEvent.change(screen.getByLabelText('Tính từ đúng câu 6'), { target: { value: 'stressfull' } });
   expect(onChange).toHaveBeenCalledWith(
     'items',
     expect.arrayContaining([expect.objectContaining({ correctAnswer: 'stressfull' })])
