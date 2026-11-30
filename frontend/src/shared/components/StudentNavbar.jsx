@@ -533,6 +533,8 @@ const StudentNavbar = () => {
   const isFeedbackCurrent = pathname.startsWith("/my-feedback");
   const isProfileCurrent = pathname.startsWith("/profile");
   const isGamesCurrent = pathname.startsWith("/games");
+  const isTaAssessmentCurrent = pathname.startsWith("/ta-assessment");
+  const canTakeTaAssessment = user?.role === "student";
 
   const mobileDrawerTabs = [
     { key: "overview", label: "Overview" },
@@ -593,6 +595,14 @@ const StudentNavbar = () => {
         <div className="studentNavbar__mobileSectionTitle">Quick access</div>
         <div className="studentNavbar__mobileQuickGrid">
           {renderMobileQuickLink("/games", "Games", "Play English learning games", "cambridge")}
+          {canTakeTaAssessment
+            ? renderMobileQuickLink(
+                "/ta-assessment",
+                "Test Sổ tay TA",
+                "Làm bài đánh giá kiến thức trợ giảng",
+                "tests"
+              )
+            : null}
           {renderMobileQuickLink(ixHubPath, "IX", "Open the IX test list", "tests")}
           {renderMobileQuickLink(gatewayHubPath, "Gateway", "Open Gateway to the World tests", "tests")}
           {renderMobileQuickLink(orangeHubPath, "Orange", "Open Orange practice tests", "cambridge")}
@@ -924,6 +934,17 @@ const StudentNavbar = () => {
           <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="cambridge" /></span>
           <span className="studentNavbar__label">Games</span>
         </Link>
+        {canTakeTaAssessment ? (
+          <Link
+            to="/ta-assessment"
+            className={`studentNavbar__link studentNavbar__link--taAssessment${isTaAssessmentCurrent ? " studentNavbar__link--active" : ""}`}
+            title="Test Sổ tay TA"
+            aria-current={isTaAssessmentCurrent ? "page" : undefined}
+          >
+            <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
+            <span className="studentNavbar__label">Test Sổ tay TA</span>
+          </Link>
+        ) : null}
         {examLevels.map((level) => (
           <Link
             key={level.code}
@@ -959,7 +980,7 @@ const StudentNavbar = () => {
 
         <div className="studentNavbar__more" ref={moreDropdownRef}>
           <span
-            className={`studentNavbar__moreToggle${isGamesCurrent ? " studentNavbar__moreToggle--active" : ""}`}
+            className={`studentNavbar__moreToggle${isGamesCurrent || isTaAssessmentCurrent ? " studentNavbar__moreToggle--active" : ""}`}
             onClick={() => setMoreDropdownVisible((prev) => !prev)}
             title="More"
           >

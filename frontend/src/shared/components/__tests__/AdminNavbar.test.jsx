@@ -126,6 +126,71 @@ describe('AdminNavbar auth sync', () => {
     }
   });
 
+  test('shows TA results under Reports only when the server grants report access', async () => {
+    const originalWidth = window.innerWidth;
+    window.innerWidth = 1280;
+    getStoredUser.mockReturnValue({
+      id: 17,
+      name: 'TA Manager',
+      phone: '0901000000',
+      role: 'teacher',
+    });
+    global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/report-access')) {
+        return Promise.resolve({ ok: true, json: async () => ({ allowed: true }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => [] });
+    });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/admin/writing-submissions']}>
+        <AdminNavbar />
+      </MemoryRouter>
+    );
+
+    try {
+      fireEvent.click(await screen.findByRole('button', { name: 'Reports' }));
+      expect(
+        await screen.findByRole('link', { name: 'TA assessment results' })
+      ).toHaveAttribute('href', '/admin/ta-assessment-results');
+    } finally {
+      unmount();
+      window.innerWidth = originalWidth;
+    }
+  });
+
+  test('does not show TA results to teachers denied by the server', async () => {
+    const originalWidth = window.innerWidth;
+    window.innerWidth = 1280;
+    getStoredUser.mockReturnValue({
+      id: 18,
+      name: 'Teacher',
+      phone: '0902000000',
+      role: 'teacher',
+    });
+    global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/report-access')) {
+        return Promise.resolve({ ok: true, json: async () => ({ allowed: false }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => [] });
+    });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/admin/writing-submissions']}>
+        <AdminNavbar />
+      </MemoryRouter>
+    );
+
+    try {
+      fireEvent.click(await screen.findByRole('button', { name: 'Reports' }));
+      expect(await screen.findByRole('link', { name: 'Test activity' })).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'TA assessment results' })).not.toBeInTheDocument();
+    } finally {
+      unmount();
+      window.innerWidth = originalWidth;
+    }
+  });
+
   test('shows Prepare navigation inside the Tests drawer', async () => {
     getStoredUser.mockReturnValue({
       id: 8,

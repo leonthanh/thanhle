@@ -14,6 +14,7 @@ const AdminRuntimeSyncMetricsPage = lazy(() => import('../../features/admin/page
 const ProgressReportsPage = lazy(() => import('../../features/admin/pages/ProgressReportsPage'));
 const GatewaySubmissionsPage = lazy(() => import('../../features/gateway/pages/GatewaySubmissionsPage'));
 const UserProfilePage = lazy(() => import('../../features/auth/pages/UserProfilePage'));
+const TaAssessmentResultsPage = lazy(() => import('../../features/admin/pages/TaAssessmentResultsPage'));
 
 export const buildAdminRoutes = () => [
   <Route key="review-submission" path="/review/:id" element={renderProtected('teacher', <ReviewSubmission />)} />,
@@ -23,6 +24,7 @@ export const buildAdminRoutes = () => [
   <Route key="admin-writing-submissions" path="/admin/writing-submissions" element={renderProtected('teacher', <AdminWritingSubmissions />)} />,
   <Route key="admin-gateway-submissions" path="/admin/gateway-submissions" element={renderProtected('teacher', <GatewaySubmissionsPage />)} />,
   <Route key="admin-progress-reports" path="/admin/progress-reports" element={renderProtected('teacher', <ProgressReportsPage />)} />,
+  <Route key="admin-ta-assessment-results" path="/admin/ta-assessment-results" element={renderProtected('teacher', <TaAssessmentResultsPage />)} />,
   <Route key="admin-root" path="/admin" element={renderProtected('teacher', <Navigate to="/admin/writing-submissions" replace />)} />,
   <Route key="admin-display-settings" path="/admin/display-settings" element={renderProtected('teacher', <AdminDisplaySettingsPage />)} />,
   <Route key="admin-exam-levels-legacy" path="/admin/exam-levels" element={renderProtected('teacher', <Navigate to="/admin/prepare" replace />)} />,

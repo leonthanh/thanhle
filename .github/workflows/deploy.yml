@@ -229,6 +229,8 @@ jobs:
           sudo apt-get install -y lftp
       - name: Prepare backend package
         if: needs.prepare.outputs.backend-changed == 'true'
+        env:
+          TA_ASSESSMENT_REPORT_MANAGER_PHONE: ${{ secrets.TA_ASSESSMENT_REPORT_MANAGER_PHONE }}
         run: |
           set -e
           # Rate-limit tuning for production peaks (3 campuses). Allow secret override,
@@ -244,6 +246,7 @@ jobs:
           echo "DB_NAME=${{ env.DB_NAME }}" >> backend-temp/.env
           echo "DB_USER=${{ env.DB_USER }}" >> backend-temp/.env
           echo "DB_PASS=${{ env.DB_PASS }}" >> backend-temp/.env
+          echo "TA_ASSESSMENT_REPORT_MANAGER_PHONE=$TA_ASSESSMENT_REPORT_MANAGER_PHONE" >> backend-temp/.env
           echo "EMAIL_USER=${{ env.EMAIL_USER }}" >> backend-temp/.env
           echo "EMAIL_PASS=${{ env.EMAIL_PASS }}" >> backend-temp/.env
           echo "EMAIL_TO=${{ env.EMAIL_TO }}" >> backend-temp/.env

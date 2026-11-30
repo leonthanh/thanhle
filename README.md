@@ -31,6 +31,7 @@ Workflow hiện tại đọc các secrets sau trong GitHub Actions:
 | DB_NAME | Tên database production |
 | DB_USER | User database production |
 | DB_PASS | Mật khẩu database production |
+| TA_ASSESSMENT_REPORT_MANAGER_PHONE | Số điện thoại teacher được phép xem kết quả đánh giá TA |
 | JWT_ACCESS_SECRET | Secret ký access token production |
 | JWT_REFRESH_SECRET | Secret ký refresh token production |
 | FRONTEND_URL | Domain frontend production cho CORS và link runtime |

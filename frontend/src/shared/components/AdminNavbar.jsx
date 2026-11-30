@@ -355,6 +355,9 @@ const AdminNavbar = () => {
   const location = useLocation();
   const [user, setUser] = useState(() => getStoredUser());
   const [examLevels, setExamLevels] = useState([]);
+  const [canViewTaAssessmentResults, setCanViewTaAssessmentResults] = useState(
+    () => getStoredUser()?.role === "admin"
+  );
 
   const [pendingNotifications, setPendingNotifications] = useState([]);
   const [notificationDropdownVisible, setNotificationDropdownVisible] =
@@ -417,6 +420,41 @@ const AdminNavbar = () => {
       window.removeEventListener("auth:changed", syncUser);
     };
   }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    if (user?.role === "admin") {
+      setCanViewTaAssessmentResults(true);
+      return () => {
+        mounted = false;
+      };
+    }
+
+    setCanViewTaAssessmentResults(false);
+    if (user?.role !== "teacher") {
+      return () => {
+        mounted = false;
+      };
+    }
+
+    authFetch(apiPath("ta-assessments/report-access"))
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload?.message || "Could not check TA assessment report access.");
+        }
+        if (mounted) setCanViewTaAssessmentResults(payload?.allowed === true);
+      })
+      .catch((error) => {
+        console.error("Failed to check TA assessment report access:", error);
+        if (mounted) setCanViewTaAssessmentResults(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [user?.id, user?.role]);
 
   useEffect(() => {
     let mounted = true;
@@ -1749,7 +1787,9 @@ const AdminNavbar = () => {
     active: isProgressReportsCurrent && report.id === activeProgressReportId,
   }));
   const isTestActivityCurrent = pathname.startsWith("/admin/display-settings");
-  const isReportsCurrent = isProgressReportsCurrent || isTestActivityCurrent;
+  const isTaAssessmentResultsCurrent = pathname.startsWith("/admin/ta-assessment-results");
+  const isReportsCurrent =
+    isProgressReportsCurrent || isTestActivityCurrent || isTaAssessmentResultsCurrent;
   const isTestsCurrent =
     isIxCurrent ||
     isGatewayCurrent ||
@@ -1793,6 +1833,15 @@ const AdminNavbar = () => {
         }]
       : []),
     ...progressReportMenuItems,
+    ...(canViewTaAssessmentResults
+      ? [{
+          key: "ta-assessment-results",
+          to: "/admin/ta-assessment-results",
+          label: "TA assessment results",
+          iconName: "analytics",
+          active: isTaAssessmentResultsCurrent,
+        }]
+      : []),
   ].filter(Boolean);
   const mobileDrawerTabs = [
     { key: "tests", label: "Tests" },
