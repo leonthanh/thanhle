@@ -163,4 +163,23 @@ describe("TaAssessmentPage", () => {
     );
     expect(screen.queryByText("Phần 2")).not.toBeInTheDocument();
   });
+
+  test("changes the question order for a new attempt even if a shuffle repeats", async () => {
+    const randomSpy = jest.spyOn(Math, "random").mockReturnValue(0.99);
+
+    try {
+      render(
+        <MemoryRouter>
+          <TaAssessmentPage />
+        </MemoryRouter>
+      );
+
+      fireEvent.click(await screen.findByRole("button", { name: "Bắt đầu làm bài" }));
+      expect(
+        screen.getByRole("heading", { name: "Câu hỏi hai?" })
+      ).toBeInTheDocument();
+    } finally {
+      randomSpy.mockRestore();
+    }
+  });
 });

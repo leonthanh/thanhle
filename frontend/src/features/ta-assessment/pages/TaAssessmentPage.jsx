@@ -13,11 +13,22 @@ const shuffle = (items) => {
   return shuffled;
 };
 
-const prepareQuestions = (questions) =>
-  shuffle(questions || []).map((question) => ({
+const prepareQuestions = (questions, previousOrder = []) => {
+  const shuffled = shuffle(questions || []);
+  const repeatedOrder =
+    shuffled.length > 1 &&
+    shuffled.length === previousOrder.length &&
+    shuffled.every((question, index) => question.id === previousOrder[index]);
+
+  if (repeatedOrder) {
+    [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+  }
+
+  return shuffled.map((question) => ({
     ...question,
     options: shuffle(question.options || []),
   }));
+};
 
 const QUESTION_GROUP_SIZE = 10;
 
@@ -93,9 +104,15 @@ const TaAssessmentPage = () => {
   }
 
   const startAttempt = () => {
-    setQuestions((currentQuestions) => prepareQuestions(
-      assessment?.questions?.length ? assessment.questions : currentQuestions
-    ));
+    const sourceQuestions = assessment?.questions?.length
+      ? assessment.questions
+      : questions;
+    setQuestions(
+      prepareQuestions(
+        sourceQuestions,
+        questions.map((question) => question.id)
+      )
+    );
     setAnswers({});
     setFlaggedQuestions({});
     setCurrentQuestionIndex(0);
