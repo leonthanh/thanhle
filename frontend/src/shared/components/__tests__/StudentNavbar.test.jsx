@@ -83,4 +83,37 @@ describe('StudentNavbar profile navigation', () => {
     expect(gamesLink).toHaveAttribute('href', '/games');
     expect(gamesLink).toHaveAttribute('aria-current', 'page');
   });
+
+  test('shows a direct TA handbook assessment link for student-role accounts', async () => {
+    render(
+      <MemoryRouter initialEntries={['/select-test']}>
+        <Routes>
+          <Route path="/select-test" element={<StudentNavbar />} />
+          <Route path="/ta-assessment" element={<div>TA assessment</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('link', { name: 'Test Sổ tay TA' })).toHaveAttribute(
+      'href',
+      '/ta-assessment'
+    );
+  });
+
+  test('does not show the TA assessment link for non-student roles', async () => {
+    localStorage.setItem(
+      'user',
+      JSON.stringify({ id: 8, name: 'Teacher', phone: '0901000000', role: 'teacher' })
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/select-test']}>
+        <Routes>
+          <Route path="/select-test" element={<StudentNavbar />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByRole('link', { name: 'Test Sổ tay TA' })).not.toBeInTheDocument();
+  });
 });

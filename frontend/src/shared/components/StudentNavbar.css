@@ -39,6 +39,12 @@
   align-items: center;
 }
 
+.studentNavbar__link--taAssessment {
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
 .studentNavbar__link,
 .studentNavbar__moreToggle {
   color: white;

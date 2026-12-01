@@ -45,6 +45,7 @@
     "@types/node": "^24.0.15",
     "jest": "^30.0.5",
     "mocha": "^11.7.5",
+    "nodemon": "^3.1.14",
     "supertest": "^7.1.4"
   },
   "jest": {

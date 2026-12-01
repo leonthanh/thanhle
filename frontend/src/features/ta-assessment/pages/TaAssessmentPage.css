@@ -1,0 +1,587 @@
+.taAssessmentPage {
+  --ta-bg: #f8fafc;
+  --ta-card: #ffffff;
+  --ta-border: #dbe3ee;
+  --ta-text: #172033;
+  --ta-muted: #64748b;
+  --ta-primary: #1d4ed8;
+  --ta-primary-soft: #eff6ff;
+  --ta-success: #15803d;
+  --ta-danger: #b91c1c;
+  box-sizing: border-box;
+  min-height: calc(100vh - 64px);
+  min-height: calc(100dvh - 64px);
+  padding: 28px 16px 72px;
+  color: var(--ta-text);
+  background:
+    radial-gradient(circle at 8% 0%, #dbeafe 0, transparent 30rem),
+    var(--ta-bg);
+}
+
+.taAssessmentPage *,
+.taAssessmentPage *::before,
+.taAssessmentPage *::after {
+  box-sizing: border-box;
+}
+
+.taAssessmentPage__header,
+.taAssessmentPage__card,
+.taAssessmentPage__quiz {
+  width: min(100%, 820px);
+  margin-right: auto;
+  margin-left: auto;
+}
+
+.taAssessmentPage__header {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.taAssessmentPage__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 18px;
+  color: #1e3a8a;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.taAssessmentPage__logo {
+  display: block;
+  width: auto;
+  height: 42px;
+  max-width: min(220px, 52vw);
+  object-fit: contain;
+}
+
+.taAssessmentPage__eyebrow {
+  margin: 0 0 6px;
+  color: var(--ta-primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.taAssessmentPage h1 {
+  margin: 0;
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.2;
+}
+
+.taAssessmentPage__intro {
+  max-width: 620px;
+  margin: 12px auto 0;
+  color: var(--ta-muted);
+}
+
+.taAssessmentPage__card,
+.taAssessmentPage__question {
+  border: 1px solid var(--ta-border);
+  border-radius: 16px;
+  background: var(--ta-card);
+  box-shadow: 0 12px 30px rgb(15 23 42 / 5%);
+}
+
+.taAssessmentPage__card {
+  padding: clamp(18px, 4vw, 30px);
+}
+
+.taAssessmentPage__card h2 {
+  margin: 0 0 12px;
+  font-size: 20px;
+}
+
+.taAssessmentPage__identity {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.taAssessmentPage__muted {
+  color: var(--ta-muted);
+}
+
+.taAssessmentPage__primaryButton {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taAssessmentPage__primaryButton {
+  color: #fff;
+  background: linear-gradient(120deg, #1d4ed8, #4f46e5);
+}
+
+.taAssessmentPage__primaryButton:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.taAssessmentPage__quiz {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 190px;
+}
+
+.taAssessmentPage__progress {
+  position: sticky;
+  top: 64px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ta-border);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 6px 18px rgb(15 23 42 / 6%);
+}
+
+.taAssessmentPage__question {
+  min-width: 0;
+  margin: 0;
+  padding: 20px;
+}
+
+.taAssessmentPage__questionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.taAssessmentPage__questionNumber {
+  display: block;
+  color: var(--ta-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.taAssessmentPage__prompt {
+  margin: 10px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.taAssessmentPage__options {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.taAssessmentPage__bottomNav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  max-height: min(42vh, 250px);
+  overflow-y: auto;
+  border-top: 1px solid var(--ta-border);
+  background: rgb(255 255 255 / 94%);
+  box-shadow: 0 -12px 30px rgb(15 23 42 / 10%);
+  backdrop-filter: blur(16px);
+}
+
+.taAssessmentPage__bottomNavInner {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 1240px);
+  margin: 0 auto;
+}
+
+.taAssessmentPage__questionGroups {
+  display: flex;
+  gap: 7px;
+  width: min(100%, 540px);
+  margin: 0 auto;
+}
+
+.taAssessmentPage__questionGroup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--ta-border);
+  border-radius: 9px;
+  color: var(--ta-muted);
+  background: var(--ta-card);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taAssessmentPage__questionGroup--active {
+  border-color: var(--ta-primary);
+  color: var(--ta-primary);
+  background: var(--ta-primary-soft);
+}
+
+.taAssessmentPage__questionGroupMeta {
+  color: var(--ta-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.taAssessmentPage__questionNumbers {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 520px);
+  margin: 0 auto;
+}
+
+.taAssessmentPage__navControls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+}
+
+.taAssessmentPage__navButton,
+.taAssessmentPage__questionNumberButton {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--ta-border);
+  border-radius: 10px;
+  color: var(--ta-text);
+  background: var(--ta-card);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taAssessmentPage__navButton:disabled,
+.taAssessmentPage__questionNumberButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.taAssessmentPage__questionNumberButton {
+  position: relative;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 1px;
+  display: grid;
+  place-items: center;
+  border-color: transparent;
+  text-align: center;
+  font-size: 13px;
+}
+
+.taAssessmentPage__questionNumberButton--flagged {
+  border-color: #f59e0b;
+  color: #92400e;
+  background: #fffbeb;
+}
+
+.taAssessmentPage__questionNumberButton--answered {
+  border-color: #86efac;
+  color: #166534;
+  background: #dcfce7;
+}
+
+.taAssessmentPage__questionNumberButton--active {
+  border-color: var(--ta-primary);
+  color: #fff;
+  background: var(--ta-primary);
+  box-shadow: 0 0 0 2px rgb(29 78 216 / 18%);
+}
+
+.taAssessmentPage__questionFlagIcon {
+  position: absolute;
+  top: -4px;
+  right: -3px;
+  width: 13px;
+  height: 13px;
+  color: #d97706;
+  fill: #fbbf24;
+  filter: drop-shadow(0 1px 1px rgb(15 23 42 / 25%));
+}
+
+.taAssessmentPage__navSummary {
+  color: var(--ta-muted);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.taAssessmentPage__flagButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--ta-border);
+  border-radius: 9px;
+  color: var(--ta-muted);
+  background: var(--ta-card);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taAssessmentPage__flagButton--active {
+  border-color: #f59e0b;
+  color: #92400e;
+  background: #fffbeb;
+}
+
+.taAssessmentPage__flagIcon {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+}
+
+.taAssessmentPage__submitButton {
+  min-width: 110px;
+}
+
+.taAssessmentPage__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--ta-border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.taAssessmentPage__option--selected {
+  border-color: var(--ta-primary);
+  background: var(--ta-primary-soft);
+  box-shadow: 0 0 0 1px var(--ta-primary);
+}
+
+.taAssessmentPage__option input {
+  flex: 0 0 auto;
+  margin-top: 5px;
+  accent-color: var(--ta-primary);
+}
+
+.taAssessmentPage__optionLetter {
+  display: inline-grid;
+  width: 23px;
+  height: 23px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--ta-primary);
+  background: var(--ta-primary-soft);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.taAssessmentPage__error,
+.taAssessmentPage__failed {
+  color: var(--ta-danger);
+}
+
+.taAssessmentPage__status {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  padding: 28px;
+  color: var(--ta-muted);
+  text-align: center;
+}
+
+.taAssessmentPage__score {
+  margin: 0;
+  font-size: clamp(40px, 9vw, 64px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.taAssessmentPage__score--passed,
+.taAssessmentPage__passed {
+  color: var(--ta-success);
+}
+
+.taAssessmentPage__score--failed,
+.taAssessmentPage__failed {
+  color: var(--ta-danger);
+}
+
+.taAssessmentPage__result > h2 {
+  margin-top: 10px;
+}
+
+.taAssessmentPage__review {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.taAssessmentPage__reviewItem {
+  padding: 14px;
+  border: 1px solid var(--ta-border);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.taAssessmentPage__reviewItem h4 {
+  margin: 5px 0 8px;
+}
+
+.taAssessmentPage__reviewItem p {
+  margin: 6px 0;
+}
+
+@media (max-width: 768px) {
+  .taAssessmentPage {
+    min-height: calc(100vh - 56px);
+    min-height: calc(100dvh - 56px);
+    padding: 14px 10px 48px;
+  }
+
+  .taAssessmentPage__progress {
+    top: 56px;
+    font-size: 13px;
+  }
+
+  .taAssessmentPage__question {
+    padding: 15px;
+  }
+
+  .taAssessmentPage__bottomNav {
+    max-height: min(42vh, 220px);
+    padding: 8px 9px calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .taAssessmentPage__quiz {
+    padding-bottom: 210px;
+  }
+
+  .taAssessmentPage__questionGroups {
+    gap: 5px;
+  }
+
+  .taAssessmentPage__questionGroup {
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    min-height: 38px;
+    padding: 4px 3px;
+    font-size: 11px;
+  }
+
+  .taAssessmentPage__questionGroupMeta {
+    font-size: 10px;
+  }
+
+  .taAssessmentPage__questionNumbers {
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 3px;
+  }
+
+  .taAssessmentPage__questionNumberButton {
+      min-height: 32px;
+      padding: 3px 0;
+      font-size: 12px;
+  }
+
+  .taAssessmentPage__navControls {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 5px;
+  }
+
+  .taAssessmentPage__navButton {
+    min-width: 34px;
+    min-height: 36px;
+    padding: 6px 7px;
+    font-size: 12px;
+  }
+
+  .taAssessmentPage__navSummary {
+    font-size: 11px;
+  }
+
+  .taAssessmentPage__submitButton {
+    min-width: 72px;
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 12px;
+  }
+
+  .taAssessmentPage__flagButton {
+    min-height: 32px;
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 520px) {
+  .taAssessmentPage {
+    padding-top: 70px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .taAssessmentPage:not([data-theme="light"]) {
+    --ta-bg: #15171a;
+    --ta-card: #202328;
+    --ta-border: #383c44;
+    --ta-text: #ececee;
+    --ta-muted: #a0a3aa;
+    --ta-primary: #7aa2ff;
+    --ta-primary-soft: #252d3b;
+    --ta-success: #4ade80;
+    --ta-danger: #f87171;
+  }
+}
+
+:root[data-theme="dark"] .taAssessmentPage {
+  --ta-bg: #15171a;
+  --ta-card: #202328;
+  --ta-border: #383c44;
+  --ta-text: #ececee;
+  --ta-muted: #a0a3aa;
+  --ta-primary: #7aa2ff;
+  --ta-primary-soft: #252d3b;
+  --ta-success: #4ade80;
+  --ta-danger: #f87171;
+}
+
+.taAssessmentPage__progress {
+  color: var(--ta-text);
+}
+
+.taAssessmentPage__progress {
+  background: var(--ta-card);
+}
+
+.taAssessmentPage__option {
+  background: var(--ta-card);
+}
+
+.taAssessmentPage__reviewItem {
+  background: var(--ta-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  .taAssessmentPage:not([data-theme="light"]) .taAssessmentPage__bottomNav {
+    background: rgb(32 35 40 / 95%);
+  }
+}
+
+:root[data-theme="dark"] .taAssessmentPage__bottomNav {
+  background: rgb(32 35 40 / 95%);
+}
