@@ -16,6 +16,9 @@ describe('StudentNavbar profile navigation', () => {
     );
 
     global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/eligibility')) {
+        return Promise.resolve({ ok: true, json: async () => ({ eligible: true }) });
+      }
       if (String(url).includes('writing/list')) {
         return Promise.resolve({ ok: true, json: async () => [] });
       }
@@ -100,6 +103,38 @@ describe('StudentNavbar profile navigation', () => {
     );
   });
 
+  test('hides the TA Handbook Test link when the account phone is not authorized', async () => {
+    global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/eligibility')) {
+        return Promise.resolve({ ok: true, json: async () => ({ eligible: false }) });
+      }
+      if (String(url).includes('writing/list')) {
+        return Promise.resolve({ ok: true, json: async () => [] });
+      }
+      if (String(url).includes('unseen-count')) {
+        return Promise.resolve({ ok: true, json: async () => ({ count: 0 }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => [] });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/select-test']}>
+        <Routes>
+          <Route path="/select-test" element={<StudentNavbar />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(
+        global.fetch.mock.calls.some(([url]) =>
+          String(url).includes('ta-assessments/eligibility')
+        )
+      ).toBe(true);
+    });
+    expect(screen.queryByRole('link', { name: 'TA Handbook Test' })).not.toBeInTheDocument();
+  });
+
   test('does not show the TA assessment link for non-student roles', async () => {
     localStorage.setItem(
       'user',
@@ -119,6 +154,9 @@ describe('StudentNavbar profile navigation', () => {
 
   test('groups test levels in Tests and includes Prepare', async () => {
     global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/eligibility')) {
+        return Promise.resolve({ ok: true, json: async () => ({ eligible: true }) });
+      }
       if (String(url).includes('exam-levels')) {
         return Promise.resolve({
           ok: true,

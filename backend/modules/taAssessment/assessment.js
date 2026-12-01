@@ -22,6 +22,11 @@ const canViewTaAssessmentResults = (
   return Boolean(configuredPhone && normalizePhone(user.phone) === configuredPhone);
 };
 
+const canTakeTaAssessment = (user, eligiblePhones = []) =>
+  user?.role === "student" &&
+  Boolean(normalizePhone(user.phone)) &&
+  eligiblePhones.some((phone) => normalizePhone(phone) === normalizePhone(user.phone));
+
 const scoreAnswers = (answers) => {
   if (!Array.isArray(answers) || answers.length !== QUESTIONS.length) {
     throw createValidationError(`Phải trả lời đủ ${QUESTIONS.length} câu hỏi.`);
@@ -46,7 +51,8 @@ const scoreAnswers = (answers) => {
     answersByQuestionId.set(questionId, optionId);
   });
 
-  const detailedResults = QUESTIONS.map((question) => {
+  const detailedResults = answers.map((answer, index) => {
+    const question = questionsById.get(String(answer.questionId));
     const selectedOptionId = answersByQuestionId.get(question.id);
     const selectedOption = question.options.find(
       (option) => option.id === selectedOptionId
@@ -57,8 +63,10 @@ const scoreAnswers = (answers) => {
 
     return {
       questionId: question.id,
+      questionNumber: index + 1,
       reference: question.reference,
       prompt: question.prompt,
+      options: question.options.map(({ id, text }) => ({ id, text })),
       selectedOptionId,
       selectedAnswer: selectedOption.text,
       correctOptionId: question.correctOptionId,
@@ -81,6 +89,7 @@ const scoreAnswers = (answers) => {
 };
 
 module.exports = {
+  canTakeTaAssessment,
   canViewTaAssessmentResults,
   normalizePhone,
   scoreAnswers,

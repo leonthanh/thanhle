@@ -5,6 +5,7 @@ const {
   QUESTIONS,
 } = require("../modules/taAssessment/questionBank");
 const {
+  canTakeTaAssessment,
   canViewTaAssessmentResults,
   normalizePhone,
   scoreAnswers,
@@ -35,6 +36,29 @@ describe("TA handbook assessment", () => {
     expect(result.percentage).toBe(80);
     expect(result.passed).toBe(true);
     expect(result.detailedResults).toHaveLength(30);
+    expect(result.detailedResults[0]).toEqual(
+      expect.objectContaining({
+        questionNumber: 1,
+        selectedAnswer: expect.any(String),
+        correctAnswer: expect.any(String),
+        options: expect.arrayContaining([
+          expect.objectContaining({ id: expect.any(String), text: expect.any(String) }),
+        ]),
+      })
+    );
+  });
+
+  test("keeps the submitted question order in the review results", () => {
+    const submittedAnswers = createAnswers(30).reverse();
+    const result = scoreAnswers(submittedAnswers);
+
+    expect(result.detailedResults[0].questionId).toBe(
+      submittedAnswers[0].questionId
+    );
+    expect(result.detailedResults[0].questionNumber).toBe(1);
+    expect(result.detailedResults[29].questionId).toBe(
+      submittedAnswers[29].questionId
+    );
   });
 
   test("marks 23 correct answers as not passed", () => {
@@ -58,6 +82,21 @@ describe("TA assessment report access", () => {
 
   test("grants access to administrators", () => {
     expect(canViewTaAssessmentResults({ role: "admin" }, managerPhone)).toBe(true);
+  });
+
+  describe("TA assessment eligibility", () => {
+    test("requires a student role and a matching normalized phone number", () => {
+      const phones = ["0912345678"];
+      expect(
+        canTakeTaAssessment({ role: "student", phone: "+84 912-345-678" }, phones)
+      ).toBe(true);
+      expect(canTakeTaAssessment({ role: "student", phone: "0900000000" }, phones)).toBe(
+        false
+      );
+      expect(canTakeTaAssessment({ role: "teacher", phone: "0912345678" }, phones)).toBe(
+        false
+      );
+    });
   });
 
   test("grants access only to the configured teacher phone", () => {

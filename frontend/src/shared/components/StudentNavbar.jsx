@@ -105,6 +105,7 @@ const StudentNavbar = () => {
   const location = useLocation();
   const [user, setUser] = useState(null);
   const [examLevels, setExamLevels] = useState([]);
+  const [taAssessmentEligible, setTaAssessmentEligible] = useState(false);
 
   const [writingFeedbackCount, setWritingFeedbackCount] = useState(0);
   const [readingFeedbackCount, setReadingFeedbackCount] = useState(0);
@@ -153,6 +154,31 @@ const StudentNavbar = () => {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (user?.role !== "student") {
+      setTaAssessmentEligible(false);
+      return undefined;
+    }
+
+    let mounted = true;
+    authFetch(apiPath("ta-assessments/eligibility"))
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload?.message || "Could not check TA assessment access.");
+        }
+        if (mounted) setTaAssessmentEligible(payload?.eligible === true);
+      })
+      .catch((error) => {
+        console.error("Failed to check TA assessment access:", error);
+        if (mounted) setTaAssessmentEligible(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [user?.id, user?.role]);
 
   const fetchNotifications = useCallback(async () => {
     if (!user?.phone) return;
@@ -527,7 +553,7 @@ const StudentNavbar = () => {
   const isProfileCurrent = pathname.startsWith("/profile");
   const isGamesCurrent = pathname.startsWith("/games");
   const isTaAssessmentCurrent = pathname.startsWith("/ta-assessment");
-  const canTakeTaAssessment = user?.role === "student";
+  const canTakeTaAssessment = user?.role === "student" && taAssessmentEligible;
   const isTestsCurrent = isIxCurrent || isOrangeCurrent || isGeneralCurrent || isGatewayCurrent || isPrepareCurrent
     || (pathname.startsWith("/exam-levels/") && !pathname.startsWith("/exam-levels/prepare"))
     || (pathname.startsWith("/prepare/") && !pathname.startsWith("/prepare/submissions"));

@@ -72,7 +72,32 @@ describe("TaAssessmentPage", () => {
                 percentage: 100,
                 passed: true,
                 submittedAt: "2026-11-30T07:00:00.000Z",
-                questionResults: [],
+                questionResults: [
+                  {
+                    questionId: "q1",
+                    questionNumber: 1,
+                    reference: "Phần 1",
+                    prompt: "Câu hỏi một?",
+                    options: [
+                      { id: "0", text: "Đáp án A" },
+                      { id: "1", text: "Đáp án B" },
+                    ],
+                    selectedOptionId: "0",
+                    selectedAnswer: "Đáp án A",
+                  },
+                  {
+                    questionId: "q2",
+                    questionNumber: 2,
+                    reference: "Phần 2",
+                    prompt: "Câu hỏi hai?",
+                    options: [
+                      { id: "0", text: "Đáp án C" },
+                      { id: "1", text: "Đáp án D" },
+                    ],
+                    selectedOptionId: "0",
+                    selectedAnswer: "Đáp án C",
+                  },
+                ],
               },
             }, true, 201)
       )
@@ -105,6 +130,12 @@ describe("TaAssessmentPage", () => {
     expect(
       await screen.findByRole("heading", { name: "ĐẠT – Chúc mừng anh/chị!" })
     ).toBeInTheDocument();
+    expect(screen.getByText("Chi tiết câu trả lời (2)")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Đi đến câu 2" })
+    ).toHaveAttribute("href", "#ta-assessment-result-question-2");
+    expect(screen.queryByText(/Đáp án đúng/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Giải thích câu/)).not.toBeInTheDocument();
     expect(authFetch).toHaveBeenCalledWith(
       "ta-assessments/attempts",
       expect.objectContaining({ method: "POST" })

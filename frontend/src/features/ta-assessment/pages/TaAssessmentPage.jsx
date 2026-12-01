@@ -472,35 +472,72 @@ const TaAssessmentPage = () => {
             )}
 
             {result.questionResults?.length ? (
-              <div className="taAssessmentPage__review">
-                <h3>
-                  {result.passed ? "Các câu trả lời chưa đúng" : "Các mục cần đọc lại"}{" "}
-                  ({result.questionResults.length})
-                </h3>
-                {result.questionResults.map((item) => (
-                  <article className="taAssessmentPage__reviewItem" key={item.questionId}>
-                    <p className="taAssessmentPage__reference">{item.reference}</p>
-                    <h4>{item.prompt}</h4>
-                    <p className="taAssessmentPage__failed">
-                      Anh/chị chọn: {item.selectedAnswer}
-                    </p>
-                    {result.passed ? (
-                      <>
-                        <p className="taAssessmentPage__passed">
-                          Đáp án đúng: {item.correctAnswer}
+              <>
+                <div className="taAssessmentPage__review">
+                  <h3 className="taAssessmentPage__reviewTitle">
+                    Chi tiết câu trả lời ({result.questionResults.length})
+                  </h3>
+                  <div className="taAssessmentPage__reviewGrid">
+                    {result.questionResults.map((item, index) => (
+                      <article
+                        className="taAssessmentPage__reviewItem"
+                        id={`ta-assessment-result-question-${index + 1}`}
+                        key={item.questionId}
+                      >
+                        <p className="taAssessmentPage__reference">
+                          Câu {item.questionNumber || index + 1} · {item.reference}
                         </p>
-                        <p className="taAssessmentPage__muted">{item.explanation}</p>
-                      </>
-                    ) : (
-                      <p className="taAssessmentPage__muted">
-                        Hãy đọc lại mục này trong Sổ tay rồi làm lại bài.
-                      </p>
-                    )}
-                  </article>
-                ))}
-              </div>
+                        <h4>{item.prompt}</h4>
+                        {Array.isArray(item.options) ? (
+                          <ul className="taAssessmentPage__reviewOptions">
+                            {item.options.map((option, optionIndex) => {
+                              const selected = option.id === item.selectedOptionId;
+                              return (
+                                <li
+                                  className={`taAssessmentPage__reviewOption${
+                                    selected
+                                      ? " taAssessmentPage__reviewOption--selected"
+                                      : ""
+                                  }`}
+                                  key={option.id}
+                                >
+                                  <span>
+                                    {String.fromCharCode(65 + optionIndex)}. {option.text}
+                                  </span>
+                                  {selected ? <strong>Anh/chị chọn</strong> : null}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        ) : null}
+                        <p>Anh/chị chọn: {item.selectedAnswer}</p>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+                <nav
+                  className="taAssessmentPage__resultNav"
+                  aria-label="Đi đến câu hỏi trong kết quả"
+                >
+                  <div className="taAssessmentPage__resultNavInner">
+                    <span>Đi đến câu</span>
+                    <div className="taAssessmentPage__resultNumbers">
+                      {result.questionResults.map((item, index) => (
+                        <a
+                          className="taAssessmentPage__resultNumber"
+                          href={`#ta-assessment-result-question-${index + 1}`}
+                          aria-label={`Đi đến câu ${item.questionNumber || index + 1}`}
+                          key={item.questionId}
+                        >
+                          {item.questionNumber || index + 1}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </nav>
+              </>
             ) : (
-              <p className="taAssessmentPage__passed">Không có câu trả lời sai.</p>
+              <p className="taAssessmentPage__passed">Không có chi tiết câu trả lời.</p>
             )}
 
             {result.passed ? null : (

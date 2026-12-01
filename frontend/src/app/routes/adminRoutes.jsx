@@ -25,6 +25,7 @@ export const buildAdminRoutes = () => [
   <Route key="admin-gateway-submissions" path="/admin/gateway-submissions" element={renderProtected('teacher', <GatewaySubmissionsPage />)} />,
   <Route key="admin-progress-reports" path="/admin/progress-reports" element={renderProtected('teacher', <ProgressReportsPage />)} />,
   <Route key="admin-ta-assessment-results" path="/admin/ta-assessment-results" element={renderProtected('teacher', <TaAssessmentResultsPage />)} />,
+  <Route key="admin-ta-assessment-attempt" path="/admin/ta-assessment-results/:attemptId" element={renderProtected('teacher', <TaAssessmentResultsPage />)} />,
   <Route key="admin-root" path="/admin" element={renderProtected('teacher', <Navigate to="/admin/writing-submissions" replace />)} />,
   <Route key="admin-display-settings" path="/admin/display-settings" element={renderProtected('teacher', <AdminDisplaySettingsPage />)} />,
   <Route key="admin-exam-levels-legacy" path="/admin/exam-levels" element={renderProtected('teacher', <Navigate to="/admin/prepare" replace />)} />,

@@ -435,7 +435,25 @@
   margin: 24px 0;
 }
 
+.taAssessmentPage__result {
+  width: min(100%, 1120px);
+  margin-right: auto;
+  margin-left: auto;
+  padding-bottom: 150px;
+}
+
+.taAssessmentPage__reviewTitle {
+  margin: 0;
+}
+
+.taAssessmentPage__reviewGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
 .taAssessmentPage__reviewItem {
+  min-width: 0;
   padding: 14px;
   border: 1px solid var(--ta-border);
   border-radius: 12px;
@@ -448,6 +466,89 @@
 
 .taAssessmentPage__reviewItem p {
   margin: 6px 0;
+}
+
+.taAssessmentPage__reviewOptions {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.taAssessmentPage__reviewOption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: var(--ta-text);
+  background: #fff;
+  font-size: 13px;
+}
+
+.taAssessmentPage__reviewOption > span {
+  min-width: 0;
+}
+
+.taAssessmentPage__reviewOption strong {
+  flex: 0 0 auto;
+  color: #475569;
+  font-size: 11px;
+}
+
+.taAssessmentPage__reviewOption--selected {
+  border-color: var(--ta-primary);
+  background: var(--ta-primary-soft);
+}
+
+.taAssessmentPage__resultNav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--ta-border);
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 -8px 24px rgb(15 23 42 / 10%);
+  backdrop-filter: blur(14px);
+}
+
+.taAssessmentPage__resultNavInner {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  color: var(--ta-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.taAssessmentPage__resultNumbers {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.taAssessmentPage__resultNumber {
+  display: grid;
+  min-height: 28px;
+  place-items: center;
+  border: 1px solid var(--ta-border);
+  border-radius: 7px;
+  color: var(--ta-text);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.taAssessmentPage__resultNumber:focus-visible {
+  outline: 2px solid var(--ta-primary);
+  outline-offset: 2px;
 }
 
 @media (max-width: 768px) {
@@ -531,11 +632,33 @@
     padding: 5px 8px;
     font-size: 11px;
   }
+
+  .taAssessmentPage__result {
+    padding-bottom: 144px;
+  }
+
+  .taAssessmentPage__resultNav {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .taAssessmentPage__resultNumbers {
+    gap: 3px;
+  }
+
+  .taAssessmentPage__resultNumber {
+    min-height: 26px;
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 520px) {
   .taAssessmentPage {
     padding-top: 70px;
+  }
+
+  .taAssessmentPage__reviewGrid {
+    grid-template-columns: 1fr;
   }
 }
 

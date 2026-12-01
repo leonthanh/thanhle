@@ -6,12 +6,176 @@
   background: #f5f7fb;
 }
 
+.taAssessmentResults--detail {
+  padding-bottom: 150px;
+}
+
 .taAssessmentResults__header,
 .taAssessmentResults__summary,
 .taAssessmentResults__panel {
   width: min(100%, 1400px);
   margin-right: auto;
   margin-left: auto;
+}
+
+.taAssessmentResults__accessPanel {
+  width: min(100%, 1400px);
+  margin: 0 auto 16px;
+  padding: 18px;
+  border: 1px solid #dfe6f1;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgb(15 23 42 / 4%);
+}
+
+.taAssessmentResults__accessHeader h2,
+.taAssessmentResults__eligibleList h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.taAssessmentResults__accessHeader p,
+.taAssessmentResults__eligibleList > p,
+.taAssessmentResults__accessState {
+  margin: 6px 0 0;
+  color: #64748b;
+}
+
+.taAssessmentResults__accessForm {
+  display: grid;
+  gap: 7px;
+  max-width: 560px;
+  margin-top: 16px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.taAssessmentResults__accessForm > div {
+  display: flex;
+  gap: 8px;
+}
+
+.taAssessmentResults__accessForm input {
+  flex: 1 1 240px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid #d5deeb;
+  border-radius: 9px;
+  color: #172033;
+  font: inherit;
+  font-weight: 400;
+}
+
+.taAssessmentResults__accessButton,
+.taAssessmentResults__removeAccess {
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid #0e276f;
+  border-radius: 9px;
+  color: #fff;
+  background: #0e276f;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taAssessmentResults__accessButton:disabled,
+.taAssessmentResults__removeAccess:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.taAssessmentResults__excelControls {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.taAssessmentResults__excelControls label {
+  display: grid;
+  gap: 6px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.taAssessmentResults__excelControls input {
+  max-width: 100%;
+  color: #475569;
+  font: inherit;
+  font-weight: 400;
+}
+
+.taAssessmentResults__templateButton {
+  min-height: 38px;
+  padding: 7px 12px;
+  border: 1px solid #0e276f;
+  border-radius: 9px;
+  color: #0e276f;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taAssessmentResults__templateButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.taAssessmentResults__importMessage {
+  margin: 10px 0 0;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.taAssessmentResults__accessError {
+  margin: 9px 0 0;
+  color: #991b1b;
+}
+
+.taAssessmentResults__eligibleList {
+  margin-top: 18px;
+}
+
+.taAssessmentResults__eligibleList h3 {
+  font-size: 14px;
+}
+
+.taAssessmentResults__eligibleList ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.taAssessmentResults__eligibleList li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 11px;
+  border: 1px solid #dbe3f2;
+  border-radius: 999px;
+  color: #0e276f;
+  background: #f5f7fc;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.taAssessmentResults__removeAccess {
+  min-height: 30px;
+  padding: 4px 9px;
+  border-color: #d5deeb;
+  color: #334155;
+  background: #fff;
+  font-size: 12px;
 }
 
 .taAssessmentResults__header {
@@ -185,11 +349,23 @@
   padding: 18px;
 }
 
+.taAssessmentResults__detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.taAssessmentResults__detailsGrid--page {
+  padding: 14px;
+}
+
 .taAssessmentResults__details h3 {
   margin: 0 0 4px;
 }
 
 .taAssessmentResults__answer {
+  min-width: 0;
+  scroll-margin-top: 84px;
   padding: 12px;
   border: 1px solid #e0e7f0;
   border-radius: 10px;
@@ -206,6 +382,99 @@
 
 .taAssessmentResults__answer p {
   margin: 5px 0;
+}
+
+.taAssessmentResults__answerOptions {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.taAssessmentResults__answerOption {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  color: #172033;
+  background: #fff;
+  font-size: 12px;
+}
+
+.taAssessmentResults__answerOption > span {
+  min-width: 0;
+}
+
+.taAssessmentResults__answerOption strong {
+  flex: 0 0 auto;
+  color: #475569;
+  font-size: 11px;
+}
+
+.taAssessmentResults__answerOption--selected {
+  border-color: #dc2626;
+  background: #fff1f2;
+}
+
+.taAssessmentResults__answer--correct
+  .taAssessmentResults__answerOption--selected {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.taAssessmentResults__answerOption--correct {
+  box-shadow: inset 3px 0 #16a34a;
+}
+
+.taAssessmentResults__resultNav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 20;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid #dfe6f1;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 -8px 24px rgb(15 23 42 / 10%);
+  backdrop-filter: blur(14px);
+}
+
+.taAssessmentResults__resultNavInner {
+  display: grid;
+  gap: 5px;
+  width: min(100%, 1400px);
+  margin: 0 auto;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.taAssessmentResults__resultNumbers {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.taAssessmentResults__resultNumber {
+  display: grid;
+  min-height: 28px;
+  place-items: center;
+  border: 1px solid #d5deeb;
+  border-radius: 7px;
+  color: #172033;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.taAssessmentResults__resultNumber:focus-visible {
+  outline: 2px solid #0e276f;
+  outline-offset: 2px;
 }
 
 .taAssessmentResults__answerRef,
@@ -266,11 +535,24 @@
     flex-direction: column;
   }
 
+  .taAssessmentResults__accessForm > div {
+    flex-direction: column;
+  }
+
+  .taAssessmentResults__excelControls {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
   .taAssessmentResults__summary {
     grid-template-columns: 1fr;
   }
 
   .taAssessmentResults__toolbar input {
     width: 100%;
+  }
+
+  .taAssessmentResults__detailsGrid {
+    grid-template-columns: 1fr;
   }
 }
