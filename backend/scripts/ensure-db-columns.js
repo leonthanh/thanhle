@@ -74,6 +74,14 @@ async function ensureDbColumns(sequelize) {
     await addColumnIfMissing(sequelize, 'placement_package_items', 'levelCode', 'VARCHAR(40) NULL');
     await addColumnIfMissing(sequelize, 'placement_attempt_items', 'levelCode', 'VARCHAR(40) NULL');
 
+    // --- TA assessment attempt lifecycle and notifications ---
+    await addColumnIfMissing(sequelize, 'ta_assessment_attempts', 'deletedAt', 'DATETIME NULL');
+    await addColumnIfMissing(sequelize, 'ta_assessment_attempts', 'deletedByUserId', 'INT NULL');
+    await addColumnIfMissing(sequelize, 'ta_assessment_attempts', 'studentResultSeenAt', 'DATETIME NULL');
+    await addColumnIfMissing(sequelize, 'ta_assessment_attempts', 'managerReminderAt', 'DATETIME NULL');
+    await addColumnIfMissing(sequelize, 'ta_assessment_attempts', 'managerReminderByUserId', 'INT NULL');
+    await addColumnIfMissing(sequelize, 'ta_assessment_attempts', 'studentReminderSeenAt', 'DATETIME NULL');
+
     console.log('✅ DB column check complete.');
   } catch (err) {
     // Non-fatal: log and continue so server can still start

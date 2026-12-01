@@ -50,6 +50,11 @@ const serializeAttempt = (row) => {
   };
 };
 
+const parseAttemptId = (value) => {
+  const attemptId = Number.parseInt(value, 10);
+  return Number.isSafeInteger(attemptId) && attemptId > 0 ? attemptId : null;
+};
+
 const loadCurrentUser = async (req, res, next) => {
   try {
     const user = await User.findByPk(req.user.id, {
@@ -337,11 +342,201 @@ router.post(
 );
 
 router.get(
+  "/my-notifications",
+  requireAuth,
+  loadCurrentUser,
+  requireStudentAccount,
+  requireTaAssessmentAccess,
+  async (req, res) => {
+    try {
+      const attempts = await TaAssessmentAttempt.findAll({
+        where: {
+          userId: req.taAssessmentUser.id,
+          assessmentCode: ASSESSMENT_CODE,
+          deletedAt: null,
+        },
+        order: [["submittedAt", "DESC"], ["id", "DESC"]],
+        limit: 30,
+        attributes: [
+          "id",
+          "attemptNumber",
+          "score",
+          "totalQuestions",
+          "percentage",
+          "passed",
+          "submittedAt",
+          "studentResultSeenAt",
+          "managerReminderAt",
+          "studentReminderSeenAt",
+        ],
+      });
+
+      return res.json({
+        notifications: attempts.map((row) => {
+          const attempt = row.get({ plain: true });
+          const reminderAt = attempt.managerReminderAt
+            ? new Date(attempt.managerReminderAt).getTime()
+            : 0;
+          const reminderSeenAt = attempt.studentReminderSeenAt
+            ? new Date(attempt.studentReminderSeenAt).getTime()
+            : 0;
+
+          return {
+            id: attempt.id,
+            attemptNumber: attempt.attemptNumber,
+            score: attempt.score,
+            totalQuestions: attempt.totalQuestions,
+            percentage: attempt.percentage,
+            passed: attempt.passed,
+            submittedAt: attempt.submittedAt,
+            managerReminderAt: attempt.managerReminderAt,
+            isResultSeen: Boolean(attempt.studentResultSeenAt),
+            isReminderSeen: !reminderAt || reminderSeenAt >= reminderAt,
+            isUnread:
+              !attempt.studentResultSeenAt ||
+              (Boolean(reminderAt) && reminderSeenAt < reminderAt),
+          };
+        }),
+      });
+    } catch (error) {
+      return sendRouteError(res, error, "Không thể tải thông báo bài làm TA.");
+    }
+  }
+);
+
+router.post(
+  "/my-notifications/:attemptId/seen",
+  requireAuth,
+  loadCurrentUser,
+  requireStudentAccount,
+  requireTaAssessmentAccess,
+  async (req, res) => {
+    try {
+      const attemptId = parseAttemptId(req.params.attemptId);
+      if (!attemptId) {
+        return res.status(400).json({ message: "Mã bài làm không hợp lệ." });
+      }
+
+      const attempt = await TaAssessmentAttempt.findOne({
+        where: {
+          id: attemptId,
+          userId: req.taAssessmentUser.id,
+          assessmentCode: ASSESSMENT_CODE,
+          deletedAt: null,
+        },
+      });
+      if (!attempt) {
+        return res.status(404).json({ message: "Không tìm thấy thông báo bài làm." });
+      }
+
+      const seenAt = new Date();
+      await attempt.update({
+        studentResultSeenAt: seenAt,
+        ...(attempt.managerReminderAt ? { studentReminderSeenAt: seenAt } : {}),
+      });
+      return res.json({ seen: true });
+    } catch (error) {
+      return sendRouteError(res, error, "Không thể cập nhật trạng thái thông báo.");
+    }
+  }
+);
+
+router.get(
   "/report-access",
   requireAuth,
   loadCurrentUser,
   (req, res) => {
     res.json({ allowed: canViewTaAssessmentResults(req.taAssessmentUser) });
+  }
+);
+
+router.get(
+  "/admin-notifications",
+  requireAuth,
+  loadCurrentUser,
+  requireResultsAccess,
+  async (_req, res) => {
+    try {
+      const attempts = await TaAssessmentAttempt.findAll({
+        where: { assessmentCode: ASSESSMENT_CODE, deletedAt: null },
+        order: [["submittedAt", "DESC"], ["id", "DESC"]],
+        limit: 30,
+        attributes: [
+          "id",
+          "studentName",
+          "studentPhone",
+          "attemptNumber",
+          "score",
+          "totalQuestions",
+          "passed",
+          "submittedAt",
+          "managerReminderAt",
+        ],
+      });
+      return res.json({
+        notifications: attempts.map((row) => row.get({ plain: true })),
+      });
+    } catch (error) {
+      return sendRouteError(res, error, "Không thể tải thông báo bài làm TA.");
+    }
+  }
+);
+
+router.post(
+  "/attempts/:attemptId/reminder",
+  requireAuth,
+  loadCurrentUser,
+  requireResultsAccess,
+  async (req, res) => {
+    try {
+      const attemptId = parseAttemptId(req.params.attemptId);
+      if (!attemptId) {
+        return res.status(400).json({ message: "Mã bài làm không hợp lệ." });
+      }
+
+      const attempt = await TaAssessmentAttempt.findByPk(attemptId);
+      if (!attempt || attempt.assessmentCode !== ASSESSMENT_CODE || attempt.deletedAt) {
+        return res.status(404).json({ message: "Không tìm thấy bài làm." });
+      }
+
+      const reminderAt = new Date();
+      await attempt.update({
+        managerReminderAt: reminderAt,
+        managerReminderByUserId: req.taAssessmentUser.id,
+        studentReminderSeenAt: null,
+      });
+      return res.json({ reminderAt });
+    } catch (error) {
+      return sendRouteError(res, error, "Không thể gửi lời nhắc cho trợ giảng.");
+    }
+  }
+);
+
+router.delete(
+  "/attempts/:attemptId",
+  requireAuth,
+  loadCurrentUser,
+  requireResultsAccess,
+  async (req, res) => {
+    try {
+      const attemptId = parseAttemptId(req.params.attemptId);
+      if (!attemptId) {
+        return res.status(400).json({ message: "Mã bài làm không hợp lệ." });
+      }
+
+      const attempt = await TaAssessmentAttempt.findByPk(attemptId);
+      if (!attempt || attempt.assessmentCode !== ASSESSMENT_CODE || attempt.deletedAt) {
+        return res.status(404).json({ message: "Không tìm thấy bài làm." });
+      }
+
+      await attempt.update({
+        deletedAt: new Date(),
+        deletedByUserId: req.taAssessmentUser.id,
+      });
+      return res.json({ deleted: true });
+    } catch (error) {
+      return sendRouteError(res, error, "Không thể ẩn bài làm.");
+    }
   }
 );
 
@@ -352,13 +547,13 @@ router.get(
   requireResultsAccess,
   async (req, res) => {
     try {
-      const attemptId = Number.parseInt(req.params.attemptId, 10);
-      if (!Number.isSafeInteger(attemptId) || attemptId < 1) {
+      const attemptId = parseAttemptId(req.params.attemptId);
+      if (!attemptId) {
         return res.status(400).json({ message: "Mã bài làm không hợp lệ." });
       }
 
       const row = await TaAssessmentAttempt.findByPk(attemptId);
-      if (!row || row.assessmentCode !== ASSESSMENT_CODE) {
+      if (!row || row.assessmentCode !== ASSESSMENT_CODE || row.deletedAt) {
         return res.status(404).json({ message: "Không tìm thấy bài làm." });
       }
       return res.json({ attempt: serializeAttempt(row) });
@@ -382,7 +577,7 @@ router.get(
         : 50;
       const offset = Number.isFinite(parsedOffset) ? Math.max(parsedOffset, 0) : 0;
       const { count, rows } = await TaAssessmentAttempt.findAndCountAll({
-        where: { assessmentCode: ASSESSMENT_CODE },
+        where: { assessmentCode: ASSESSMENT_CODE, deletedAt: null },
         order: [
           ["submittedAt", "DESC"],
           ["id", "DESC"],
@@ -396,7 +591,7 @@ router.get(
         month: MONTH,
         total: count,
         passedCount: await TaAssessmentAttempt.count({
-          where: { assessmentCode: ASSESSMENT_CODE, passed: true },
+          where: { assessmentCode: ASSESSMENT_CODE, passed: true, deletedAt: null },
         }),
         limit,
         offset,

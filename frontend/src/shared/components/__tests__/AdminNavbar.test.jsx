@@ -132,12 +132,15 @@ describe('AdminNavbar auth sync', () => {
     getStoredUser.mockReturnValue({
       id: 17,
       name: 'TA Manager',
-      phone: '0901000000',
+      phone: '0784511179',
       role: 'teacher',
     });
     global.fetch = jest.fn((url) => {
       if (String(url).includes('ta-assessments/report-access')) {
         return Promise.resolve({ ok: true, json: async () => ({ allowed: true }) });
+      }
+      if (String(url).includes('ta-assessments/admin-notifications')) {
+        return Promise.resolve({ ok: true, json: async () => ({ notifications: [] }) });
       }
       return Promise.resolve({ ok: true, json: async () => [] });
     });
@@ -165,9 +168,10 @@ describe('AdminNavbar auth sync', () => {
     getStoredUser.mockReturnValue({
       id: 18,
       name: 'Teacher',
-      phone: '0902000000',
+      phone: '0784511178',
       role: 'teacher',
     });
+
     global.fetch = jest.fn((url) => {
       if (String(url).includes('ta-assessments/report-access')) {
         return Promise.resolve({ ok: true, json: async () => ({ allowed: false }) });
@@ -185,6 +189,70 @@ describe('AdminNavbar auth sync', () => {
       fireEvent.click(await screen.findByRole('button', { name: 'Reports' }));
       expect(await screen.findByRole('link', { name: 'Test activity' })).toBeInTheDocument();
       expect(screen.queryByRole('link', { name: 'TA assessment results' })).not.toBeInTheDocument();
+    } finally {
+      unmount();
+      window.innerWidth = originalWidth;
+    }
+  });
+
+  test('shows new TA attempts and lets managers send a handbook reminder', async () => {
+    const originalWidth = window.innerWidth;
+    window.innerWidth = 1280;
+    getStoredUser.mockReturnValue({
+      id: 19,
+      name: 'TA Manager',
+      phone: '0784511179',
+      role: 'teacher',
+    });
+    global.fetch = jest.fn((url, options = {}) => {
+      if (String(url).includes('ta-assessments/report-access')) {
+        return Promise.resolve({ ok: true, json: async () => ({ allowed: true }) });
+      }
+      if (String(url).includes('ta-assessments/admin-notifications')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            notifications: [
+              {
+                id: 31,
+                studentName: 'TA Student',
+                studentPhone: '0901000000',
+                attemptNumber: 2,
+                score: 18,
+                totalQuestions: 30,
+                passed: false,
+                submittedAt: '2026-12-01T10:00:00.000Z',
+              },
+            ],
+          }),
+        });
+      }
+      if (String(url).includes('/reminder') && options.method === 'POST') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ reminderAt: '2026-12-01T10:10:00.000Z' }),
+        });
+      }
+      return Promise.resolve({ ok: true, json: async () => [] });
+    });
+
+    const { unmount } = render(
+      <MemoryRouter initialEntries={['/admin/writing-submissions']}>
+        <AdminNavbar />
+      </MemoryRouter>
+    );
+
+    try {
+      fireEvent.click(await screen.findByTitle('Pending submissions'));
+      fireEvent.click(await screen.findByRole('button', { name: /TA Student/ }));
+      expect(await screen.findByText(/Lần 2 · CHƯA ĐẠT · 18\/30/)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Nhắc TA đọc sổ tay' }));
+      await waitFor(() => {
+        expect(global.fetch).toHaveBeenCalledWith(
+          'ta-assessments/attempts/31/reminder',
+          expect.objectContaining({ method: 'POST' })
+        );
+      });
     } finally {
       unmount();
       window.innerWidth = originalWidth;

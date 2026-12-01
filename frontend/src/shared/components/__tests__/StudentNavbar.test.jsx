@@ -19,6 +19,12 @@ describe('StudentNavbar profile navigation', () => {
       if (String(url).includes('ta-assessments/eligibility')) {
         return Promise.resolve({ ok: true, json: async () => ({ eligible: true }) });
       }
+      if (String(url).includes('ta-assessments/my-notifications')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ notifications: [] }),
+        });
+      }
       if (String(url).includes('writing/list')) {
         return Promise.resolve({ ok: true, json: async () => [] });
       }
@@ -103,6 +109,73 @@ describe('StudentNavbar profile navigation', () => {
     );
   });
 
+  test('shows TA result and manager reminder notifications with a retry action', async () => {
+    global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/eligibility')) {
+        return Promise.resolve({ ok: true, json: async () => ({ eligible: true }) });
+      }
+      if (String(url).includes('my-notifications/55/seen')) {
+        return Promise.resolve({ ok: true, json: async () => ({ seen: true }) });
+      }
+      if (
+        String(url).includes('ta-assessments/my-notifications') &&
+        !String(url).includes('/seen')
+      ) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            notifications: [
+              {
+                id: 55,
+                attemptNumber: 2,
+                score: 11,
+                totalQuestions: 30,
+                percentage: 36.7,
+                passed: false,
+                managerReminderAt: '2026-12-01T10:00:00.000Z',
+                isUnread: true,
+              },
+            ],
+          }),
+        });
+      }
+      if (String(url).includes('writing/list')) {
+        return Promise.resolve({ ok: true, json: async () => [] });
+      }
+      if (String(url).includes('unseen-count')) {
+        return Promise.resolve({ ok: true, json: async () => ({ count: 0 }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => [] });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/select-test']}>
+        <Routes>
+          <Route
+            path="/select-test"
+            element={
+              <>
+                <StudentNavbar />
+                <div>Test hub</div>
+              </>
+            }
+          />
+          <Route path="/ta-assessment" element={<div>TA assessment page</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Thông báo TA, 1 chưa đọc' })
+    );
+    expect(await screen.findByText(/Lần 2 · CHƯA ĐẠT/)).toBeInTheDocument();
+    expect(
+      screen.getByText('Quản lý nhắc anh/chị đọc lại Sổ tay Trợ giảng.')
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('link', { name: 'Làm lại' }));
+    expect(await screen.findByText('TA assessment page')).toBeInTheDocument();
+  });
+
   test('hides the TA Handbook Test link when the account phone is not authorized', async () => {
     global.fetch = jest.fn((url) => {
       if (String(url).includes('ta-assessments/eligibility')) {
@@ -156,6 +229,12 @@ describe('StudentNavbar profile navigation', () => {
     global.fetch = jest.fn((url) => {
       if (String(url).includes('ta-assessments/eligibility')) {
         return Promise.resolve({ ok: true, json: async () => ({ eligible: true }) });
+      }
+      if (String(url).includes('ta-assessments/my-notifications')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ notifications: [] }),
+        });
       }
       if (String(url).includes('exam-levels')) {
         return Promise.resolve({
