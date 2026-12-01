@@ -53,6 +53,30 @@ const TaAssessmentAttempt = sequelize.define(
       type: DataTypes.JSON,
       allowNull: false,
     },
+    deletedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    deletedByUserId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    studentResultSeenAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    managerReminderAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    managerReminderByUserId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    studentReminderSeenAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
     submittedAt: {
       type: DataTypes.DATE,
       allowNull: false,

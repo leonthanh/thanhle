@@ -23,6 +23,8 @@ const TaAssessmentResultsPage = () => {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingAttemptId, setDeletingAttemptId] = useState(null);
   const [detailAttempt, setDetailAttempt] = useState(null);
   const [detailStatus, setDetailStatus] = useState("loading");
   const [detailError, setDetailError] = useState("");
@@ -252,6 +254,32 @@ const TaAssessmentResultsPage = () => {
       setAccessError(importError.message || "Không thể nhập danh sách trợ giảng.");
     } finally {
       setIsImportingExcel(false);
+    }
+  };
+
+  const hideAttempt = async (attempt) => {
+    const confirmed = window.confirm(
+      `Ẩn bài làm lần ${attempt.attemptNumber} của ${attempt.studentName}? Bài làm sẽ không còn xuất hiện trong danh sách, nhưng dữ liệu vẫn được giữ để đối chiếu.`
+    );
+    if (!confirmed) return;
+
+    setDeletingAttemptId(attempt.id);
+    setDeleteError("");
+    try {
+      const response = await authFetch(
+        apiPath(`ta-assessments/attempts/${attempt.id}`),
+        { method: "DELETE" }
+      );
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.message || "Không thể ẩn bài làm.");
+      }
+      await loadResults();
+    } catch (deleteAttemptError) {
+      console.error("Failed to hide TA assessment attempt:", deleteAttemptError);
+      setDeleteError(deleteAttemptError.message || "Không thể ẩn bài làm.");
+    } finally {
+      setDeletingAttemptId(null);
     }
   };
 
@@ -601,6 +629,11 @@ const TaAssessmentResultsPage = () => {
                   />
                 </label>
               </div>
+              {deleteError ? (
+                <p className="taAssessmentResults__deleteError" role="alert">
+                  {deleteError}
+                </p>
+              ) : null}
 
               {filteredAttempts.length ? (
                 <div className="taAssessmentResults__tableWrap">
@@ -644,17 +677,27 @@ const TaAssessmentResultsPage = () => {
                             </span>
                           </td>
                           <td>
-                            <button
-                              className="taAssessmentResults__detailsButton"
-                              type="button"
-                              onClick={() =>
-                                navigate(
-                                  `/admin/ta-assessment-results/${attempt.id}`
-                                )
-                              }
-                            >
-                              Chi tiết
-                            </button>
+                            <div className="taAssessmentResults__rowActions">
+                              <button
+                                className="taAssessmentResults__detailsButton"
+                                type="button"
+                                onClick={() =>
+                                  navigate(
+                                    `/admin/ta-assessment-results/${attempt.id}`
+                                  )
+                                }
+                              >
+                                Chi tiết
+                              </button>
+                              <button
+                                className="taAssessmentResults__deleteButton"
+                                type="button"
+                                onClick={() => void hideAttempt(attempt)}
+                                disabled={deletingAttemptId === attempt.id}
+                              >
+                                {deletingAttemptId === attempt.id ? "Đang ẩn..." : "Xóa"}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}

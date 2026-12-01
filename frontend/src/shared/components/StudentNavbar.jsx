@@ -106,6 +106,9 @@ const StudentNavbar = () => {
   const [user, setUser] = useState(null);
   const [examLevels, setExamLevels] = useState([]);
   const [taAssessmentEligible, setTaAssessmentEligible] = useState(false);
+  const [taAssessmentNotifications, setTaAssessmentNotifications] = useState([]);
+  const [taNotificationsOpen, setTaNotificationsOpen] = useState(false);
+  const [taNotificationError, setTaNotificationError] = useState("");
 
   const [writingFeedbackCount, setWritingFeedbackCount] = useState(0);
   const [readingFeedbackCount, setReadingFeedbackCount] = useState(0);
@@ -179,6 +182,54 @@ const StudentNavbar = () => {
       mounted = false;
     };
   }, [user?.id, user?.role]);
+
+  const fetchTaAssessmentNotifications = useCallback(async () => {
+    if (user?.role !== "student" || !taAssessmentEligible) {
+      setTaAssessmentNotifications([]);
+      return;
+    }
+
+    try {
+      const response = await authFetch(apiPath("ta-assessments/my-notifications"));
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.message || "Không thể tải thông báo bài làm TA.");
+      }
+      if (!Array.isArray(payload?.notifications)) {
+        throw new Error("Danh sách thông báo bài làm TA không hợp lệ.");
+      }
+      setTaAssessmentNotifications(payload.notifications);
+      setTaNotificationError("");
+    } catch (error) {
+      console.error("Failed to load TA assessment notifications:", error);
+      setTaNotificationError(error.message || "Không thể tải thông báo bài làm TA.");
+    }
+  }, [user?.role, taAssessmentEligible]);
+
+  useEffect(() => {
+    if (user?.role !== "student" || !taAssessmentEligible) return undefined;
+    void fetchTaAssessmentNotifications();
+    const interval = window.setInterval(fetchTaAssessmentNotifications, 30000);
+    return () => window.clearInterval(interval);
+  }, [user?.role, taAssessmentEligible, fetchTaAssessmentNotifications]);
+
+  const markTaAssessmentNotificationSeen = async (attemptId) => {
+    setTaNotificationError("");
+    try {
+      const response = await authFetch(
+        apiPath(`ta-assessments/my-notifications/${attemptId}/seen`),
+        { method: "POST" }
+      );
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.message || "Không thể cập nhật thông báo.");
+      }
+      await fetchTaAssessmentNotifications();
+    } catch (error) {
+      console.error("Failed to mark TA assessment notification as seen:", error);
+      setTaNotificationError(error.message || "Không thể cập nhật thông báo.");
+    }
+  };
 
   const fetchNotifications = useCallback(async () => {
     if (!user?.phone) return;
@@ -529,6 +580,10 @@ const StudentNavbar = () => {
     cambridgeFeedbackCount +
     gatewayFeedbackCount;
   const totalNotifications = feedbackCount;
+  const taAssessmentUnreadCount = taAssessmentNotifications.filter(
+    (item) => item.isUnread
+  ).length;
+  const mobileNotificationCount = totalNotifications + taAssessmentUnreadCount;
   const pathname = String(location.pathname || "").toLowerCase();
   const platformParam = pathname.startsWith("/select-test")
     ? new URLSearchParams(location.search || "").get("platform")
@@ -668,7 +723,7 @@ const StudentNavbar = () => {
       <div className="studentNavbar__mobileMenuTop">
         <div className="studentNavbar__mobileMenuTitle">TA Handbook Test</div>
         <div className="studentNavbar__mobileMenuHint">
-          Take the teaching assistant handbook assessment.
+          Xem kết quả, lời nhắc từ quản lý và tiếp tục bài đánh giá.
         </div>
       </div>
       <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
@@ -677,6 +732,52 @@ const StudentNavbar = () => {
           "Start TA Handbook Test",
           "Open your assessment",
           "tests"
+        )}
+        {taAssessmentNotifications.length ? (
+          <div className="studentNavbar__taNotificationList">
+            {taAssessmentNotifications.map((item) => (
+              <article
+                className={`studentNavbar__taNotification${
+                  item.isUnread ? " studentNavbar__taNotification--unread" : ""
+                }`}
+                key={item.id}
+              >
+                <strong>
+                  Lần {item.attemptNumber} · {item.passed ? "ĐẠT" : "CHƯA ĐẠT"}
+                </strong>
+                <span>
+                  Điểm: {item.score}/{item.totalQuestions} (
+                  {Number(item.percentage).toFixed(1)}%)
+                </span>
+                {item.managerReminderAt ? (
+                  <span className="studentNavbar__taReminderMessage">
+                    Quản lý nhắc anh/chị đọc lại Sổ tay Trợ giảng.
+                  </span>
+                ) : null}
+                <div className="studentNavbar__taNotificationActions">
+                  {item.isUnread ? (
+                    <button
+                      type="button"
+                      onClick={() => void markTaAssessmentNotificationSeen(item.id)}
+                    >
+                      Đánh dấu đã đọc
+                    </button>
+                  ) : null}
+                  <Link to="/ta-assessment" onClick={closeMobileDrawer}>
+                    {item.passed ? "Làm bài mới" : "Làm lại"}
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : taNotificationError ? (
+          <p className="studentNavbar__taNotificationError" role="alert">
+            {taNotificationError}
+          </p>
+        ) : (
+          <p className="studentNavbar__mobileEmptyState">
+            Chưa có thông báo bài làm TA.
+          </p>
         )}
       </div>
     </>
@@ -827,8 +928,10 @@ const StudentNavbar = () => {
             <span className="studentNavbar__srOnly">
               {mobileDrawerOpen ? "Close menu" : "Open menu"}
             </span>
-            {totalNotifications > 0 && (
-              <span className="studentNavbar__mobileMenuBadge">{totalNotifications}</span>
+            {mobileNotificationCount > 0 && (
+              <span className="studentNavbar__mobileMenuBadge">
+                {mobileNotificationCount}
+              </span>
             )}
           </button>
         </div>
@@ -914,15 +1017,99 @@ const StudentNavbar = () => {
           <span className="studentNavbar__label">Games</span>
         </Link>
         {canTakeTaAssessment ? (
-          <Link
-            to="/ta-assessment"
-            className={`studentNavbar__link studentNavbar__link--taAssessment${isTaAssessmentCurrent ? " studentNavbar__link--active" : ""}`}
-            title="TA Handbook Test"
-            aria-current={isTaAssessmentCurrent ? "page" : undefined}
-          >
-            <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-            <span className="studentNavbar__label">TA Handbook Test</span>
-          </Link>
+          <>
+            <Link
+              to="/ta-assessment"
+              className={`studentNavbar__link studentNavbar__link--taAssessment${isTaAssessmentCurrent ? " studentNavbar__link--active" : ""}`}
+              title="TA Handbook Test"
+              aria-current={isTaAssessmentCurrent ? "page" : undefined}
+            >
+              <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
+              <span className="studentNavbar__label">TA Handbook Test</span>
+            </Link>
+            <div className="studentNavbar__taNotificationsWrap">
+              <button
+                type="button"
+                className="studentNavbar__taNotificationsButton"
+                aria-label={`Thông báo TA${taAssessmentUnreadCount ? `, ${taAssessmentUnreadCount} chưa đọc` : ""}`}
+                aria-expanded={taNotificationsOpen}
+                onClick={() => setTaNotificationsOpen((open) => !open)}
+              >
+                <span className="studentNavbar__notificationBell" aria-hidden="true">
+                  <NavIcon name="notifications" />
+                </span>
+                {taAssessmentUnreadCount ? (
+                  <span className="studentNavbar__taNotificationsCount">
+                    {taAssessmentUnreadCount}
+                  </span>
+                ) : null}
+              </button>
+              {taNotificationsOpen ? (
+                <section
+                  className="studentNavbar__taNotificationsPanel"
+                  aria-label="Thông báo bài làm TA"
+                >
+                  <h2>Thông báo bài làm TA</h2>
+                  {taAssessmentNotifications.length ? (
+                    <div className="studentNavbar__taNotificationList">
+                      {taAssessmentNotifications.map((item) => (
+                        <article
+                          className={`studentNavbar__taNotification${
+                            item.isUnread ? " studentNavbar__taNotification--unread" : ""
+                          }`}
+                          key={item.id}
+                        >
+                          <strong>
+                            Lần {item.attemptNumber} · {item.passed ? "ĐẠT" : "CHƯA ĐẠT"}
+                          </strong>
+                          <span>
+                            Điểm: {item.score}/{item.totalQuestions} (
+                            {Number(item.percentage).toFixed(1)}%)
+                          </span>
+                          {item.managerReminderAt ? (
+                            <span className="studentNavbar__taReminderMessage">
+                              Quản lý nhắc anh/chị đọc lại Sổ tay Trợ giảng.
+                            </span>
+                          ) : null}
+                          <div className="studentNavbar__taNotificationActions">
+                            {item.isUnread ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void markTaAssessmentNotificationSeen(item.id)
+                                }
+                              >
+                                Đánh dấu đã đọc
+                              </button>
+                            ) : null}
+                            <Link
+                              to="/ta-assessment"
+                              onClick={() => setTaNotificationsOpen(false)}
+                            >
+                              {item.passed ? "Làm bài mới" : "Làm lại"}
+                            </Link>
+                          </div>
+                        </article>
+                      ))}
+                    </div>
+                  ) : taNotificationError ? (
+                    <p className="studentNavbar__taNotificationError" role="alert">
+                      {taNotificationError}
+                    </p>
+                  ) : (
+                    <p className="studentNavbar__taNotificationEmpty">
+                      Chưa có thông báo bài làm TA.
+                    </p>
+                  )}
+                  {taNotificationError && taAssessmentNotifications.length ? (
+                    <p className="studentNavbar__taNotificationError" role="alert">
+                      {taNotificationError}
+                    </p>
+                  ) : null}
+                </section>
+              ) : null}
+            </div>
+          </>
         ) : null}
 
         <button

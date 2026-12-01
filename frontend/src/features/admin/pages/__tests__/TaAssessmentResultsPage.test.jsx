@@ -151,6 +151,67 @@ describe("TaAssessmentResultsPage", () => {
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 
+  test("confirms soft deletion of a TA attempt and refreshes the list", async () => {
+    authFetch.mockImplementation((url, options = {}) => {
+      if (String(url).includes("eligible-phones")) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ phones: [] }),
+        });
+      }
+      if (options.method === "DELETE") {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({ deleted: true }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: async () => ({
+          title: "Bài kiểm tra Sổ tay Trợ giảng",
+          month: "12/2026",
+          total: 1,
+          passedCount: 0,
+          attempts: [
+            {
+              id: 8,
+              studentName: "TA Student",
+              attemptNumber: 1,
+              score: 10,
+              totalQuestions: 30,
+              percentage: "33.3",
+              passed: false,
+              submittedAt: "2026-11-30T07:00:00.000Z",
+              detailedResults: [],
+            },
+          ],
+        }),
+      });
+    });
+    const confirmSpy = jest.spyOn(window, "confirm").mockReturnValue(true);
+
+    try {
+      render(
+        <MemoryRouter>
+          <TaAssessmentResultsPage />
+        </MemoryRouter>
+      );
+
+      fireEvent.click(await screen.findByRole("button", { name: "Xóa" }));
+      await waitFor(() => {
+        expect(authFetch).toHaveBeenCalledWith(
+          "ta-assessments/attempts/8",
+          expect.objectContaining({ method: "DELETE" })
+        );
+      });
+      expect(confirmSpy).toHaveBeenCalledWith(
+        expect.stringContaining("dữ liệu vẫn được giữ")
+      );
+    } finally {
+      confirmSpy.mockRestore();
+    }
+  });
+
   test("allows admins to add and revoke phone-based TA access", async () => {
     const authorizedPhones = ["0912345678"];
     authFetch.mockImplementation((url, options = {}) => {

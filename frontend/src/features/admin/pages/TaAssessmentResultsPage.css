@@ -218,6 +218,36 @@
   cursor: pointer;
 }
 
+.taAssessmentResults__rowActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.taAssessmentResults__deleteButton {
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid #fecaca;
+  border-radius: 9px;
+  color: #b91c1c;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.taAssessmentResults__deleteButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.taAssessmentResults__deleteError {
+  margin: 0;
+  padding: 10px 18px;
+  color: #991b1b;
+  background: #fff7f7;
+}
+
 .taAssessmentResults__refresh:disabled,
 .taAssessmentResults__pagination button:disabled {
   cursor: not-allowed;

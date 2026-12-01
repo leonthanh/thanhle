@@ -355,6 +355,8 @@ const AdminNavbar = () => {
   const location = useLocation();
   const [user, setUser] = useState(() => getStoredUser());
   const [examLevels, setExamLevels] = useState([]);
+  const [taReminderSendingId, setTaReminderSendingId] = useState(null);
+  const [taReminderError, setTaReminderError] = useState("");
   const [canViewTaAssessmentResults, setCanViewTaAssessmentResults] = useState(
     () => getStoredUser()?.role === "admin"
   );
@@ -477,12 +479,26 @@ const AdminNavbar = () => {
     const readJsonOrThrow = fetchAdminSubmissionJson;
 
     const fetchPendingNotifications = async () => {
+      const taAssessmentsRequest = canViewTaAssessmentResults
+        ? authFetch(apiPath("ta-assessments/admin-notifications")).then(
+            async (response) => {
+              const payload = await response.json().catch(() => ({}));
+              if (!response.ok) {
+                throw new Error(
+                  payload?.message || "Could not load TA assessment notifications."
+                );
+              }
+              return payload;
+            }
+          )
+        : Promise.resolve({ notifications: [] });
       const [
         writingResult,
         readingResult,
         listeningResult,
         orangeResult,
         gatewayResult,
+        taAssessmentResult,
       ] =
         await Promise.allSettled([
           readJsonOrThrow("writing/list"),
@@ -490,6 +506,7 @@ const AdminNavbar = () => {
           readJsonOrThrow("listening-submissions/admin/list"),
           readJsonOrThrow("cambridge/submissions?page=1&limit=100&platform=orange"),
           readJsonOrThrow("gateway/submissions?page=1&limit=100"),
+          taAssessmentsRequest,
         ]);
 
       if (writingResult.status === "rejected") {
@@ -506,6 +523,12 @@ const AdminNavbar = () => {
       }
       if (gatewayResult.status === "rejected") {
         console.error("Failed to load Gateway notifications:", gatewayResult.reason);
+      }
+      if (taAssessmentResult.status === "rejected") {
+        console.error(
+          "Failed to load TA assessment notifications:",
+          taAssessmentResult.reason
+        );
       }
 
       const writingSubmissions =
@@ -530,6 +553,11 @@ const AdminNavbar = () => {
       };
       const orangeSubmissions = getSubmissions(orangeResult);
       const gatewaySubmissions = getSubmissions(gatewayResult);
+      const taAssessmentAttempts =
+        taAssessmentResult.status === "fulfilled" &&
+        Array.isArray(taAssessmentResult.value?.notifications)
+          ? taAssessmentResult.value.notifications
+          : [];
 
       const nextNotifications = [
         ...writingSubmissions
@@ -582,6 +610,21 @@ const AdminNavbar = () => {
               `/admin/gateway-submissions?submissionId=${submission.id}&action=review`
             )
           ),
+        ...taAssessmentAttempts.map((attempt) => ({
+          key: `ta-assessment-${attempt.id}`,
+          id: attempt.id,
+          category: "TA assessment",
+          route: `/admin/ta-assessment-results/${attempt.id}`,
+          studentName: attempt.studentName || "Trợ giảng",
+          phone: attempt.studentPhone || "—",
+          submittedAt: attempt.submittedAt,
+          isTaAssessment: true,
+          attemptNumber: attempt.attemptNumber,
+          score: attempt.score,
+          totalQuestions: attempt.totalQuestions,
+          passed: attempt.passed,
+          managerReminderAt: attempt.managerReminderAt,
+        })),
       ].sort((left, right) => {
         const leftTime = new Date(left.submittedAt || 0).getTime();
         const rightTime = new Date(right.submittedAt || 0).getTime();
@@ -597,7 +640,7 @@ const AdminNavbar = () => {
       isMounted = false;
       clearInterval(interval);
     };
-  }, [user]);
+  }, [user, canViewTaAssessmentResults]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -968,6 +1011,37 @@ const AdminNavbar = () => {
 
       return hasUpdates ? nextState : previousState;
     });
+  };
+
+  const handleTaAssessmentReminder = async (item) => {
+    if (!item?.id) return;
+    setTaReminderSendingId(item.id);
+    setTaReminderError("");
+    try {
+      const response = await authFetch(
+        apiPath(`ta-assessments/attempts/${item.id}/reminder`),
+        { method: "POST" }
+      );
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(payload?.message || "Không thể gửi lời nhắc cho trợ giảng.");
+      }
+
+      setPendingNotifications((previous) =>
+        previous.map((notification) =>
+          notification.key === item.key
+            ? { ...notification, managerReminderAt: payload.reminderAt }
+            : notification
+        )
+      );
+    } catch (reminderError) {
+      console.error("Failed to send TA handbook reminder:", reminderError);
+      setTaReminderError(
+        reminderError.message || "Không thể gửi lời nhắc cho trợ giảng."
+      );
+    } finally {
+      setTaReminderSendingId(null);
+    }
   };
 
   const toggleNotificationGroup = (groupKey) => {
@@ -2948,36 +3022,66 @@ const AdminNavbar = () => {
                       {isExpanded && (
                         <div className="adminNavbar__notifyGroupItems">
                           {group.items.map((item) => (
-                            <button
+                            <div
                               key={item.key}
-                              type="button"
-                              className={`adminNavbar__notifyItem${
-                                item.isSeen
-                                  ? " adminNavbar__notifyItem--seen"
-                                  : " adminNavbar__notifyItem--unseen"
-                              }`}
-                              onClick={() => {
-                                handlePendingNotificationClick(item);
-                              }}
+                              className="adminNavbar__notifyItemWrap"
                             >
-                              <div className="adminNavbar__notifyItemRow">
-                                <span className="adminNavbar__notifyItemCategory">
-                                  {item.category}
-                                </span>
-                                <span
-                                  className="adminNavbar__notifyItemTime"
-                                  title={formatNotificationDateTime(item.submittedAt)}
+                              <button
+                                type="button"
+                                className={`adminNavbar__notifyItem${
+                                  item.isSeen
+                                    ? " adminNavbar__notifyItem--seen"
+                                    : " adminNavbar__notifyItem--unseen"
+                                }`}
+                                onClick={() => handlePendingNotificationClick(item)}
+                              >
+                                <div className="adminNavbar__notifyItemRow">
+                                  <span className="adminNavbar__notifyItemCategory">
+                                    {item.isTaAssessment
+                                      ? `Lần ${item.attemptNumber} · ${
+                                          item.passed ? "ĐẠT" : "CHƯA ĐẠT"
+                                        } · ${item.score}/${item.totalQuestions}`
+                                      : item.category}
+                                  </span>
+                                  <span
+                                    className="adminNavbar__notifyItemTime"
+                                    title={formatNotificationDateTime(item.submittedAt)}
+                                  >
+                                    {formatNotificationTimeAgo(item.submittedAt)}
+                                  </span>
+                                </div>
+                                <div className="adminNavbar__notifyItemMeta">
+                                  <span className="adminNavbar__notifyItemIcon" aria-hidden="true">
+                                    <NavIcon name="phone" />
+                                  </span>
+                                  <span>{item.phone}</span>
+                                </div>
+                                {item.isTaAssessment ? (
+                                  <span className="adminNavbar__taNotificationHint">
+                                    Mở chi tiết lượt làm
+                                  </span>
+                                ) : null}
+                              </button>
+                              {item.isTaAssessment ? (
+                                <button
+                                  type="button"
+                                  className="adminNavbar__taReminderButton"
+                                  onClick={() => void handleTaAssessmentReminder(item)}
+                                  disabled={taReminderSendingId === item.id}
                                 >
-                                  {formatNotificationTimeAgo(item.submittedAt)}
-                                </span>
-                              </div>
-                              <div className="adminNavbar__notifyItemMeta">
-                                <span className="adminNavbar__notifyItemIcon" aria-hidden="true">
-                                  <NavIcon name="phone" />
-                                </span>
-                                <span>{item.phone}</span>
-                              </div>
-                            </button>
+                                  {taReminderSendingId === item.id
+                                    ? "Đang gửi..."
+                                    : item.managerReminderAt
+                                    ? "Nhắc lại TA đọc sổ tay"
+                                    : "Nhắc TA đọc sổ tay"}
+                                </button>
+                              ) : null}
+                              {item.isTaAssessment && taReminderError ? (
+                                <p className="adminNavbar__taReminderError" role="alert">
+                                  {taReminderError}
+                                </p>
+                              ) : null}
+                            </div>
                           ))}
                         </div>
                       )}

@@ -1321,6 +1321,11 @@
   padding: 0 8px 8px;
 }
 
+.adminNavbar__notifyItemWrap {
+  display: grid;
+  gap: 5px;
+}
+
 .adminNavbar__notifyItem {
   width: 100%;
   border: 1px solid #e2e8f0;
@@ -1382,6 +1387,37 @@
   background: #f4f7fb;
   transform: translateY(-1px);
   border-color: #c7d2fe;
+}
+
+.adminNavbar__taNotificationHint {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.adminNavbar__taReminderButton {
+  min-height: 32px;
+  padding: 6px 9px;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  color: #0e276f;
+  background: #eff6ff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.adminNavbar__taReminderButton:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.adminNavbar__taReminderError {
+  margin: 0;
+  color: #b91c1c;
+  font-size: 12px;
 }
 
 .adminNavbar__notifyMenuFooter {

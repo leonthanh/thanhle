@@ -16,7 +16,9 @@ jest.mock("../models", () => ({
   TaAssessmentAttempt: {
     count: jest.fn(),
     create: jest.fn(),
+    findAll: jest.fn(),
     findByPk: jest.fn(),
+    findOne: jest.fn(),
     findAndCountAll: jest.fn(),
   },
 }));
@@ -32,11 +34,8 @@ app.use(express.json());
 app.use("/api/ta-assessments", router);
 
 describe("TA assessment routes", () => {
-  const originalManagerPhone = process.env.TA_ASSESSMENT_REPORT_MANAGER_PHONE;
-
   beforeEach(() => {
     jest.clearAllMocks();
-    process.env.TA_ASSESSMENT_REPORT_MANAGER_PHONE = "0912345678";
     AppSetting.findOne.mockResolvedValue(null);
     AppSetting.create.mockImplementation(async (values) => values);
     User.findByPk.mockResolvedValue({
@@ -46,19 +45,14 @@ describe("TA assessment routes", () => {
       role: "student",
     });
     TaAssessmentAttempt.count.mockResolvedValue(0);
+    TaAssessmentAttempt.findAll.mockResolvedValue([]);
+    TaAssessmentAttempt.findByPk.mockResolvedValue(null);
+    TaAssessmentAttempt.findOne.mockResolvedValue(null);
     TaAssessmentAttempt.create.mockImplementation(async (values) => ({
       id: 12,
       ...values,
     }));
     TaAssessmentAttempt.findAndCountAll.mockResolvedValue({ count: 0, rows: [] });
-  });
-
-  afterAll(() => {
-    if (originalManagerPhone === undefined) {
-      delete process.env.TA_ASSESSMENT_REPORT_MANAGER_PHONE;
-    } else {
-      process.env.TA_ASSESSMENT_REPORT_MANAGER_PHONE = originalManagerPhone;
-    }
   });
 
   test("returns questions without disclosing the answer key", async () => {
@@ -241,7 +235,135 @@ describe("TA assessment routes", () => {
     expect(TaAssessmentAttempt.findByPk).not.toHaveBeenCalled();
   });
 
-  test("only administrators and the configured teacher can view reports", async () => {
+  test("soft deletes attempts without removing their saved result", async () => {
+    User.findByPk.mockResolvedValue({
+      id: 1,
+      role: "admin",
+      name: "Admin",
+      phone: "0900000000",
+    });
+    const update = jest.fn().mockResolvedValue(undefined);
+    TaAssessmentAttempt.findByPk.mockResolvedValue({
+      id: 12,
+      assessmentCode: "ta-handbook-2026-12",
+      update,
+    });
+
+    await request(app)
+      .delete("/api/ta-assessments/attempts/12")
+      .expect(200)
+      .expect({ deleted: true });
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({ deletedByUserId: 1, deletedAt: expect.any(Date) })
+    );
+  });
+
+  test("sends a manager reminder to the TA's own assessment notification", async () => {
+    User.findByPk.mockResolvedValue({
+      id: 1,
+      role: "admin",
+      name: "Admin",
+      phone: "0900000000",
+    });
+    const update = jest.fn().mockResolvedValue(undefined);
+    TaAssessmentAttempt.findByPk.mockResolvedValue({
+      id: 12,
+      assessmentCode: "ta-handbook-2026-12",
+      update,
+    });
+
+    await request(app)
+      .post("/api/ta-assessments/attempts/12/reminder")
+      .expect(200);
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        managerReminderByUserId: 1,
+        managerReminderAt: expect.any(Date),
+        studentReminderSeenAt: null,
+      })
+    );
+  });
+
+  test("only returns a student's own TA result notifications", async () => {
+    User.findByPk.mockResolvedValue({
+      id: 42,
+      name: "TA Student",
+      phone: "0901000000",
+      role: "student",
+    });
+    AppSetting.findOne.mockResolvedValue({
+      settingValue: JSON.stringify(["0901000000"]),
+    });
+    const reminderAt = new Date("2026-12-01T10:00:00.000Z");
+    TaAssessmentAttempt.findAll.mockResolvedValue([
+      {
+        get: () => ({
+          id: 12,
+          attemptNumber: 2,
+          score: 11,
+          totalQuestions: 30,
+          percentage: 36.7,
+          passed: false,
+          submittedAt: new Date("2026-12-01T09:00:00.000Z"),
+          studentResultSeenAt: null,
+          managerReminderAt: reminderAt,
+          studentReminderSeenAt: null,
+        }),
+      },
+    ]);
+
+    const response = await request(app)
+      .get("/api/ta-assessments/my-notifications")
+      .expect(200);
+
+    expect(response.body.notifications[0]).toEqual(
+      expect.objectContaining({
+        id: 12,
+        attemptNumber: 2,
+        passed: false,
+        isUnread: true,
+        isReminderSeen: false,
+        managerReminderAt: reminderAt.toISOString(),
+      })
+    );
+    expect(TaAssessmentAttempt.findAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ userId: 42, deletedAt: null }),
+      })
+    );
+  });
+
+  test("marks a student's result and manager reminder notifications as seen", async () => {
+    AppSetting.findOne.mockResolvedValue({
+      settingValue: JSON.stringify(["0901000000"]),
+    });
+    const update = jest.fn().mockResolvedValue(undefined);
+    TaAssessmentAttempt.findOne.mockResolvedValue({
+      managerReminderAt: new Date("2026-12-01T10:00:00.000Z"),
+      update,
+    });
+
+    await request(app)
+      .post("/api/ta-assessments/my-notifications/12/seen")
+      .expect(200)
+      .expect({ seen: true });
+
+    expect(TaAssessmentAttempt.findOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ id: 12, userId: 42, deletedAt: null }),
+      })
+    );
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentResultSeenAt: expect.any(Date),
+        studentReminderSeenAt: expect.any(Date),
+      })
+    );
+  });
+
+  test("only administrators and the TA manager teacher can view reports", async () => {
     User.findByPk.mockResolvedValueOnce({
       id: 42,
       role: "teacher",
@@ -255,11 +377,16 @@ describe("TA assessment routes", () => {
     User.findByPk.mockResolvedValueOnce({
       id: 42,
       role: "teacher",
-      phone: "+84 912-345-678",
+      phone: "+84 784-511-179",
     });
     await request(app)
       .get("/api/ta-assessments/results")
       .expect(200);
     expect(TaAssessmentAttempt.findAndCountAll).toHaveBeenCalledTimes(1);
+    expect(TaAssessmentAttempt.findAndCountAll).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { assessmentCode: "ta-handbook-2026-12", deletedAt: null },
+      })
+    );
   });
 });

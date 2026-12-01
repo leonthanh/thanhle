@@ -1,4 +1,5 @@
 const { PASS_SCORE, QUESTIONS } = require("./questionBank");
+const TA_ASSESSMENT_REPORT_MANAGER_PHONE = "0784511179";
 
 const createValidationError = (message) => {
   const error = new Error(message);
@@ -11,15 +12,11 @@ const normalizePhone = (value) => {
   return digits.startsWith("84") ? `0${digits.slice(2)}` : digits;
 };
 
-const canViewTaAssessmentResults = (
-  user,
-  managerPhone = process.env.TA_ASSESSMENT_REPORT_MANAGER_PHONE
-) => {
+const canViewTaAssessmentResults = (user) => {
   if (user?.role === "admin") return true;
   if (user?.role !== "teacher") return false;
 
-  const configuredPhone = normalizePhone(managerPhone);
-  return Boolean(configuredPhone && normalizePhone(user.phone) === configuredPhone);
+  return normalizePhone(user.phone) === TA_ASSESSMENT_REPORT_MANAGER_PHONE;
 };
 
 const canTakeTaAssessment = (user, eligiblePhones = []) =>

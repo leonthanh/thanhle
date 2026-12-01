@@ -78,10 +78,8 @@ describe("TA handbook assessment", () => {
 });
 
 describe("TA assessment report access", () => {
-  const managerPhone = "0912345678";
-
   test("grants access to administrators", () => {
-    expect(canViewTaAssessmentResults({ role: "admin" }, managerPhone)).toBe(true);
+    expect(canViewTaAssessmentResults({ role: "admin" })).toBe(true);
   });
 
   describe("TA assessment eligibility", () => {
@@ -99,25 +97,22 @@ describe("TA assessment report access", () => {
     });
   });
 
-  test("grants access only to the configured teacher phone", () => {
+  test("grants access only to the TA manager teacher phone", () => {
+    expect(canViewTaAssessmentResults({ role: "teacher", phone: "0784511179" })).toBe(
+      true
+    );
     expect(
-      canViewTaAssessmentResults(
-        { role: "teacher", phone: "+84 912-345-678" },
-        managerPhone
-      )
+      canViewTaAssessmentResults({ role: "teacher", phone: "+84 784 511 179" })
     ).toBe(true);
-    expect(
-      canViewTaAssessmentResults(
-        { role: "teacher", phone: "0900000000" },
-        managerPhone
-      )
-    ).toBe(false);
+    expect(canViewTaAssessmentResults({ role: "teacher", phone: "0900000000" })).toBe(
+      false
+    );
   });
 
   test("does not grant report access to student accounts", () => {
-    expect(
-      canViewTaAssessmentResults({ role: "student", phone: managerPhone }, managerPhone)
-    ).toBe(false);
+    expect(canViewTaAssessmentResults({ role: "student", phone: "0784511179" })).toBe(
+      false
+    );
   });
 
   test("normalizes Vietnamese international phone prefixes", () => {

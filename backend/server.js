@@ -350,6 +350,12 @@ try {
         "maxAttemptsPerTest",
         "INT NOT NULL DEFAULT 1"
       );
+      await addColumnIfMissing(sequelizeInstance, "ta_assessment_attempts", "deletedAt", "DATETIME NULL");
+      await addColumnIfMissing(sequelizeInstance, "ta_assessment_attempts", "deletedByUserId", "INT NULL");
+      await addColumnIfMissing(sequelizeInstance, "ta_assessment_attempts", "studentResultSeenAt", "DATETIME NULL");
+      await addColumnIfMissing(sequelizeInstance, "ta_assessment_attempts", "managerReminderAt", "DATETIME NULL");
+      await addColumnIfMissing(sequelizeInstance, "ta_assessment_attempts", "managerReminderByUserId", "INT NULL");
+      await addColumnIfMissing(sequelizeInstance, "ta_assessment_attempts", "studentReminderSeenAt", "DATETIME NULL");
       console.log("✅ Inline DB column fallback complete.");
     } catch (migrationErr) {
       console.warn("⚠️ Inline ensureDbColumns warning:", migrationErr?.message || migrationErr);
