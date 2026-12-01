@@ -158,3 +158,8 @@ export const GATEWAY_HUB_PATH = buildSelectTestPath({
   platform: 'gateway',
   tab: DEFAULT_GATEWAY_SKILL,
 });
+
+export const PREPARE_HUB_PATH = buildSelectTestPath({
+  platform: 'prepare',
+  tab: DEFAULT_PREPARE_SKILL,
+});

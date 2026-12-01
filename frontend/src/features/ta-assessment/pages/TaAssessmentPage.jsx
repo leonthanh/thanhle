@@ -240,7 +240,7 @@ const TaAssessmentPage = () => {
   return (
     <>
       <StudentNavbar />
-      <main className="taAssessmentPage">
+      <main className="taAssessmentPage" data-theme="light">
         <header className="taAssessmentPage__header">
           <div className="taAssessmentPage__brand" aria-label="Star Edu">
             <img

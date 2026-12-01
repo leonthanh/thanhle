@@ -86,6 +86,7 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 ## 10. Trạng thái & việc tiếp theo
 - Đã có: Reading/Listening/Writing, Cambridge/Gateway/General, Placement, Exam Levels, Admin, Analytics, AI, Zalo login, CI/CD cPanel.
 - Games: đã có thư viện trò chơi theo IX, Gateway, Prepare, Orange (KET/PET/Flyers/Movers/Starters), General tại `/games`; Weather Memory Match (Orange/Starters) và IELTS Sentence Builder (IX/Band 4-5) đã chuyển sang React. Sentence Builder ưu tiên giọng đọc nữ tiếng Anh khi trình duyệt có sẵn; Navbar Games mở cho giáo viên và học sinh.
+- Prepare hub: ẩn khỏi Tests menu của học sinh theo yêu cầu, nhưng giữ route, runtime, submissions và test data để không làm hỏng đề Prepare đã phát hành. Chỉ gỡ toàn bộ module sau khi xác nhận không còn đề/bài nộp hoặc link cần hỗ trợ.
 - Việc tiếp theo: Bổ sung game vào `frontend/src/domains/games/gameCatalog.js`; mỗi game mới cần có level, trang React và test tương ứng.
 
 ## 11. Nhật ký phiên

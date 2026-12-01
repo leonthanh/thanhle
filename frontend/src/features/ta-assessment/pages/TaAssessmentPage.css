@@ -1,11 +1,11 @@
 .taAssessmentPage {
-  --ta-bg: #f8fafc;
+  --ta-bg: #ffffff;
   --ta-card: #ffffff;
-  --ta-border: #dbe3ee;
+  --ta-border: #d7e0f0;
   --ta-text: #172033;
   --ta-muted: #64748b;
-  --ta-primary: #1d4ed8;
-  --ta-primary-soft: #eff6ff;
+  --ta-primary: #0e276f;
+  --ta-primary-soft: #edf2ff;
   --ta-success: #15803d;
   --ta-danger: #b91c1c;
   box-sizing: border-box;
@@ -14,8 +14,13 @@
   padding: 28px 16px 72px;
   color: var(--ta-text);
   background:
-    radial-gradient(circle at 8% 0%, #dbeafe 0, transparent 30rem),
-    var(--ta-bg);
+    radial-gradient(
+      circle at 8% 0%,
+      #ffffff 0,
+      rgb(255 255 255 / 82%) 18rem,
+      transparent 38rem
+    ),
+    linear-gradient(135deg, #ffffff 0%, #0e276f 100%);
 }
 
 .taAssessmentPage *,
@@ -42,7 +47,7 @@
   align-items: center;
   gap: 9px;
   margin-bottom: 18px;
-  color: #1e3a8a;
+  color: var(--ta-primary);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.13em;
@@ -115,7 +120,7 @@
 
 .taAssessmentPage__primaryButton {
   color: #fff;
-  background: linear-gradient(120deg, #1d4ed8, #4f46e5);
+  background: var(--ta-primary);
 }
 
 .taAssessmentPage__primaryButton:disabled {
@@ -534,32 +539,6 @@
   }
 }
 
-@media (prefers-color-scheme: dark) {
-  .taAssessmentPage:not([data-theme="light"]) {
-    --ta-bg: #15171a;
-    --ta-card: #202328;
-    --ta-border: #383c44;
-    --ta-text: #ececee;
-    --ta-muted: #a0a3aa;
-    --ta-primary: #7aa2ff;
-    --ta-primary-soft: #252d3b;
-    --ta-success: #4ade80;
-    --ta-danger: #f87171;
-  }
-}
-
-:root[data-theme="dark"] .taAssessmentPage {
-  --ta-bg: #15171a;
-  --ta-card: #202328;
-  --ta-border: #383c44;
-  --ta-text: #ececee;
-  --ta-muted: #a0a3aa;
-  --ta-primary: #7aa2ff;
-  --ta-primary-soft: #252d3b;
-  --ta-success: #4ade80;
-  --ta-danger: #f87171;
-}
-
 .taAssessmentPage__progress {
   color: var(--ta-text);
 }
@@ -576,12 +555,3 @@
   background: var(--ta-bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  .taAssessmentPage:not([data-theme="light"]) .taAssessmentPage__bottomNav {
-    background: rgb(32 35 40 / 95%);
-  }
-}
-
-:root[data-theme="dark"] .taAssessmentPage__bottomNav {
-  background: rgb(32 35 40 / 95%);
-}
