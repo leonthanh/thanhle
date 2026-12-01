@@ -152,11 +152,57 @@ describe("TA assessment routes", () => {
     );
   });
 
-  test("restricts eligible phone management to admins", async () => {
+  test("lets the TA manager teacher manage eligible phone numbers", async () => {
+    User.findByPk.mockResolvedValue({
+      id: 7,
+      role: "teacher",
+      name: "Trinh",
+      phone: "0784511179",
+    });
+    const setting = {
+      settingValue: '["0901000000"]',
+      update: jest.fn(async (values) => {
+        setting.settingValue = values.settingValue;
+      }),
+    };
+    AppSetting.findOne.mockImplementation(async () => setting);
+
+    await request(app)
+      .get("/api/ta-assessments/eligible-phones")
+      .expect(200)
+      .expect({ phones: ["0901000000"] });
+    await request(app)
+      .post("/api/ta-assessments/eligible-phones")
+      .send({ phone: "0912345678" })
+      .expect(200)
+      .expect({ phones: ["0901000000", "0912345678"], addedCount: 1, duplicateCount: 0 });
+    await request(app)
+      .delete("/api/ta-assessments/eligible-phones/0912345678")
+      .expect(200)
+      .expect({ phones: ["0901000000"] });
+
+    expect(setting.update).toHaveBeenCalledWith(
+      expect.objectContaining({ updatedByUserId: 7 })
+    );
+  });
+
+  test("rejects TA phone management for students and unrelated teachers", async () => {
     await request(app)
       .post("/api/ta-assessments/eligible-phones")
       .send({ phone: "0912345678" })
       .expect(403);
+
+    User.findByPk.mockResolvedValue({
+      id: 8,
+      role: "teacher",
+      name: "Other teacher",
+      phone: "0784511178",
+    });
+    await request(app)
+      .post("/api/ta-assessments/eligible-phones")
+      .send({ phone: "0912345678" })
+      .expect(403);
+
     expect(AppSetting.create).not.toHaveBeenCalled();
   });
 
