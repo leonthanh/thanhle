@@ -497,7 +497,7 @@ const TaAssessmentResultsPage = () => {
           ) : null}
           {accessStatus === "forbidden" ? (
             <p className="taAssessmentResults__accessState">
-              Chỉ admin mới có thể quản lý danh sách số điện thoại được cấp quyền.
+              Chỉ admin hoặc quản lý TA mới có thể quản lý danh sách số điện thoại được cấp quyền.
             </p>
           ) : null}
           {accessStatus === "error" ? (

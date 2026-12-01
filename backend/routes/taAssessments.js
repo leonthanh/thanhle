@@ -125,9 +125,11 @@ const saveEligiblePhones = async (setting, phones, updatedByUserId) => {
   await AppSetting.create(values);
 };
 
-const requireAdminAccount = (req, res, next) => {
-  if (req.taAssessmentUser?.role !== "admin") {
-    return res.status(403).json({ message: "Chỉ admin mới có thể quản lý quyền làm bài TA." });
+const requireEligiblePhoneManagementAccess = (req, res, next) => {
+  if (!canViewTaAssessmentResults(req.taAssessmentUser)) {
+    return res.status(403).json({
+      message: "Chỉ admin hoặc quản lý TA mới có thể quản lý quyền làm bài.",
+    });
   }
   return next();
 };
@@ -176,7 +178,7 @@ router.get(
   "/eligible-phones",
   requireAuth,
   loadCurrentUser,
-  requireAdminAccount,
+  requireEligiblePhoneManagementAccess,
   async (_req, res) => {
     try {
       const { phones } = await loadEligiblePhones();
@@ -191,7 +193,7 @@ router.post(
   "/eligible-phones",
   requireAuth,
   loadCurrentUser,
-  requireAdminAccount,
+  requireEligiblePhoneManagementAccess,
   async (req, res) => {
     try {
       const submittedPhones = Array.isArray(req.body?.phones)
@@ -228,7 +230,7 @@ router.delete(
   "/eligible-phones/:phone",
   requireAuth,
   loadCurrentUser,
-  requireAdminAccount,
+  requireEligiblePhoneManagementAccess,
   async (req, res) => {
     try {
       const phone = normalizeEligiblePhone(req.params.phone);
