@@ -39,6 +39,12 @@
   align-items: center;
 }
 
+.studentNavbar__link--taAssessment {
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
 .studentNavbar__link,
 .studentNavbar__moreToggle {
   color: white;
@@ -755,6 +761,23 @@
   display: none;
 }
 
+.studentNavbar__tests {
+  display: inline-flex;
+  flex: 0 0 auto;
+  position: relative;
+}
+
+.studentNavbar__testsToggle {
+  appearance: none;
+  font: inherit;
+}
+
+.studentNavbar__testsCaret {
+  margin-left: 1px;
+  font-size: 12px;
+  opacity: 0.82;
+}
+
 .studentNavbar__menu {
   position: absolute;
   top: calc(100% + 10px);
@@ -767,6 +790,12 @@
   min-width: 220px;
   overflow: hidden;
   padding: 8px;
+}
+
+.studentNavbar__testsMenu {
+  max-height: min(72vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .studentNavbar__menuItem {
@@ -795,6 +824,11 @@
 .studentNavbar__menuItem:hover {
   background: #f4f7fb;
   transform: translateY(-1px);
+}
+
+.studentNavbar__menuItem--active {
+  background: #e8efff;
+  color: #0e276f;
 }
 
 .studentNavbar__menuItem:last-child {

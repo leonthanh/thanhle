@@ -8,6 +8,7 @@ import {
   ORANGE_HUB_PATH,
   GENERAL_HUB_PATH,
   GATEWAY_HUB_PATH,
+  PREPARE_HUB_PATH,
 } from "../config/examRegistry";
 import { useDisplaySettings } from "../contexts/DisplaySettingsContext";
 import "./StudentNavbar.css";
@@ -104,20 +105,21 @@ const StudentNavbar = () => {
   const location = useLocation();
   const [user, setUser] = useState(null);
   const [examLevels, setExamLevels] = useState([]);
+  const [taAssessmentEligible, setTaAssessmentEligible] = useState(false);
 
   const [writingFeedbackCount, setWritingFeedbackCount] = useState(0);
   const [readingFeedbackCount, setReadingFeedbackCount] = useState(0);
   const [listeningFeedbackCount, setListeningFeedbackCount] = useState(0);
   const [cambridgeFeedbackCount, setCambridgeFeedbackCount] = useState(0);
   const [gatewayFeedbackCount, setGatewayFeedbackCount] = useState(0);
-  const [moreDropdownVisible, setMoreDropdownVisible] = useState(false);
+  const [testsDropdownVisible, setTestsDropdownVisible] = useState(false);
   const [isCompactMenu, setIsCompactMenu] = useState(
     typeof window !== "undefined" ? window.innerWidth <= 520 : false
   );
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
-  const [mobileDrawerTab, setMobileDrawerTab] = useState("overview");
+  const [mobileDrawerTab, setMobileDrawerTab] = useState("tests");
   const [desktopNavbarHeight, setDesktopNavbarHeight] = useState(0);
-  const moreDropdownRef = useRef(null);
+  const testsDropdownRef = useRef(null);
   const navRef = useRef(null);
   const { displayLabels } = useDisplaySettings();
   const generalDisplayName = String(displayLabels?.generalDisplayName || "General").trim() || "General";
@@ -152,6 +154,31 @@ const StudentNavbar = () => {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (user?.role !== "student") {
+      setTaAssessmentEligible(false);
+      return undefined;
+    }
+
+    let mounted = true;
+    authFetch(apiPath("ta-assessments/eligibility"))
+      .then(async (response) => {
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(payload?.message || "Could not check TA assessment access.");
+        }
+        if (mounted) setTaAssessmentEligible(payload?.eligible === true);
+      })
+      .catch((error) => {
+        console.error("Failed to check TA assessment access:", error);
+        if (mounted) setTaAssessmentEligible(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, [user?.id, user?.role]);
 
   const fetchNotifications = useCallback(async () => {
     if (!user?.phone) return;
@@ -242,10 +269,10 @@ const StudentNavbar = () => {
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
-        moreDropdownRef.current &&
-        !moreDropdownRef.current.contains(event.target)
+        testsDropdownRef.current &&
+        !testsDropdownRef.current.contains(event.target)
       ) {
-        setMoreDropdownVisible(false);
+        setTestsDropdownVisible(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -285,6 +312,7 @@ const StudentNavbar = () => {
 
   useEffect(() => {
     setMobileDrawerOpen(false);
+    setTestsDropdownVisible(false);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -470,24 +498,14 @@ const StudentNavbar = () => {
 
   const getPreferredMobileTab = () => {
     const pathname = String(location.pathname || "").toLowerCase();
-    if (pathname.startsWith("/games")) return "games";
     if (pathname.startsWith("/my-feedback")) return "feedback";
-    if (pathname.startsWith("/gateway/")) return "gateway";
-    if (pathname.startsWith("/cambridge")) return "orange";
-    if (pathname.startsWith("/general")) return "general";
-    if (pathname.startsWith("/select-test")) {
-      const params = new URLSearchParams(location.search || "");
-      const platform = params.get("platform");
-      if (platform === "gateway") return "gateway";
-      if (platform === "orange") return "orange";
-      if (platform === "general") return "general";
-      return "ielts";
-    }
-    return "overview";
+    if (pathname.startsWith("/games")) return "games";
+    if (pathname.startsWith("/ta-assessment")) return "ta-handbook";
+    return "tests";
   };
 
   const openMobileDrawer = () => {
-    setMoreDropdownVisible(false);
+    setTestsDropdownVisible(false);
     setMobileDrawerTab(getPreferredMobileTab());
     setMobileDrawerOpen(true);
   };
@@ -516,7 +534,7 @@ const StudentNavbar = () => {
     ? new URLSearchParams(location.search || "").get("platform")
     : null;
   const isIxCurrent =
-    (pathname.startsWith("/select-test") && platformParam !== "orange" && platformParam !== "general" && platformParam !== "gateway") ||
+    (pathname.startsWith("/select-test") && !["orange", "general", "gateway", "prepare"].includes(platformParam)) ||
     pathname.startsWith("/reading/") ||
     pathname.startsWith("/listening/") ||
     pathname.startsWith("/writing-test");
@@ -530,20 +548,41 @@ const StudentNavbar = () => {
   const isGatewayCurrent =
     (pathname.startsWith("/select-test") && platformParam === "gateway") ||
     pathname.startsWith("/gateway/");
+  const isPrepareCurrent = pathname.startsWith("/select-test") && platformParam === "prepare";
   const isFeedbackCurrent = pathname.startsWith("/my-feedback");
   const isProfileCurrent = pathname.startsWith("/profile");
   const isGamesCurrent = pathname.startsWith("/games");
+  const isTaAssessmentCurrent = pathname.startsWith("/ta-assessment");
+  const canTakeTaAssessment = user?.role === "student" && taAssessmentEligible;
+  const isTestsCurrent = isIxCurrent || isOrangeCurrent || isGeneralCurrent || isGatewayCurrent || isPrepareCurrent
+    || (pathname.startsWith("/exam-levels/") && !pathname.startsWith("/exam-levels/prepare"))
+    || (pathname.startsWith("/prepare/") && !pathname.startsWith("/prepare/submissions"));
+
+  const knownTestLevelCodes = new Set(["ix", "gateway", "orange", "general", "prepare"]);
+  const testMenuItems = [
+    { key: "ix", label: "IX", to: ixHubPath, iconName: "tests", active: isIxCurrent },
+    { key: "gateway", label: "Gateway", to: gatewayHubPath, iconName: "tests", active: isGatewayCurrent },
+    { key: "prepare", label: "Prepare", to: PREPARE_HUB_PATH, iconName: "tests", active: isPrepareCurrent },
+    { key: "orange", label: "Orange", to: orangeHubPath, iconName: "cambridge", active: isOrangeCurrent },
+    { key: "general", label: generalDisplayName, to: generalHubPath, iconName: "tests", active: isGeneralCurrent },
+    ...examLevels
+      .filter((level) => !knownTestLevelCodes.has(String(level.code || "").toLowerCase()))
+      .map((level) => ({
+        key: `exam-level-${level.code}`,
+        label: level.name,
+        to: `/exam-levels/${encodeURIComponent(level.code)}`,
+        iconName: "tests",
+        active: pathname.startsWith(`/exam-levels/${String(level.code).toLowerCase()}`),
+      })),
+  ];
 
   const mobileDrawerTabs = [
-    { key: "overview", label: "Overview" },
+    { key: "tests", label: "Tests" },
     { key: "games", label: "Games" },
-    { key: "ielts", label: "IX" },
-    { key: "gateway", label: "Gateway" },
-    { key: "orange", label: "Orange" },
-    { key: "general", label: generalDisplayName },
+    ...(canTakeTaAssessment ? [{ key: "ta-handbook", label: "TA Handbook Test" }] : []),
     {
       key: "feedback",
-      label: `Feedback${totalNotifications > 0 ? ` (${totalNotifications})` : ""}`,
+      label: totalNotifications > 0 ? `My Feedback (${totalNotifications})` : "My Feedback",
     },
   ];
 
@@ -581,41 +620,23 @@ const StudentNavbar = () => {
     </div>
   );
 
-  const renderMobileOverview = () => (
+  const renderMobileTests = () => (
     <>
       <div className="studentNavbar__mobileMenuTop">
-        <div className="studentNavbar__mobileMenuTitle">{user.name}</div>
+        <div className="studentNavbar__mobileMenuTitle">Tests</div>
         <div className="studentNavbar__mobileMenuHint">
-          Compact mobile menu for tests, feedback, and account actions.
+          Choose a test level.
         </div>
       </div>
       <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
-        <div className="studentNavbar__mobileSectionTitle">Quick access</div>
+        <div className="studentNavbar__mobileSectionTitle">Test levels</div>
         <div className="studentNavbar__mobileQuickGrid">
-          {renderMobileQuickLink("/games", "Games", "Play English learning games", "cambridge")}
-          {renderMobileQuickLink(ixHubPath, "IX", "Open the IX test list", "tests")}
-          {renderMobileQuickLink(gatewayHubPath, "Gateway", "Open Gateway to the World tests", "tests")}
-          {renderMobileQuickLink(orangeHubPath, "Orange", "Open Orange practice tests", "cambridge")}
-          {renderMobileQuickLink(
-            generalHubPath,
-            generalDisplayName,
-            `Open ${generalDisplayName} practice tests`,
-            "tests"
-          )}
-          {examLevels.map((level) =>
-            renderMobileQuickLink(
-              `/exam-levels/${encodeURIComponent(level.code)}`,
-              level.name,
-              `Open ${level.name} tests`,
-              "tests"
-            )
-          )}
-          {renderMobileQuickLink(
-            "/my-feedback",
-            "My Feedback",
-            "See teacher comments and marked submissions",
-            "feedback"
-          )}
+          {testMenuItems.map((item) => renderMobileQuickLink(
+            item.to,
+            item.label,
+            `Open ${item.label} tests`,
+            item.iconName
+          ))}
         </div>
 
         <div className="studentNavbar__mobileSectionTitle">Account</div>
@@ -642,76 +663,19 @@ const StudentNavbar = () => {
     </>
   );
 
-  const renderMobileIelts = () => (
+  const renderMobileTaHandbook = () => (
     <>
       <div className="studentNavbar__mobileMenuTop">
-        <div className="studentNavbar__mobileMenuTitle">IX</div>
+        <div className="studentNavbar__mobileMenuTitle">TA Handbook Test</div>
         <div className="studentNavbar__mobileMenuHint">
-          Browse IX tests and return to the main test selection screen.
+          Take the teaching assistant handbook assessment.
         </div>
       </div>
       <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
         {renderMobileQuickLink(
-          ixHubPath,
-          "Open IX tests",
-          "Go back to the IX test listing page",
-          "tests"
-        )}
-      </div>
-    </>
-  );
-
-  const renderMobileOrange = () => (
-    <>
-      <div className="studentNavbar__mobileMenuTop">
-        <div className="studentNavbar__mobileMenuTitle">Orange</div>
-        <div className="studentNavbar__mobileMenuHint">
-          Jump to Orange reading, listening, and result pages.
-        </div>
-      </div>
-      <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
-        {renderMobileQuickLink(
-          orangeHubPath,
-          "Open Orange tests",
-          "Go to the Orange practice test hub",
-          "cambridge"
-        )}
-      </div>
-    </>
-  );
-
-  const renderMobileGeneral = () => (
-    <>
-      <div className="studentNavbar__mobileMenuTop">
-        <div className="studentNavbar__mobileMenuTitle">{generalDisplayName}</div>
-        <div className="studentNavbar__mobileMenuHint">
-          Jump to {generalDisplayName} placement tests.
-        </div>
-      </div>
-      <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
-        {renderMobileQuickLink(
-          generalHubPath,
-          `Open ${generalDisplayName} tests`,
-          `Go to the ${generalDisplayName} test hub`,
-          "tests"
-        )}
-      </div>
-    </>
-  );
-
-  const renderMobileGateway = () => (
-    <>
-      <div className="studentNavbar__mobileMenuTop">
-        <div className="studentNavbar__mobileMenuTitle">Gateway</div>
-        <div className="studentNavbar__mobileMenuHint">
-          Browse Gateway to the World Reading-Writing and Listening tests.
-        </div>
-      </div>
-      <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
-        {renderMobileQuickLink(
-          gatewayHubPath,
-          "Open Gateway tests",
-          "Go to the Gateway test hub",
+          "/ta-assessment",
+          "Start TA Handbook Test",
+          "Open your assessment",
           "tests"
         )}
       </div>
@@ -721,7 +685,7 @@ const StudentNavbar = () => {
   const renderMobileFeedback = () => (
     <>
       <div className="studentNavbar__mobileMenuTop">
-        <div className="studentNavbar__mobileMenuTitle">Feedback & Updates</div>
+        <div className="studentNavbar__mobileMenuTitle">My Feedback</div>
         <div className="studentNavbar__mobileMenuHint">
           Track unseen feedback from one place on mobile.
         </div>
@@ -778,13 +742,11 @@ const StudentNavbar = () => {
   );
 
   const renderMobileDrawerContent = () => {
+    if (mobileDrawerTab === "tests") return renderMobileTests();
     if (mobileDrawerTab === "games") return renderMobileGames();
-    if (mobileDrawerTab === "ielts") return renderMobileIelts();
-    if (mobileDrawerTab === "orange") return renderMobileOrange();
-    if (mobileDrawerTab === "general") return renderMobileGeneral();
-    if (mobileDrawerTab === "gateway") return renderMobileGateway();
+    if (mobileDrawerTab === "ta-handbook") return renderMobileTaHandbook();
     if (mobileDrawerTab === "feedback") return renderMobileFeedback();
-    return renderMobileOverview();
+    return renderMobileTests();
   };
 
   const mobileDrawer =
@@ -892,29 +854,56 @@ const StudentNavbar = () => {
     <>
     <nav ref={navRef} className="studentNavbar">
       <div className="studentNavbar__left">
-        <Link to={ixHubPath} className="studentNavbar__logoLink" title="Test List">
+        <Link to={ixHubPath} className="studentNavbar__logoLink" title="Tests">
           <img
             src={hostPath("uploads/staredu.jpg")}
             alt="Logo"
             className="studentNavbar__logo"
           />
         </Link>
-        <Link to={ixHubPath} className={`studentNavbar__link${isIxCurrent ? " studentNavbar__link--active" : ""}`} title="IX">
-          <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-          <span className="studentNavbar__label">IX</span>
-        </Link>
-        <Link to={gatewayHubPath} className={`studentNavbar__link${isGatewayCurrent ? " studentNavbar__link--active" : ""}`} title="Gateway">
-          <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-          <span className="studentNavbar__label">Gateway</span>
-        </Link>
-        <Link to={orangeHubPath} className={`studentNavbar__link${isOrangeCurrent ? " studentNavbar__link--active" : ""}`} title="Orange">
-          <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="cambridge" /></span>
-          <span className="studentNavbar__label">Orange</span>
-        </Link>
-        <Link to={generalHubPath} className={`studentNavbar__link${isGeneralCurrent ? " studentNavbar__link--active" : ""}`} title={generalDisplayName}>
-          <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-          <span className="studentNavbar__label">{generalDisplayName}</span>
-        </Link>
+        <div className="studentNavbar__more studentNavbar__tests" ref={testsDropdownRef}>
+          <button
+            type="button"
+            className={`studentNavbar__moreToggle studentNavbar__testsToggle${
+              isTestsCurrent || testsDropdownVisible ? " studentNavbar__moreToggle--active" : ""
+            }`}
+            onClick={() => setTestsDropdownVisible((visible) => !visible)}
+            title="Tests"
+            aria-haspopup="menu"
+            aria-expanded={testsDropdownVisible}
+            aria-controls="student-navbar-tests-menu"
+          >
+            <span className="studentNavbar__icon" aria-hidden="true">
+              <NavIcon name="tests" />
+            </span>
+            <span className="studentNavbar__label">Tests</span>
+            <span className="studentNavbar__testsCaret" aria-hidden="true">⌄</span>
+          </button>
+          {testsDropdownVisible ? (
+            <div
+              id="student-navbar-tests-menu"
+              className="studentNavbar__menu studentNavbar__testsMenu"
+              role="menu"
+              aria-label="Test levels"
+            >
+              {testMenuItems.map((item) => (
+                <Link
+                  key={item.key}
+                  to={item.to}
+                  role="menuitem"
+                  aria-current={item.active ? "page" : undefined}
+                  className={`studentNavbar__menuItem${item.active ? " studentNavbar__menuItem--active" : ""}`}
+                  onClick={() => setTestsDropdownVisible(false)}
+                >
+                  <span className="studentNavbar__menuItemIcon" aria-hidden="true">
+                    <NavIcon name={item.iconName} />
+                  </span>
+                  <span>{item.label}</span>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
         <Link
           to="/games"
           className={`studentNavbar__link${isGamesCurrent ? " studentNavbar__link--active" : ""}`}
@@ -924,23 +913,23 @@ const StudentNavbar = () => {
           <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="cambridge" /></span>
           <span className="studentNavbar__label">Games</span>
         </Link>
-        {examLevels.map((level) => (
+        {canTakeTaAssessment ? (
           <Link
-            key={level.code}
-            to={`/exam-levels/${encodeURIComponent(level.code)}`}
-            className={`studentNavbar__link${pathname.startsWith(`/exam-levels/${String(level.code).toLowerCase()}`) ? " studentNavbar__link--active" : ""}`}
-            title={level.name}
+            to="/ta-assessment"
+            className={`studentNavbar__link studentNavbar__link--taAssessment${isTaAssessmentCurrent ? " studentNavbar__link--active" : ""}`}
+            title="TA Handbook Test"
+            aria-current={isTaAssessmentCurrent ? "page" : undefined}
           >
             <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-            <span className="studentNavbar__label">{level.name}</span>
+            <span className="studentNavbar__label">TA Handbook Test</span>
           </Link>
-        ))}
+        ) : null}
 
         <button
           type="button"
           className={`studentNavbar__notificationPill${totalNotifications > 0 ? " studentNavbar__notificationPill--active" : ""}${isFeedbackCurrent ? " studentNavbar__notificationPill--current" : ""}`}
           onClick={handleNotificationClick}
-          title="My Feedback and notifications"
+          title="My Feedback"
         >
           <span className="studentNavbar__notificationMain">
             <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="feedback" /></span>
@@ -956,80 +945,6 @@ const StudentNavbar = () => {
             <span className="studentNavbar__notificationCount">{totalNotifications}</span>
           ) : null}
         </button>
-
-        <div className="studentNavbar__more" ref={moreDropdownRef}>
-          <span
-            className={`studentNavbar__moreToggle${isGamesCurrent ? " studentNavbar__moreToggle--active" : ""}`}
-            onClick={() => setMoreDropdownVisible((prev) => !prev)}
-            title="More"
-          >
-            <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="more" /></span>
-            <span className="studentNavbar__label">More</span>
-          </span>
-          {moreDropdownVisible && (
-            <div className="studentNavbar__menu">
-              <Link
-                to="/games"
-                className="studentNavbar__menuItem"
-                onClick={() => setMoreDropdownVisible(false)}
-              >
-                <span className="studentNavbar__menuItemIcon" aria-hidden="true"><NavIcon name="cambridge" /></span>
-                <span>Games</span>
-              </Link>
-              <Link
-                to={ixHubPath}
-                className="studentNavbar__menuItem"
-                onClick={() => setMoreDropdownVisible(false)}
-              >
-                <span className="studentNavbar__menuItemIcon" aria-hidden="true"><NavIcon name="tests" /></span>
-                <span>IX</span>
-              </Link>
-              <Link
-                to={gatewayHubPath}
-                className="studentNavbar__menuItem"
-                onClick={() => setMoreDropdownVisible(false)}
-              >
-                <span className="studentNavbar__menuItemIcon" aria-hidden="true"><NavIcon name="tests" /></span>
-                <span>Gateway</span>
-              </Link>
-              <Link
-                to={orangeHubPath}
-                className="studentNavbar__menuItem"
-                onClick={() => setMoreDropdownVisible(false)}
-              >
-                <span className="studentNavbar__menuItemIcon" aria-hidden="true"><NavIcon name="cambridge" /></span>
-                <span>Orange</span>
-              </Link>
-              <Link
-                to={generalHubPath}
-                className="studentNavbar__menuItem"
-                onClick={() => setMoreDropdownVisible(false)}
-              >
-                <span className="studentNavbar__menuItemIcon" aria-hidden="true"><NavIcon name="tests" /></span>
-                <span>{generalDisplayName}</span>
-              </Link>
-              {examLevels.map((level) => (
-                <Link
-                  key={level.code}
-                  to={`/exam-levels/${encodeURIComponent(level.code)}`}
-                  className="studentNavbar__menuItem"
-                  onClick={() => setMoreDropdownVisible(false)}
-                >
-                  <span className="studentNavbar__menuItemIcon" aria-hidden="true"><NavIcon name="tests" /></span>
-                  <span>{level.name}</span>
-                </Link>
-              ))}
-              <Link
-                to="/my-feedback"
-                className="studentNavbar__menuItem"
-                onClick={() => setMoreDropdownVisible(false)}
-              >
-                <span className="studentNavbar__menuItemIcon" aria-hidden="true"><NavIcon name="feedback" /></span>
-                <span>My Feedback</span>
-              </Link>
-            </div>
-          )}
-        </div>
 
       </div>
 

@@ -26,6 +26,7 @@ const AppSetting = require("./AppSetting");
 const ExamLevel = require("./ExamLevel");
 const ExamLevelTest = require("./ExamLevelTest");
 const ExamLevelSubmission = require("./ExamLevelSubmission");
+const TaAssessmentAttempt = require("./TaAssessmentAttempt");
 
 // Quan hệ WritingTest ↔ Submission
 WritingTest.hasMany(Submission, { foreignKey: "testId" });
@@ -101,6 +102,8 @@ RefreshToken.belongsTo(User, { foreignKey: "userId" });
 // Analytics events
 User.hasMany(AnalyticsEvent, { foreignKey: "userId" });
 AnalyticsEvent.belongsTo(User, { foreignKey: "userId" });
+User.hasMany(TaAssessmentAttempt, { foreignKey: "userId", constraints: false });
+TaAssessmentAttempt.belongsTo(User, { foreignKey: "userId", constraints: false });
 
 module.exports = {
   sequelize,
@@ -130,4 +133,5 @@ module.exports = {
   ExamLevel,
   ExamLevelTest,
   ExamLevelSubmission,
+  TaAssessmentAttempt,
 };

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import StudentNavbar from '../StudentNavbar';
 
@@ -16,6 +16,9 @@ describe('StudentNavbar profile navigation', () => {
     );
 
     global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/eligibility')) {
+        return Promise.resolve({ ok: true, json: async () => ({ eligible: true }) });
+      }
       if (String(url).includes('writing/list')) {
         return Promise.resolve({ ok: true, json: async () => [] });
       }
@@ -82,5 +85,155 @@ describe('StudentNavbar profile navigation', () => {
     const gamesLink = await screen.findByRole('link', { name: 'Games' });
     expect(gamesLink).toHaveAttribute('href', '/games');
     expect(gamesLink).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('shows the TA Handbook Test link for student-role accounts', async () => {
+    render(
+      <MemoryRouter initialEntries={['/select-test']}>
+        <Routes>
+          <Route path="/select-test" element={<StudentNavbar />} />
+          <Route path="/ta-assessment" element={<div>TA assessment</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('link', { name: 'TA Handbook Test' })).toHaveAttribute(
+      'href',
+      '/ta-assessment'
+    );
+  });
+
+  test('hides the TA Handbook Test link when the account phone is not authorized', async () => {
+    global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/eligibility')) {
+        return Promise.resolve({ ok: true, json: async () => ({ eligible: false }) });
+      }
+      if (String(url).includes('writing/list')) {
+        return Promise.resolve({ ok: true, json: async () => [] });
+      }
+      if (String(url).includes('unseen-count')) {
+        return Promise.resolve({ ok: true, json: async () => ({ count: 0 }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => [] });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/select-test']}>
+        <Routes>
+          <Route path="/select-test" element={<StudentNavbar />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(
+        global.fetch.mock.calls.some(([url]) =>
+          String(url).includes('ta-assessments/eligibility')
+        )
+      ).toBe(true);
+    });
+    expect(screen.queryByRole('link', { name: 'TA Handbook Test' })).not.toBeInTheDocument();
+  });
+
+  test('does not show the TA assessment link for non-student roles', async () => {
+    localStorage.setItem(
+      'user',
+      JSON.stringify({ id: 8, name: 'Teacher', phone: '0901000000', role: 'teacher' })
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/select-test']}>
+        <Routes>
+          <Route path="/select-test" element={<StudentNavbar />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByRole('link', { name: 'TA Handbook Test' })).not.toBeInTheDocument();
+  });
+
+  test('groups test levels in Tests and includes Prepare', async () => {
+    global.fetch = jest.fn((url) => {
+      if (String(url).includes('ta-assessments/eligibility')) {
+        return Promise.resolve({ ok: true, json: async () => ({ eligible: true }) });
+      }
+      if (String(url).includes('exam-levels')) {
+        return Promise.resolve({
+          ok: true,
+          json: async () => [
+            { code: 'prepare', name: 'Prepare' },
+            { code: 'extra-level', name: 'Extra Level' },
+          ],
+        });
+      }
+      if (String(url).includes('writing/list')) {
+        return Promise.resolve({ ok: true, json: async () => [] });
+      }
+      if (String(url).includes('unseen-count')) {
+        return Promise.resolve({ ok: true, json: async () => ({ count: 0 }) });
+      }
+      return Promise.resolve({ ok: true, json: async () => [] });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/select-test?platform=prepare']}>
+        <Routes>
+          <Route path="/select-test" element={<StudentNavbar />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Tests' }));
+    const menu = screen.getByRole('menu', { name: 'Test levels' });
+    for (const level of ['IX', 'Gateway', 'Prepare', 'Orange', 'General', 'Extra Level']) {
+      expect(within(menu).getByRole('menuitem', { name: level })).toBeInTheDocument();
+    }
+    expect(within(menu).getByRole('menuitem', { name: 'IX' }).getAttribute('href'))
+      .toContain('platform=ix');
+    expect(within(menu).getByRole('menuitem', { name: 'Prepare' })).toHaveAttribute(
+      'href',
+      '/select-test?platform=prepare&tab=reading-writing'
+    );
+    expect(within(menu).getByRole('menuitem', { name: 'Prepare' })).toHaveAttribute(
+      'aria-current',
+      'page'
+    );
+    expect(within(menu).getByRole('menuitem', { name: 'Extra Level' })).toHaveAttribute(
+      'href',
+      '/exam-levels/extra-level'
+    );
+    expect(await screen.findByRole('link', { name: 'TA Handbook Test' })).toHaveAttribute(
+      'href',
+      '/ta-assessment'
+    );
+  });
+
+  test('mobile navigation keeps Tests, Games, TA Handbook Test and My Feedback together', async () => {
+    const originalWidth = window.innerWidth;
+    window.innerWidth = 390;
+
+    try {
+      render(
+        <MemoryRouter initialEntries={['/select-test']}>
+          <Routes>
+            <Route path="/select-test" element={<StudentNavbar />} />
+          </Routes>
+        </MemoryRouter>
+      );
+
+      fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }));
+      const drawer = await screen.findByRole('dialog');
+      for (const label of ['Tests', 'Games', 'TA Handbook Test', 'My Feedback']) {
+        expect(within(drawer).getByRole('button', { name: label })).toBeInTheDocument();
+      }
+      fireEvent.click(within(drawer).getByRole('button', { name: 'Tests' }));
+      expect(within(drawer).getByText('Test levels')).toBeInTheDocument();
+      expect(within(drawer).getByRole('link', { name: /^Prepare/ })).toHaveAttribute(
+        'href',
+        '/select-test?platform=prepare&tab=reading-writing'
+      );
+    } finally {
+      window.innerWidth = originalWidth;
+    }
   });
 });

@@ -1,6 +1,6 @@
 import React, { lazy } from 'react';
 import { Route } from 'react-router-dom';
-import { renderAuthenticated } from './routeUtils';
+import { renderAuthenticated, renderProtected } from './routeUtils';
 
 const Login = lazy(() => import('../../features/auth/pages/Login'));
 const UserProfilePage = lazy(() => import('../../features/auth/pages/UserProfilePage'));
@@ -13,12 +13,18 @@ const DoReadingTest = lazy(() => import('../../features/reading/pages/DoReadingT
 const DoListeningTest = lazy(() => import('../../features/listening/pages/DoListeningTest'));
 const DoCambridgeTestEntry = lazy(() => import('../../domains/cambridge/shared/pages/DoCambridgeTestEntryPage'));
 const GamesPage = lazy(() => import('../../domains/games/pages/GamesPage'));
+const TaAssessmentPage = lazy(() => import('../../features/ta-assessment/pages/TaAssessmentPage'));
 
 export const buildCoreRoutes = ({ isAuthenticated }) => [
   <Route key="login" path="/login" element={<Login />} />,
   <Route key="login-zalo" path="/login/zalo" element={<Login />} />,
   <Route key="placement-test" path="/placement-test" element={<PlacementEntry />} />,
   <Route key="placement-test-share" path="/placement-test/:shareToken" element={<PlacementEntry />} />,
+  <Route
+    key="ta-assessment"
+    path="/ta-assessment"
+    element={renderProtected('student', <TaAssessmentPage />)}
+  />,
   <Route key="placement-attempt" path="/placement-attempt/:attemptToken" element={<PlacementAttempt />} />,
   <Route key="placement-ix-writing" path="/placement/ix/writing/:id" element={<WritingTest />} />,
   <Route key="placement-ix-reading" path="/placement/ix/reading/:id" element={<DoReadingTest />} />,
