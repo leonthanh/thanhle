@@ -30,6 +30,83 @@
   gap: 10px;
 }
 
+.studentNavbar__right {
+  gap: 8px;
+}
+
+.studentNavbar__account {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.studentNavbar__accountCaret {
+  width: 14px;
+  height: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.82;
+}
+
+.studentNavbar__accountCaret svg {
+  width: 100%;
+  height: 100%;
+}
+
+.studentNavbar__accountMenu {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 1300;
+  width: min(250px, calc(100vw - 24px));
+  padding: 8px;
+  border: 1px solid #dbe3f2;
+  border-radius: 14px;
+  color: #172033;
+  background: #fff;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.2);
+}
+
+.studentNavbar__accountMenuItem,
+.studentNavbar__accountLogout {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 9px;
+  color: #25324a;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.studentNavbar__accountMenuItem:hover,
+.studentNavbar__accountMenuItem:focus-visible {
+  color: #0e276f;
+  background: #eef3ff;
+  outline: none;
+}
+
+.studentNavbar__accountLogout {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid #e2e8f0;
+  border-radius: 0 0 9px 9px;
+  color: #b91c1c;
+}
+
+.studentNavbar__accountLogout:hover,
+.studentNavbar__accountLogout:focus-visible {
+  background: #fef2f2;
+  outline: none;
+}
+
 .studentNavbar__logo {
   height: 38px;
 }
@@ -529,6 +606,13 @@
   gap: 10px;
 }
 
+.studentNavbar__mobileActions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+}
+
 .studentNavbar__mobileMenuButton {
   position: relative;
   display: inline-flex;
@@ -1009,6 +1093,10 @@
     gap: 8px;
   }
 
+  .studentNavbar__mobileActions {
+    gap: 5px;
+  }
+
   .studentNavbar {
     padding: 8px 10px;
   }
@@ -1076,28 +1164,58 @@
     font-size: 13px;
   }
 
-  .studentNavbar__user {
+  .studentNavbar--compact {
+    overflow: visible;
+  }
+
+  .studentNavbar--compact .studentNavbar__mobileMenuButton,
+  .studentNavbar--compact .studentNavbar__user,
+  .studentNavbar--compact .studentNavbar__notificationPill,
+  .studentNavbar--compact .studentNavbar__taNotificationsButton {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    border-radius: 12px;
+  }
+
+  .studentNavbar--compact .studentNavbar__user {
+    gap: 0;
+  }
+
+  .studentNavbar--compact .studentNavbar__userName,
+  .studentNavbar--compact .studentNavbar__accountCaret,
+  .studentNavbar--compact .studentNavbar__notificationBell {
     display: none;
   }
 
-  .studentNavbar__right > button:first-child {
-    padding: 6px 10px !important;
-    border-radius: 16px !important;
-    font-size: 12px !important;
-    gap: 0 !important;
+  .studentNavbar--compact .studentNavbar__notificationMain {
+    gap: 0;
   }
 
-  .studentNavbar__right > button:first-child span:last-child {
-    display: none;
+  .studentNavbar--compact .studentNavbar__notificationCount {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border: 1px solid #fff;
+    font-size: 10px;
   }
 
-  .studentNavbar__logout {
-    padding: 6px 10px;
-    border-radius: 8px;
+  .studentNavbar--compact .studentNavbar__mobileMenuButton {
+    border: 1px solid rgba(255, 255, 255, 0.2);
   }
 
-  .studentNavbar__logoutLabel {
-    display: none;
+  .studentNavbar--compact .studentNavbar__taNotificationsPanel {
+    right: -40px;
+    width: min(360px, calc(100vw - 16px));
+  }
+
+  .studentNavbar--compact .studentNavbar__accountMenu {
+    right: 0;
+    width: min(250px, calc(100vw - 16px));
   }
 }
 

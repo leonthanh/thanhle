@@ -66,6 +66,12 @@ const NavIcon = ({ name }) => {
           <circle cx="12" cy="8" r="4" />
         </svg>
       );
+    case "chevron-down":
+      return (
+        <svg {...sharedProps}>
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      );
     case "close":
       return (
         <svg {...sharedProps}>
@@ -123,7 +129,10 @@ const StudentNavbar = () => {
   const [mobileDrawerTab, setMobileDrawerTab] = useState("tests");
   const [desktopNavbarHeight, setDesktopNavbarHeight] = useState(0);
   const testsDropdownRef = useRef(null);
+  const taNotificationsRef = useRef(null);
+  const accountDropdownRef = useRef(null);
   const navRef = useRef(null);
+  const [accountMenuVisible, setAccountMenuVisible] = useState(false);
   const { displayLabels } = useDisplaySettings();
   const generalDisplayName = String(displayLabels?.generalDisplayName || "General").trim() || "General";
 
@@ -325,9 +334,32 @@ const StudentNavbar = () => {
       ) {
         setTestsDropdownVisible(false);
       }
+      if (
+        accountDropdownRef.current &&
+        !accountDropdownRef.current.contains(event.target)
+      ) {
+        setAccountMenuVisible(false);
+      }
+      if (
+        taNotificationsRef.current &&
+        !taNotificationsRef.current.contains(event.target)
+      ) {
+        setTaNotificationsOpen(false);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setTestsDropdownVisible(false);
+        setAccountMenuVisible(false);
+        setTaNotificationsOpen(false);
+      }
     };
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
   useEffect(() => {
@@ -528,6 +560,8 @@ const StudentNavbar = () => {
   };
 
   const handleNotificationClick = async () => {
+    setAccountMenuVisible(false);
+    setTaNotificationsOpen(false);
     try {
       await markFeedbackAsSeen();
       await fetchNotifications();
@@ -538,6 +572,7 @@ const StudentNavbar = () => {
   };
 
   const handleLogout = async () => {
+    setAccountMenuVisible(false);
     await logoutAuthSession();
     navigate('/login');
   };
@@ -640,6 +675,184 @@ const StudentNavbar = () => {
       label: totalNotifications > 0 ? `My Feedback (${totalNotifications})` : "My Feedback",
     },
   ];
+
+  const renderTaNotifications = () =>
+    canTakeTaAssessment ? (
+      <div
+        className="studentNavbar__taNotificationsWrap"
+        ref={taNotificationsRef}
+      >
+        <button
+          type="button"
+          className="studentNavbar__taNotificationsButton"
+          aria-label={`Thông báo TA${taAssessmentUnreadCount ? `, ${taAssessmentUnreadCount} chưa đọc` : ""}`}
+          aria-expanded={taNotificationsOpen}
+          onClick={() => {
+            setAccountMenuVisible(false);
+            setTaNotificationsOpen((open) => !open);
+          }}
+        >
+          <span className="studentNavbar__notificationBell" aria-hidden="true">
+            <NavIcon name="notifications" />
+          </span>
+          {taAssessmentUnreadCount ? (
+            <span className="studentNavbar__taNotificationsCount">
+              {taAssessmentUnreadCount}
+            </span>
+          ) : null}
+        </button>
+        {taNotificationsOpen ? (
+          <section
+            className="studentNavbar__taNotificationsPanel"
+            aria-label="Thông báo bài làm TA"
+          >
+            <h2>Thông báo bài làm TA</h2>
+            {taAssessmentNotifications.length ? (
+              <div className="studentNavbar__taNotificationList">
+                {taAssessmentNotifications.map((item) => (
+                  <article
+                    className={`studentNavbar__taNotification${
+                      item.isUnread ? " studentNavbar__taNotification--unread" : ""
+                    }`}
+                    key={item.id}
+                  >
+                    <strong>
+                      Lần {item.attemptNumber} · {item.passed ? "ĐẠT" : "CHƯA ĐẠT"}
+                    </strong>
+                    <span>
+                      Điểm: {item.score}/{item.totalQuestions} (
+                      {Number(item.percentage).toFixed(1)}%)
+                    </span>
+                    {item.managerReminderAt ? (
+                      <span className="studentNavbar__taReminderMessage">
+                        Quản lý nhắc anh/chị đọc lại Sổ tay Trợ giảng.
+                      </span>
+                    ) : null}
+                    <div className="studentNavbar__taNotificationActions">
+                      {item.isUnread ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void markTaAssessmentNotificationSeen(item.id)
+                          }
+                        >
+                          Đánh dấu đã đọc
+                        </button>
+                      ) : null}
+                      <Link
+                        to="/ta-assessment"
+                        onClick={() => setTaNotificationsOpen(false)}
+                      >
+                        {item.passed ? "Làm bài mới" : "Làm lại"}
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : taNotificationError ? (
+              <p className="studentNavbar__taNotificationError" role="alert">
+                {taNotificationError}
+              </p>
+            ) : (
+              <p className="studentNavbar__taNotificationEmpty">
+                Chưa có thông báo bài làm TA.
+              </p>
+            )}
+            {taNotificationError && taAssessmentNotifications.length ? (
+              <p className="studentNavbar__taNotificationError" role="alert">
+                {taNotificationError}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
+      </div>
+    ) : null;
+
+  const renderFeedbackButton = () => (
+    <button
+      type="button"
+      className={`studentNavbar__notificationPill${totalNotifications > 0 ? " studentNavbar__notificationPill--active" : ""}${isFeedbackCurrent ? " studentNavbar__notificationPill--current" : ""}`}
+      onClick={handleNotificationClick}
+      title="My Feedback"
+      aria-label={`My Feedback${totalNotifications ? `, ${totalNotifications} unread` : ""}`}
+    >
+      <span className="studentNavbar__notificationMain">
+        <span className="studentNavbar__icon" aria-hidden="true">
+          <NavIcon name="feedback" />
+        </span>
+        <span className="studentNavbar__label">My Feedback</span>
+      </span>
+      <span
+        className={`studentNavbar__notificationBell${totalNotifications > 0 ? " studentNavbar__bell--shake" : ""}`}
+        aria-hidden="true"
+      >
+        <NavIcon name="notifications" />
+      </span>
+      {totalNotifications > 0 ? (
+        <span className="studentNavbar__notificationCount">{totalNotifications}</span>
+      ) : null}
+    </button>
+  );
+
+  const renderAccountDropdown = () => (
+    <div className="studentNavbar__account" ref={accountDropdownRef}>
+      <button
+        type="button"
+        className={`studentNavbar__user${
+          isProfileCurrent || accountMenuVisible
+            ? " studentNavbar__user--active"
+            : ""
+        }`}
+        title={`Account: ${user.name}`}
+        aria-label={`Account: ${user.name}`}
+        aria-haspopup="menu"
+        aria-expanded={accountMenuVisible}
+        onClick={() => {
+          setTaNotificationsOpen(false);
+          setTestsDropdownVisible(false);
+          setAccountMenuVisible((visible) => !visible);
+        }}
+      >
+        <span className="studentNavbar__icon studentNavbar__icon--user" aria-hidden="true">
+          <NavIcon name="user" />
+        </span>
+        <span className="studentNavbar__userName">{user.name}</span>
+        <span className="studentNavbar__accountCaret" aria-hidden="true">
+          <NavIcon name="chevron-down" />
+        </span>
+      </button>
+      {accountMenuVisible ? (
+        <div
+          className="studentNavbar__accountMenu"
+          role="menu"
+          aria-label="Account menu"
+        >
+          <Link
+            to="/profile"
+            role="menuitem"
+            className="studentNavbar__accountMenuItem"
+            onClick={() => setAccountMenuVisible(false)}
+          >
+            <span className="studentNavbar__icon" aria-hidden="true">
+              <NavIcon name="user" />
+            </span>
+            <span>Profile</span>
+          </Link>
+          <button
+            type="button"
+            role="menuitem"
+            className="studentNavbar__accountLogout"
+            onClick={handleLogout}
+          >
+            <span className="studentNavbar__icon" aria-hidden="true">
+              <NavIcon name="logout" />
+            </span>
+            <span>Log Out</span>
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
 
   const renderMobileQuickLink = (to, title, meta, iconName) => (
     <Link
@@ -908,32 +1121,41 @@ const StudentNavbar = () => {
             />
           </Link>
 
-          <button
-            type="button"
-            className="studentNavbar__mobileMenuButton"
-            onClick={toggleMobileDrawer}
-            aria-label={mobileDrawerOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileDrawerOpen}
+          <div
+            className="studentNavbar__mobileActions"
+            role="group"
+            aria-label="Account and notifications"
           >
-            <span
-              className={`studentNavbar__hamburger${
-                mobileDrawerOpen ? " studentNavbar__hamburger--open" : ""
-              }`}
-              aria-hidden="true"
+            <button
+              type="button"
+              className="studentNavbar__mobileMenuButton"
+              onClick={toggleMobileDrawer}
+              aria-label={mobileDrawerOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileDrawerOpen}
             >
-              <span className="studentNavbar__hamburgerLine" />
-              <span className="studentNavbar__hamburgerLine" />
-              <span className="studentNavbar__hamburgerLine" />
-            </span>
-            <span className="studentNavbar__srOnly">
-              {mobileDrawerOpen ? "Close menu" : "Open menu"}
-            </span>
-            {mobileNotificationCount > 0 && (
-              <span className="studentNavbar__mobileMenuBadge">
-                {mobileNotificationCount}
+              <span
+                className={`studentNavbar__hamburger${
+                  mobileDrawerOpen ? " studentNavbar__hamburger--open" : ""
+                }`}
+                aria-hidden="true"
+              >
+                <span className="studentNavbar__hamburgerLine" />
+                <span className="studentNavbar__hamburgerLine" />
+                <span className="studentNavbar__hamburgerLine" />
               </span>
-            )}
-          </button>
+              <span className="studentNavbar__srOnly">
+                {mobileDrawerOpen ? "Close menu" : "Open menu"}
+              </span>
+              {mobileNotificationCount > 0 && (
+                <span className="studentNavbar__mobileMenuBadge">
+                  {mobileNotificationCount}
+                </span>
+              )}
+            </button>
+            {renderTaNotifications()}
+            {renderFeedbackButton()}
+            {renderAccountDropdown()}
+          </div>
         </div>
 
         {mobileDrawer}
@@ -1017,141 +1239,28 @@ const StudentNavbar = () => {
           <span className="studentNavbar__label">Games</span>
         </Link>
         {canTakeTaAssessment ? (
-          <>
-            <Link
-              to="/ta-assessment"
-              className={`studentNavbar__link studentNavbar__link--taAssessment${isTaAssessmentCurrent ? " studentNavbar__link--active" : ""}`}
-              title="TA Handbook Test"
-              aria-current={isTaAssessmentCurrent ? "page" : undefined}
-            >
-              <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="tests" /></span>
-              <span className="studentNavbar__label">TA Handbook Test</span>
-            </Link>
-            <div className="studentNavbar__taNotificationsWrap">
-              <button
-                type="button"
-                className="studentNavbar__taNotificationsButton"
-                aria-label={`Thông báo TA${taAssessmentUnreadCount ? `, ${taAssessmentUnreadCount} chưa đọc` : ""}`}
-                aria-expanded={taNotificationsOpen}
-                onClick={() => setTaNotificationsOpen((open) => !open)}
-              >
-                <span className="studentNavbar__notificationBell" aria-hidden="true">
-                  <NavIcon name="notifications" />
-                </span>
-                {taAssessmentUnreadCount ? (
-                  <span className="studentNavbar__taNotificationsCount">
-                    {taAssessmentUnreadCount}
-                  </span>
-                ) : null}
-              </button>
-              {taNotificationsOpen ? (
-                <section
-                  className="studentNavbar__taNotificationsPanel"
-                  aria-label="Thông báo bài làm TA"
-                >
-                  <h2>Thông báo bài làm TA</h2>
-                  {taAssessmentNotifications.length ? (
-                    <div className="studentNavbar__taNotificationList">
-                      {taAssessmentNotifications.map((item) => (
-                        <article
-                          className={`studentNavbar__taNotification${
-                            item.isUnread ? " studentNavbar__taNotification--unread" : ""
-                          }`}
-                          key={item.id}
-                        >
-                          <strong>
-                            Lần {item.attemptNumber} · {item.passed ? "ĐẠT" : "CHƯA ĐẠT"}
-                          </strong>
-                          <span>
-                            Điểm: {item.score}/{item.totalQuestions} (
-                            {Number(item.percentage).toFixed(1)}%)
-                          </span>
-                          {item.managerReminderAt ? (
-                            <span className="studentNavbar__taReminderMessage">
-                              Quản lý nhắc anh/chị đọc lại Sổ tay Trợ giảng.
-                            </span>
-                          ) : null}
-                          <div className="studentNavbar__taNotificationActions">
-                            {item.isUnread ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  void markTaAssessmentNotificationSeen(item.id)
-                                }
-                              >
-                                Đánh dấu đã đọc
-                              </button>
-                            ) : null}
-                            <Link
-                              to="/ta-assessment"
-                              onClick={() => setTaNotificationsOpen(false)}
-                            >
-                              {item.passed ? "Làm bài mới" : "Làm lại"}
-                            </Link>
-                          </div>
-                        </article>
-                      ))}
-                    </div>
-                  ) : taNotificationError ? (
-                    <p className="studentNavbar__taNotificationError" role="alert">
-                      {taNotificationError}
-                    </p>
-                  ) : (
-                    <p className="studentNavbar__taNotificationEmpty">
-                      Chưa có thông báo bài làm TA.
-                    </p>
-                  )}
-                  {taNotificationError && taAssessmentNotifications.length ? (
-                    <p className="studentNavbar__taNotificationError" role="alert">
-                      {taNotificationError}
-                    </p>
-                  ) : null}
-                </section>
-              ) : null}
-            </div>
-          </>
-        ) : null}
-
-        <button
-          type="button"
-          className={`studentNavbar__notificationPill${totalNotifications > 0 ? " studentNavbar__notificationPill--active" : ""}${isFeedbackCurrent ? " studentNavbar__notificationPill--current" : ""}`}
-          onClick={handleNotificationClick}
-          title="My Feedback"
-        >
-          <span className="studentNavbar__notificationMain">
-            <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="feedback" /></span>
-            <span className="studentNavbar__label">My Feedback</span>
-          </span>
-          <span
-            className={`studentNavbar__notificationBell${totalNotifications > 0 ? " studentNavbar__bell--shake" : ""}`}
-            aria-hidden="true"
+          <Link
+            to="/ta-assessment"
+            className={`studentNavbar__link studentNavbar__link--taAssessment${isTaAssessmentCurrent ? " studentNavbar__link--active" : ""}`}
+            title="TA Handbook Test"
+            aria-current={isTaAssessmentCurrent ? "page" : undefined}
           >
-            <NavIcon name="notifications" />
-          </span>
-          {totalNotifications > 0 ? (
-            <span className="studentNavbar__notificationCount">{totalNotifications}</span>
-          ) : null}
-        </button>
-
+            <span className="studentNavbar__icon" aria-hidden="true">
+              <NavIcon name="tests" />
+            </span>
+            <span className="studentNavbar__label">TA Handbook Test</span>
+          </Link>
+        ) : null}
       </div>
 
-      <div className="studentNavbar__right">
-        <Link
-          to="/profile"
-          className={`studentNavbar__user${isProfileCurrent ? " studentNavbar__user--active" : ""}`}
-          title={`Open profile for ${user.name}`}
-        >
-          <span className="studentNavbar__icon studentNavbar__icon--user" aria-hidden="true"><NavIcon name="user" /></span>
-          <span>{user.name}</span>
-        </Link>
-        <button
-          onClick={handleLogout}
-          className="studentNavbar__logout"
-          title="Log out"
-        >
-          <span className="studentNavbar__icon" aria-hidden="true"><NavIcon name="logout" /></span>
-          <span className="studentNavbar__logoutLabel">Log Out</span>
-        </button>
+      <div
+        className="studentNavbar__right"
+        role="group"
+        aria-label="Account and notifications"
+      >
+        {renderTaNotifications()}
+        {renderFeedbackButton()}
+        {renderAccountDropdown()}
       </div>
 
       <style>

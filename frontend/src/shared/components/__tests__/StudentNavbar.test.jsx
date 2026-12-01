@@ -43,7 +43,7 @@ describe('StudentNavbar profile navigation', () => {
     sessionStorage.clear();
   });
 
-  test('navigates to the self profile page when the account chip is clicked', async () => {
+  test('opens the account menu and navigates to the self profile page', async () => {
     render(
       <MemoryRouter initialEntries={['/select-test?platform=orange&type=ket&tab=listening']}>
         <Routes>
@@ -61,7 +61,8 @@ describe('StudentNavbar profile navigation', () => {
       </MemoryRouter>
     );
 
-    const profileLink = await screen.findByRole('link', { name: 'test' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Account: test' }));
+    const profileLink = await screen.findByRole('menuitem', { name: 'Profile' });
     expect(profileLink).toHaveAttribute('href', '/profile');
 
     fireEvent.click(profileLink);
@@ -69,6 +70,35 @@ describe('StudentNavbar profile navigation', () => {
     await waitFor(() => {
       expect(screen.getByText('Profile Page')).toBeInTheDocument();
     });
+  });
+
+  test('places student notifications and My Feedback beside the account menu', async () => {
+    render(
+      <MemoryRouter initialEntries={['/select-test']}>
+        <Routes>
+          <Route path="/select-test" element={<StudentNavbar />} />
+          <Route path="/profile" element={<div>Profile Page</div>} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    const accountButton = await screen.findByRole('button', { name: 'Account: test' });
+    const actionGroup = screen.getByRole('group', {
+      name: 'Account and notifications',
+    });
+
+    expect(
+      await within(actionGroup).findByRole('button', { name: 'Thông báo TA' })
+    ).toBeInTheDocument();
+    expect(
+      within(actionGroup).getByRole('button', { name: 'My Feedback' })
+    ).toBeInTheDocument();
+    expect(accountButton).toBeInTheDocument();
+
+    fireEvent.click(accountButton);
+    expect(await screen.findByRole('menu', { name: 'Account menu' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Profile' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Log Out' })).toBeInTheDocument();
   });
 
   test('shows an active Games link for students', async () => {
