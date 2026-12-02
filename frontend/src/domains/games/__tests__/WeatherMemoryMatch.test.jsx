@@ -2,6 +2,15 @@ import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import WeatherMemoryMatch from "../components/WeatherMemoryMatch";
 
+jest.mock("../rewards/progressApi", () => ({
+  canEarnXp: jest.fn(() => false),
+  submitGameResult: jest.fn(),
+  fetchMyProgress: jest.fn(),
+  fetchLeaderboard: jest.fn(),
+  updateProgressSettings: jest.fn(),
+  fetchMistakeSummary: jest.fn(),
+}));
+
 describe("WeatherMemoryMatch", () => {
   afterEach(() => {
     jest.useRealTimers();

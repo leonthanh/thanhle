@@ -4,13 +4,60 @@ import AdminNavbar from "../../../shared/components/AdminNavbar";
 import StudentNavbar from "../../../shared/components/StudentNavbar";
 import { getStoredUser } from "../../../shared/utils/api";
 import { GAME_LEVELS, GAMES, getGameLevelLabel, getGamesForLevel } from "../gameCatalog";
+import ProgressPanel from "../rewards/ProgressPanel";
+import GameIcon from "../ui/GameIcon";
 import "./GamesPage.css";
 
 const WeatherMemoryMatch = lazy(() => import("../components/WeatherMemoryMatch"));
 const IeltsSentenceBuilder = lazy(() => import("../components/IeltsSentenceBuilder"));
+const VocabMatch = lazy(() => import("../components/VocabMatch"));
+const GapFillQuiz = lazy(() => import("../components/GapFillQuiz"));
+const SpellingScramble = lazy(() => import("../components/SpellingScramble"));
+const MistakeReview = lazy(() => import("../components/MistakeReview"));
+// Dùng lại cùng một component cho Band 4-5, chỉ khác bộ từ vựng (prop band).
+const forBand = (loader, band) => lazy(() => loader().then((module) => {
+  const Component = module.default;
+  return { default: () => <Component band={band} /> };
+}));
+const Ix45Match = forBand(() => import("../components/VocabMatch"), "ix45");
+const Ix45GapFill = forBand(() => import("../components/GapFillQuiz"), "ix45");
+const Ix45Spelling = forBand(() => import("../components/SpellingScramble"), "ix45");
+const Ix45MistakeReview = forBand(() => import("../components/MistakeReview"), "ix45");
+const Ix56Match = forBand(() => import("../components/VocabMatch"), "ix56");
+const Ix56GapFill = forBand(() => import("../components/GapFillQuiz"), "ix56");
+const Ix56Spelling = forBand(() => import("../components/SpellingScramble"), "ix56");
+const Ix56MistakeReview = forBand(() => import("../components/MistakeReview"), "ix56");
+const Ix67Match = forBand(() => import("../components/VocabMatch"), "ix67");
+const Ix67GapFill = forBand(() => import("../components/GapFillQuiz"), "ix67");
+const Ix67Spelling = forBand(() => import("../components/SpellingScramble"), "ix67");
+const Ix67MistakeReview = forBand(() => import("../components/MistakeReview"), "ix67");
 const GAME_COMPONENTS = {
+  "ix67-vocab-match": Ix67Match,
+  "ix67-gap-fill": Ix67GapFill,
+  "ix67-spelling": Ix67Spelling,
+  "ix67-mistake-review": Ix67MistakeReview,
+  "ix56-vocab-match": Ix56Match,
+  "ix56-gap-fill": Ix56GapFill,
+  "ix56-spelling": Ix56Spelling,
+  "ix56-mistake-review": Ix56MistakeReview,
+  "ix45-vocab-match": Ix45Match,
+  "ix45-gap-fill": Ix45GapFill,
+  "ix45-spelling": Ix45Spelling,
+  "ix45-mistake-review": Ix45MistakeReview,
+  "ix35-mistake-review": MistakeReview,
+  "ix35-vocab-match": VocabMatch,
+  "ix35-gap-fill": GapFillQuiz,
+  "ix35-spelling": SpellingScramble,
   "ielts-sentence-builder": IeltsSentenceBuilder,
   "weather-memory-match": WeatherMemoryMatch,
+};
+
+const LEVEL_ICONS = {
+  ix: "graduation",
+  gateway: "landmark",
+  prepare: "book",
+  orange: "star",
+  general: "globe",
 };
 
 const isTeacherShell = () => ["admin", "teacher"].includes(getStoredUser()?.role);
@@ -45,7 +92,7 @@ const GamesPage = () => {
         <main className="games-page games-page--play">
           <div className="games-page__playHeader">
             <Link className="games-page__backLink" to="/games">
-              <span aria-hidden="true">←</span> All games
+              <GameIcon name="arrow-right" size={16} className="gi--flip" /> All games
             </Link>
             <span className="games-page__playLevel">{getGameLevelLabel(game)}</span>
           </div>
@@ -63,7 +110,7 @@ const GamesPage = () => {
         <ShellNavbar />
         <main className="games-page">
           <section className="games-page__notFound">
-            <span className="games-page__notFoundIcon" aria-hidden="true">🎮</span>
+            <span className="games-page__notFoundIcon" aria-hidden="true"><GameIcon name="gamepad" size={38} /></span>
             <h1>Game not found</h1>
             <p>This game may have moved or is not available yet.</p>
             <Link className="games-page__primaryLink" to="/games">Browse games</Link>
@@ -84,22 +131,28 @@ const GamesPage = () => {
             <p>Short, friendly games to build your English skills.</p>
           </div>
           <div className="games-page__heroArt" aria-hidden="true">
-            <span>✦</span>
-            <span>🎮</span>
-            <span>✧</span>
+            <span><GameIcon name="sparkles" size={18} /></span>
+            <span><GameIcon name="gamepad" size={34} /></span>
+            <span><GameIcon name="star" size={16} /></span>
           </div>
         </header>
 
+        <ProgressPanel />
+
         <div className="games-page__layout">
           <nav className="games-levels" aria-label="Game levels">
-            <div className="games-levels__heading">Browse by level</div>
+            <div className="games-levels__heading">
+              <GameIcon name="grid" size={14} /> Browse by level
+            </div>
             <button
               type="button"
               className={`games-levels__item${activeLevel === "all" ? " is-active" : ""}`}
               aria-current={activeLevel === "all" ? "page" : undefined}
               onClick={() => setActiveLevel("all")}
             >
-              <span className="games-levels__itemIcon" aria-hidden="true">✦</span>
+              <span className="games-levels__itemIcon games-levels__itemIcon--all" aria-hidden="true">
+                <GameIcon name="grid" size={16} />
+              </span>
               <span>All games</span>
               <span className="games-levels__count">{GAMES.length}</span>
             </button>
@@ -120,14 +173,14 @@ const GamesPage = () => {
                       }
                     }}
                   >
-                    <span className="games-levels__itemIcon" aria-hidden="true">
-                      {level.id === "orange" ? "◈" : "○"}
+                    <span className={`games-levels__itemIcon games-levels__itemIcon--${level.id}`} aria-hidden="true">
+                      <GameIcon name={LEVEL_ICONS[level.id] || "star"} size={16} />
                     </span>
                     <span>{level.label}</span>
                     <span className="games-levels__count">{levelGames.length}</span>
                     {level.children && (
                       <span className={`games-levels__chevron${expandedLevel === level.id ? " is-open" : ""}`} aria-hidden="true">
-                        ⌄
+                        <GameIcon name="chevron-down" size={16} strokeWidth={2.4} />
                       </span>
                     )}
                   </button>
@@ -181,28 +234,35 @@ const GamesPage = () => {
                       to={`/games/${item.id}`}
                       aria-label={`Play ${item.title}`}
                     >
-                      <div className="game-card__imageWrap">
+                      <div className={`game-card__imageWrap game-card__imageWrap--${item.accent || "violet"}`}>
                         {item.image ? (
                           <img src={item.image} alt={item.imageAlt} className="game-card__image" />
                         ) : (
                           <div className="game-card__placeholder">
-                            <span aria-hidden="true">{item.previewEmoji || "🧩"}</span>
-                            <span>{item.previewLabel || item.activityLabel}</span>
+                            <span className="game-card__shape game-card__shape--a" aria-hidden="true" />
+                            <span className="game-card__shape game-card__shape--b" aria-hidden="true" />
+                            <span className="game-card__shape game-card__shape--c" aria-hidden="true" />
+                            <span className="game-card__badge" aria-hidden="true">
+                              <GameIcon name={item.icon || "puzzle"} size={46} />
+                            </span>
+                            <span className="game-card__caption">{item.previewLabel || item.activityLabel}</span>
                           </div>
                         )}
-                        <span className="game-card__playIcon" aria-hidden="true">▶</span>
+                        <span className="game-card__playIcon" aria-hidden="true"><GameIcon name="play" size={16} /></span>
                         <span className="game-card__level">{getGameLevelLabel(item)}</span>
                       </div>
                       <div className="game-card__content">
                         <div className="game-card__titleRow">
                           <h3>{item.title}</h3>
-                          <span className="game-card__arrow" aria-hidden="true">↗</span>
+                          <span className="game-card__arrow" aria-hidden="true"><GameIcon name="arrow-up-right" size={18} /></span>
                         </div>
                         <p>{item.description}</p>
                         <div className="game-card__meta">
-                          <span>{item.pairCount ? `${item.pairCount} pairs` : `${item.questionCount} questions`}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{item.activityLabel || "Memory"}</span>
+                          <span className="game-card__metaItem">
+                            <GameIcon name="list" size={14} />
+                            <span>{item.pairCount ? `${item.pairCount} pairs` : `${item.questionCount} questions`}</span>
+                          </span>
+                          <span className="game-card__tag">{item.activityLabel || "Memory"}</span>
                         </div>
                       </div>
                     </Link>
@@ -211,7 +271,7 @@ const GamesPage = () => {
               </div>
             ) : (
               <div className="games-empty">
-                <span className="games-empty__icon" aria-hidden="true">🧩</span>
+                <span className="games-empty__icon" aria-hidden="true"><GameIcon name="puzzle" size={34} /></span>
                 <h3>No games here yet</h3>
                 <p>We’re preparing more games for this level. Check back soon.</p>
                 <button type="button" onClick={() => setActiveLevel("all")}>View all games</button>

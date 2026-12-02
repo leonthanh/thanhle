@@ -1,0 +1,17 @@
+import { IX_BAND_35_UNITS } from "./ixBand35Data";
+import { IX_BAND_45_UNITS } from "./ixBand45Data";
+import { IX_BAND_56_UNITS } from "./ixBand56Data";
+import { IX_BAND_67_UNITS } from "./ixBand67Data";
+
+// Mỗi band có bộ unit riêng. id cũng là tiền tố khóa trong sổ lỗi sai ("ix35:word").
+export const VOCAB_BANDS = Object.freeze({
+  ix35: { id: "ix35", label: "IX Band 3.5-4.5", units: IX_BAND_35_UNITS },
+  ix45: { id: "ix45", label: "IX Band 4-5", units: IX_BAND_45_UNITS },
+  ix56: { id: "ix56", label: "IX Band 5-6.5", units: IX_BAND_56_UNITS },
+  ix67: { id: "ix67", label: "IX Band 6.5-7.5", units: IX_BAND_67_UNITS },
+});
+
+export const DEFAULT_BAND = "ix35";
+
+export const getBand = (id) => VOCAB_BANDS[id] || VOCAB_BANDS[DEFAULT_BAND];
+export const getBandWords = (id) => getBand(id).units.flatMap((unit) => unit.words);

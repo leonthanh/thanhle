@@ -11,6 +11,15 @@ jest.mock("../../../shared/utils/api", () => ({
 jest.mock("../../../shared/components/AdminNavbar", () => () => null);
 jest.mock("../../../shared/components/StudentNavbar", () => () => null);
 
+jest.mock("../rewards/progressApi", () => ({
+  canEarnXp: jest.fn(() => false),
+  submitGameResult: jest.fn(),
+  fetchMyProgress: jest.fn(),
+  fetchLeaderboard: jest.fn(),
+  updateProgressSettings: jest.fn(),
+  fetchMistakeSummary: jest.fn(),
+}));
+
 const renderGames = (initialPath = "/games") => render(
   <MemoryRouter initialEntries={[initialPath]}>
     <Suspense fallback={<div>Loading games</div>}>

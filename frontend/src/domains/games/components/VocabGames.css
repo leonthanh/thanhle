@@ -1,0 +1,624 @@
+/* ===== Vocab games: sân chơi gradient 2 màu (indigo -> hồng), thẻ trắng + nút 3D, có animation ===== */
+.vocab-game {
+  --vg-a: #4f46e5;
+  --vg-b: #db2777;
+  --vg-ink: #1e1b4b;
+  --vg-soft: #f5f3ff;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  width: min(920px, 100%);
+  margin: 0 auto;
+  padding: 28px clamp(16px, 4vw, 36px) 36px;
+  border-radius: 28px;
+  color: #fff;
+  background: linear-gradient(120deg, var(--vg-a), #7c3aed 40%, var(--vg-b) 100%);
+  background-size: 220% 220%;
+  animation: vg-flow 14s ease-in-out infinite;
+  box-shadow: 0 24px 60px -20px rgba(79, 70, 229, 0.55);
+}
+
+/* bong bóng trang trí trôi nhẹ phía sau */
+.vocab-game::before,
+.vocab-game::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.vocab-game::before {
+  width: 260px;
+  height: 260px;
+  top: -90px;
+  right: -70px;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 70%);
+  animation: vg-float 9s ease-in-out infinite;
+}
+.vocab-game::after {
+  width: 340px;
+  height: 340px;
+  bottom: -140px;
+  left: -100px;
+  background: radial-gradient(circle at 60% 40%, rgba(255, 214, 102, 0.35), rgba(255, 214, 102, 0) 70%);
+  animation: vg-float 12s ease-in-out infinite reverse;
+}
+
+.vocab-game__title {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+  animation: vg-drop 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.vocab-game__intro,
+.vocab-game__hint {
+  margin: 8px 0 18px;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 16px;
+}
+.vocab-game__intro small {
+  opacity: 0.8;
+}
+.vocab-game__subtitle {
+  margin: 20px 0 10px;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* chọn unit */
+.vocab-game__units {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px;
+}
+.vocab-game__unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 18px 10px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--vg-ink);
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(30, 27, 75, 0.22), 0 14px 26px -10px rgba(0, 0, 0, 0.35);
+  transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.18s;
+  animation: vg-pop 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+.vocab-game__unit:hover,
+.vocab-game__unit:focus-visible {
+  transform: translateY(-6px) rotate(-1.5deg);
+  box-shadow: 0 12px 0 rgba(30, 27, 75, 0.22), 0 22px 30px -10px rgba(0, 0, 0, 0.4);
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+.vocab-game__unit:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(30, 27, 75, 0.22);
+}
+.vocab-game__unitIcon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #eef2ff, #fce7f3);
+  color: var(--vg-a);
+  box-shadow: inset 0 0 0 2px rgba(79, 70, 229, 0.12);
+}
+.vocab-game__unit:hover .vocab-game__unitIcon {
+  animation: vg-wiggle 0.6s ease;
+}
+.vocab-game__unit b {
+  font-size: 16px;
+}
+.vocab-game__unit small {
+  color: #6b7280;
+  text-align: center;
+  font-size: 13px;
+}
+.vocab-game__unit--all {
+  background: linear-gradient(135deg, #fde047, #fb923c);
+  color: #422006;
+}
+.vocab-game__unit--all small {
+  color: #7c2d12;
+}
+.vocab-game__unit--all .vocab-game__unitIcon {
+  background: rgba(255, 255, 255, 0.55);
+  color: #9a3412;
+}
+
+/* thanh tiêu đề trong ván chơi */
+.vocab-game__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(6px);
+}
+.vocab-game__bar b {
+  font-weight: 900;
+}
+.vocab-game__bar span {
+  color: rgba(255, 255, 255, 0.9);
+}
+.vocab-game__link {
+  margin-left: auto;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--vg-a);
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 3px 0 rgba(30, 27, 75, 0.25);
+  transition: transform 0.15s;
+}
+.vocab-game__link:hover {
+  transform: translateY(-2px);
+}
+.vocab-game__counter {
+  display: inline-block;
+  margin: 8px 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* nút chung */
+.vocab-game__primary,
+.vocab-game__ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 22px;
+  border: 0;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.15s;
+}
+.vocab-game__primary {
+  background: linear-gradient(180deg, #fde047, #f59e0b);
+  color: #422006;
+  box-shadow: 0 5px 0 #b45309;
+}
+.vocab-game__ghost {
+  background: #fff;
+  color: var(--vg-a);
+  box-shadow: 0 5px 0 rgba(30, 27, 75, 0.3);
+}
+.vocab-game__primary:hover,
+.vocab-game__ghost:hover {
+  transform: translateY(-3px);
+}
+.vocab-game__primary:active,
+.vocab-game__ghost:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+.vocab-game__primary:focus-visible,
+.vocab-game__ghost:focus-visible,
+.vocab-game__link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.vocab-game__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+/* thanh tiến độ bóng */
+.vocab-progress {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+}
+.vocab-progress span {
+  position: relative;
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #34d399, #fde047);
+  transition: width 0.5s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+.vocab-progress span::after {
+  content: "";
+  position: absolute;
+  inset: 2px 6px auto;
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Word Match */
+.vocab-match {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.vocab-match__col {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vocab-match__col li {
+  animation: vg-slide 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+}
+.vocab-match__col li:nth-child(2) { animation-delay: 70ms; }
+.vocab-match__col li:nth-child(3) { animation-delay: 140ms; }
+.vocab-match__col li:nth-child(4) { animation-delay: 210ms; }
+.vocab-match__col li:nth-child(5) { animation-delay: 280ms; }
+.vocab-match__col li:nth-child(6) { animation-delay: 350ms; }
+.vocab-card {
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--vg-ink);
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(30, 27, 75, 0.28);
+  transition: transform 0.15s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.2s, box-shadow 0.15s;
+}
+.vocab-card:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.02);
+}
+.vocab-card:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(30, 27, 75, 0.28);
+}
+.vocab-card:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+.vocab-card.is-selected {
+  background: #fde047;
+  box-shadow: 0 5px 0 #b45309;
+  animation: vg-pulse 1s ease-in-out infinite;
+}
+.vocab-card.is-matched {
+  background: #34d399;
+  color: #064e3b;
+  box-shadow: 0 2px 0 #047857;
+  cursor: default;
+  animation: vg-matched 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+}
+.vocab-card.is-wrong {
+  background: #fb7185;
+  color: #fff;
+  box-shadow: 0 5px 0 #9f1239;
+  animation: vg-shake 0.45s;
+}
+
+/* Fill the Gap + Mistake Review */
+.vocab-quiz__sentence {
+  margin: 16px 0 20px;
+  padding: 22px 24px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--vg-ink);
+  font-size: clamp(20px, 3.4vw, 26px);
+  font-weight: 800;
+  line-height: 1.5;
+  box-shadow: 0 6px 0 rgba(30, 27, 75, 0.25);
+  animation: vg-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.vocab-quiz__options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  counter-reset: opt;
+}
+.vocab-option {
+  --accent: #6366f1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  color: var(--vg-ink);
+  font-size: 19px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(30, 27, 75, 0.28);
+  transition: transform 0.15s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.2s;
+  animation: vg-slide 0.45s cubic-bezier(0.2, 1.2, 0.4, 1) backwards;
+}
+.vocab-option::before {
+  counter-increment: opt;
+  content: counter(opt, upper-alpha);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 15px;
+}
+.vocab-option:nth-child(1) { --accent: #4f46e5; animation-delay: 50ms; }
+.vocab-option:nth-child(2) { --accent: #0f766e; animation-delay: 120ms; }
+.vocab-option:nth-child(3) { --accent: #b45309; animation-delay: 190ms; }
+.vocab-option:nth-child(4) { --accent: #be185d; animation-delay: 260ms; }
+.vocab-option:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.015);
+}
+.vocab-option:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(30, 27, 75, 0.28);
+}
+.vocab-option:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+.vocab-option.is-correct {
+  background: #34d399;
+  color: #064e3b;
+  box-shadow: 0 2px 0 #047857;
+  animation: vg-matched 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) forwards;
+}
+.vocab-option.is-correct::before {
+  background: #047857;
+}
+.vocab-option.is-wrong {
+  background: #fb7185;
+  color: #fff;
+  box-shadow: 0 2px 0 #9f1239;
+  animation: vg-shake 0.45s;
+}
+.vocab-option.is-dim {
+  opacity: 0.5;
+}
+.vocab-quiz__feedback {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--vg-ink);
+  box-shadow: 0 6px 0 rgba(30, 27, 75, 0.25);
+  animation: vg-pop 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.vocab-quiz__feedback p {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.vocab-quiz__feedback .vocab-game__primary {
+  margin-top: 4px;
+}
+
+/* Spelling Scramble + gợi ý của Mistake Review */
+.vocab-spell__clue {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 14px 0;
+  padding: 18px 22px;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--vg-ink);
+  box-shadow: 0 6px 0 rgba(30, 27, 75, 0.25);
+  animation: vg-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.vocab-spell__clue b {
+  font-size: clamp(24px, 4vw, 32px);
+}
+.vocab-spell__clue span {
+  color: #4b5563;
+}
+.vocab-spell__clue .vocab-game__ghost {
+  padding: 8px 16px;
+  font-size: 14px;
+  border: 2px solid var(--vg-soft);
+  box-shadow: 0 4px 0 rgba(30, 27, 75, 0.3);
+}
+.vocab-spell__slots,
+.vocab-spell__tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 14px 0;
+}
+.vocab-spell__slots.is-shake {
+  animation: vg-shake 0.5s;
+}
+.vocab-tile {
+  width: 52px;
+  height: 60px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--vg-ink);
+  font-size: 26px;
+  font-weight: 900;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 5px 0 rgba(30, 27, 75, 0.3);
+  transition: transform 0.15s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.2s;
+  animation: vg-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+.vocab-spell__tiles .vocab-tile:nth-child(odd) {
+  background: #fef3c7;
+}
+.vocab-tile:hover:not(:disabled) {
+  transform: translateY(-4px) rotate(-3deg);
+}
+.vocab-tile:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(30, 27, 75, 0.3);
+}
+.vocab-tile:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+.vocab-tile--slot {
+  border: 3px dashed rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  box-shadow: none;
+}
+.vocab-tile--slot:not(:disabled) {
+  border-style: solid;
+  border-color: #fff;
+  background: #fff;
+  color: var(--vg-ink);
+  box-shadow: 0 5px 0 rgba(30, 27, 75, 0.3);
+}
+.vocab-tile:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.vocab-tile--slot:disabled {
+  opacity: 1;
+}
+.vocab-spell__slots.is-solved .vocab-tile--slot {
+  border-color: #34d399;
+  background: #34d399;
+  color: #064e3b;
+  box-shadow: 0 5px 0 #047857;
+  animation: vg-wave 0.6s ease both;
+}
+.vocab-spell__slots.is-solved .vocab-tile--slot:nth-child(2) { animation-delay: 60ms; }
+.vocab-spell__slots.is-solved .vocab-tile--slot:nth-child(3) { animation-delay: 120ms; }
+.vocab-spell__slots.is-solved .vocab-tile--slot:nth-child(4) { animation-delay: 180ms; }
+.vocab-spell__slots.is-solved .vocab-tile--slot:nth-child(5) { animation-delay: 240ms; }
+.vocab-spell__slots.is-solved .vocab-tile--slot:nth-child(6) { animation-delay: 300ms; }
+.vocab-spell__slots.is-solved .vocab-tile--slot:nth-child(7) { animation-delay: 360ms; }
+.vocab-spell__slots.is-solved .vocab-tile--slot:nth-child(8) { animation-delay: 420ms; }
+
+/* màn kết quả */
+.vocab-game--end {
+  padding-top: 40px;
+  text-align: center;
+}
+.vocab-game--end h2 {
+  margin: 6px 0;
+  font-size: clamp(28px, 5vw, 40px);
+  font-weight: 900;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+.vocab-game--end p {
+  color: rgba(255, 255, 255, 0.92);
+}
+.vocab-game--end .reward-summary p {
+  color: #5a3a00;
+}
+.vocab-game--end .reward-summary .reward-summary__levelUp {
+  color: #b45309;
+}
+.vocab-game__stars {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  animation: vg-trophy 1.2s cubic-bezier(0.2, 1.5, 0.4, 1) both, vg-bob 2.4s ease-in-out 1.2s infinite;
+}
+.vocab-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.vocab-confetti__piece {
+  position: absolute;
+  top: -30px;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  background: var(--c);
+  animation: vg-fall var(--d) linear var(--delay) infinite;
+}
+.vocab-confetti__piece--dot { border-radius: 50%; }
+.vocab-confetti__piece--sq { border-radius: 3px; }
+.vocab-confetti__piece--tri { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.vocab-confetti__piece--star { clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+
+.vocab-game__stars .gi.is-off { opacity: 0.35; }
+.vocab-game__stars .gi.is-on { color: #fde047; filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.2)); }
+.vocab-quiz__verdict { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.vocab-quiz__verdict.is-right .gi { color: #059669; }
+.vocab-quiz__verdict.is-miss .gi { color: #e11d48; }
+.vocab-card { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.vocab-game__hint .gi { margin-right: 4px; }
+
+/* ===== keyframes ===== */
+@keyframes vg-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes vg-float { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-24px, 28px); } }
+@keyframes vg-drop { from { opacity: 0; transform: translateY(-24px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes vg-pop { from { opacity: 0; transform: scale(0.7) translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes vg-slide { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes vg-wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(1.15); } 75% { transform: rotate(12deg) scale(1.15); } }
+@keyframes vg-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+@keyframes vg-matched { 0% { transform: scale(1); } 40% { transform: scale(1.12); } 100% { transform: scale(0.97); } }
+@keyframes vg-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+@keyframes vg-wave { 0% { transform: translateY(0); } 40% { transform: translateY(-12px) rotate(-4deg); } 100% { transform: translateY(0); } }
+@keyframes vg-trophy { from { opacity: 0; transform: scale(0.2) rotate(-30deg); } to { opacity: 1; transform: none; } }
+@keyframes vg-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes vg-fall { from { transform: translateY(-30px) rotate(0); } to { transform: translateY(620px) rotate(540deg); } }
+
+/* hiệu ứng xuất hiện lần lượt cho các thẻ unit */
+.vocab-game__unit:nth-child(2) { animation-delay: 45ms; }
+.vocab-game__unit:nth-child(3) { animation-delay: 90ms; }
+.vocab-game__unit:nth-child(4) { animation-delay: 135ms; }
+.vocab-game__unit:nth-child(5) { animation-delay: 180ms; }
+.vocab-game__unit:nth-child(6) { animation-delay: 225ms; }
+.vocab-game__unit:nth-child(7) { animation-delay: 270ms; }
+.vocab-game__unit:nth-child(8) { animation-delay: 315ms; }
+.vocab-game__unit:nth-child(9) { animation-delay: 360ms; }
+.vocab-game__unit:nth-child(10) { animation-delay: 405ms; }
+.vocab-game__unit:nth-child(11) { animation-delay: 450ms; }
+.vocab-game__unit:nth-child(12) { animation-delay: 495ms; }
+.vocab-game__unit:nth-child(13) { animation-delay: 540ms; }
+
+@media (max-width: 560px) {
+  .vocab-game { border-radius: 20px; }
+  .vocab-quiz__options,
+  .vocab-match { grid-template-columns: 1fr; }
+  .vocab-match { gap: 10px; }
+  .vocab-tile { width: 42px; height: 50px; font-size: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vocab-game,
+  .vocab-game *,
+  .vocab-game::before,
+  .vocab-game::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

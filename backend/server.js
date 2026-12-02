@@ -402,6 +402,8 @@ const placementRoutes = require("./routes/placement");
 const settingsRoutes = require("./routes/settings");
 const examLevelRoutes = require("./routes/examLevels");
 const taAssessmentRoutes = require("./routes/taAssessments");
+const progressRoutes = require("./routes/progress");
+const mistakesRoutes = require("./routes/mistakes");
 
 // Middleware
 const shouldLogHttp = String(process.env.SHOW_HTTP_LOG || '').toLowerCase() === 'true';
@@ -516,6 +518,8 @@ app.use('/api/placement', placementRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/exam-levels', examLevelRoutes);
 app.use('/api/ta-assessments', taAssessmentRoutes);
+app.use('/api/progress', progressRoutes); // XP / streak / huy hiệu / bảng xếp hạng
+app.use('/api/mistakes', mistakesRoutes); // Sổ lỗi sai + ôn lặp lại ngắt quãng
 
 // Debug route: verify FRONTEND_URL (development only)
 if (process.env.NODE_ENV !== 'production') {
