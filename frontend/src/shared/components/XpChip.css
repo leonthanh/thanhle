@@ -1,0 +1,75 @@
+.xpChip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.2s;
+}
+.xpChip:hover {
+  background: rgba(255, 255, 255, 0.26);
+  color: #fff;
+  transform: translateY(-1px);
+}
+.xpChip:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+.xpChip > span:not(.xpChip__toast) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.xpChip__level {
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2);
+}
+.xpChip__xp .gi {
+  color: #fde047;
+  fill: #fde047;
+}
+.xpChip__streak {
+  opacity: 0.75;
+}
+.xpChip__streak.is-active {
+  opacity: 1;
+  color: #fdba74;
+}
+.xpChip__streak.is-active .gi {
+  filter: drop-shadow(0 0 5px rgba(251, 146, 60, 0.9));
+  animation: xp-chip-flicker 1.6s ease-in-out infinite;
+  transform-origin: 50% 90%;
+}
+.xpChip__toast {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #111827;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+@keyframes xp-chip-flicker {
+  0%, 100% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.12, 1.2) rotate(-4deg); }
+  60% { transform: scale(0.96, 1.05) rotate(3deg); }
+}
+@media (max-width: 640px) {
+  .xpChip__xp { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xpChip, .xpChip * { animation: none !important; transition: none !important; }
+}

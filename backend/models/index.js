@@ -27,6 +27,10 @@ const ExamLevel = require("./ExamLevel");
 const ExamLevelTest = require("./ExamLevelTest");
 const ExamLevelSubmission = require("./ExamLevelSubmission");
 const TaAssessmentAttempt = require("./TaAssessmentAttempt");
+const UserProgress = require("./UserProgress");
+const XpEvent = require("./XpEvent");
+const UserBadge = require("./UserBadge");
+const MistakeItem = require("./MistakeItem");
 
 // Quan hệ WritingTest ↔ Submission
 WritingTest.hasMany(Submission, { foreignKey: "testId" });
@@ -105,6 +109,13 @@ AnalyticsEvent.belongsTo(User, { foreignKey: "userId" });
 User.hasMany(TaAssessmentAttempt, { foreignKey: "userId", constraints: false });
 TaAssessmentAttempt.belongsTo(User, { foreignKey: "userId", constraints: false });
 
+// Gamification: XP / streak / huy hiệu
+User.hasOne(UserProgress, { foreignKey: "userId", constraints: false });
+UserProgress.belongsTo(User, { foreignKey: "userId", constraints: false });
+User.hasMany(XpEvent, { foreignKey: "userId", constraints: false });
+User.hasMany(UserBadge, { foreignKey: "userId", constraints: false });
+User.hasMany(MistakeItem, { foreignKey: "userId", constraints: false });
+
 module.exports = {
   sequelize,
   User,
@@ -134,4 +145,8 @@ module.exports = {
   ExamLevelTest,
   ExamLevelSubmission,
   TaAssessmentAttempt,
+  UserProgress,
+  XpEvent,
+  UserBadge,
+  MistakeItem,
 };

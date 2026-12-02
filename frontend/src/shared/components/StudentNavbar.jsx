@@ -11,6 +11,7 @@ import {
   PREPARE_HUB_PATH,
 } from "../config/examRegistry";
 import { useDisplaySettings } from "../contexts/DisplaySettingsContext";
+import XpChip from "./XpChip";
 import "./StudentNavbar.css";
 
 const NavIcon = ({ name }) => {
@@ -1258,6 +1259,7 @@ const StudentNavbar = () => {
         role="group"
         aria-label="Account and notifications"
       >
+        <XpChip />
         {renderTaNotifications()}
         {renderFeedbackButton()}
         {renderAccountDropdown()}

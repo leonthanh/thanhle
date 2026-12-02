@@ -11,6 +11,9 @@ import snowyImage from "../assets/weather-memory-match/snowy.jpg";
 import snowyFullImage from "../assets/weather-memory-match/snowy_full.png";
 import stormyImage from "../assets/weather-memory-match/stormy.jpg";
 import stormyFullImage from "../assets/weather-memory-match/stormy_full.png";
+import { useGameReward } from "../rewards/useGameReward";
+import RewardSummary from "../rewards/RewardSummary";
+import GameIcon from "../ui/GameIcon";
 import "./WeatherMemoryMatch.css";
 
 export const WEATHER_WORDS = ["sunny", "rainy", "cloudy", "windy", "snowy", "stormy"];
@@ -59,6 +62,7 @@ const WeatherMemoryMatch = () => {
   const [matchedWord, setMatchedWord] = useState(null);
   const [showMatch, setShowMatch] = useState(false);
   const [showWinner, setShowWinner] = useState(false);
+  const { reward, status: rewardStatus, report: reportReward, reset: resetReward } = useGameReward("weather-memory-match");
   const openCardsRef = useRef([]);
   const lockedRef = useRef(false);
   const timersRef = useRef(new Set());
@@ -203,6 +207,11 @@ const WeatherMemoryMatch = () => {
   }, [showWinner]);
 
   useEffect(() => {
+    if (showWinner) reportReward({ correct: WEATHER_WORDS.length, total: WEATHER_WORDS.length });
+    else resetReward();
+  }, [showWinner, reportReward, resetReward]);
+
+  useEffect(() => {
     if (!showWinner || !confettiCanvasRef.current) return undefined;
     const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return undefined;
@@ -262,7 +271,7 @@ const WeatherMemoryMatch = () => {
     <section className="weather-memory" aria-label="Weather Memory Match game">
       <header className="weather-memory__header">
         <div>
-          <span className="weather-memory__eyebrow">ORANGE · STARTERS</span>
+          <span className="weather-memory__eyebrow"><GameIcon name="cloud" size={14} /> ORANGE · STARTERS</span>
           <h1>Weather <span>Memory</span> Match</h1>
           <p>Match a picture with its word. Say each weather word aloud.</p>
         </div>
@@ -289,14 +298,14 @@ const WeatherMemoryMatch = () => {
             aria-pressed={soundOn}
             onClick={toggleSound}
           >
-            {soundOn ? "Sound on" : "Sound off"}
+            <GameIcon name={soundOn ? "sound" : "sound-off"} size={18} /> {soundOn ? "Sound on" : "Sound off"}
           </button>
           <button
             type="button"
             className="weather-memory__button weather-memory__button--new"
             onClick={() => startNewGame()}
           >
-            New game
+            <GameIcon name="replay" size={18} /> New game
           </button>
         </div>
       </header>
@@ -361,7 +370,7 @@ const WeatherMemoryMatch = () => {
             <p>Great match. Say the word together.</p>
             <div className="weather-memory__dialogActions">
               <button type="button" className="weather-memory__button" onClick={() => speakWord(matchedWord)}>
-                Listen again
+                <GameIcon name="sound" size={18} /> Listen again
               </button>
               <button
                 type="button"
@@ -379,16 +388,17 @@ const WeatherMemoryMatch = () => {
       {showWinner && (
         <div className="weather-memory__overlay">
           <section className="weather-memory__dialog weather-memory__dialog--winner" role="dialog" aria-modal="true" aria-labelledby="weather-winner-title">
-            <span className="weather-memory__winnerIcon" aria-hidden="true">🏆</span>
+            <span className="weather-memory__winnerIcon" aria-hidden="true"><GameIcon name="trophy" size={52} /></span>
             <h2 id="weather-winner-title">{winnerTitle}</h2>
             <p>Team Sun {scores[0]} – {scores[1]} Team Rain</p>
+            <RewardSummary reward={reward} status={rewardStatus} />
             <button
               type="button"
               className="weather-memory__button weather-memory__button--new"
               ref={playAgainButtonRef}
               onClick={() => startNewGame()}
             >
-              Play again
+              <GameIcon name="replay" size={18} /> Play again
             </button>
           </section>
         </div>

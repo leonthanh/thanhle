@@ -3,6 +3,15 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import IeltsSentenceBuilder, { selectFemaleEnglishVoice } from "../components/IeltsSentenceBuilder";
 import { SENTENCE_BANK } from "../ieltsSentenceBuilderData";
 
+jest.mock("../rewards/progressApi", () => ({
+  canEarnXp: jest.fn(() => false),
+  submitGameResult: jest.fn(),
+  fetchMyProgress: jest.fn(),
+  fetchLeaderboard: jest.fn(),
+  updateProgressSettings: jest.fn(),
+  fetchMistakeSummary: jest.fn(),
+}));
+
 describe("IELTS Sentence Builder", () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -52,9 +61,9 @@ describe("IELTS Sentence Builder", () => {
     fireEvent.click(firstWordCard);
 
     expect(screen.getByRole("button", { name: `Remove answer word ${word}` })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "💡 Hint" }));
-    expect(screen.getByRole("button", { name: "💡 Hint" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "✔ Check" }));
+    fireEvent.click(screen.getByRole("button", { name: "Hint" }));
+    expect(screen.getByRole("button", { name: "Hint" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
 
     expect(screen.getByText("Place all the words first, then press Check.")).toBeInTheDocument();
   });
@@ -67,17 +76,17 @@ describe("IELTS Sentence Builder", () => {
     expectedWords.forEach((word) => {
       fireEvent.click(screen.getByRole("button", { name: `Add word ${word}` }));
     });
-    fireEvent.click(screen.getByRole("button", { name: "✔ Check" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
 
     expect(screen.getByRole("button", { name: "Speak I" })).toBeInTheDocument();
     expect(screen.getByLabelText("12 points")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Next ▶" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
   });
 
   test("teacher can start a custom sentence round and return to book sentences", () => {
     render(<IeltsSentenceBuilder />);
 
-    fireEvent.click(screen.getByText("⚙ Teacher: use your own sentences"));
+    fireEvent.click(screen.getByText("Teacher: use your own sentences"));
     fireEvent.change(screen.getByLabelText("Custom sentences"), {
       target: { value: "The student reads a book." },
     });

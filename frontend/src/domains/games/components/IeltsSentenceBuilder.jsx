@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { IPA, ROUND_SIZE, SENTENCE_BANK } from "../ieltsSentenceBuilderData";
+import { useGameReward } from "../rewards/useGameReward";
+import RewardSummary from "../rewards/RewardSummary";
+import GameIcon from "../ui/GameIcon";
+import { IX_BAND_45_UNITS } from "../ixBand45Data";
 import "./IeltsSentenceBuilder.css";
 
 const PRAISE = [
@@ -14,68 +18,10 @@ const PRAISE = [
 ];
 const FEMALE_ENGLISH_VOICE_NAME = /\b(female|woman|samantha|ava|aria|jenny|zira|salli|joanna|kendra|ivy|kimberly|michelle|susan|emma|libby|lucy|natasha|victoria|allison|serena|tessa|sarah|kate|moira|fiona|google us english)\b/i;
 
-const SCENES = [
-  [/water|rain|river|sea\b|seas\b|wells?\b|barrel|filter|irrigation|rivers/, "💧"],
-  [/swim|surf/, "🏊"],
-  [/fishing/, "🎣"],
-  [/\bcity\b|cities|urban|skyscraper/, "🏙️"],
-  [/village|villages|villagers|farm/, "🏘️"],
-  [/bird|bee-eaters|nests/, "🐦"],
-  [/zebra/, "🦓"],
-  [/giraffe/, "🦒"],
-  [/lion/, "🦁"],
-  [/penguin/, "🐧"],
-  [/whale/, "🐋"],
-  [/insect|\bbee\b|honey/, "🐝"],
-  [/animal|wildlife|flies/, "🐾"],
-  [/camel|desert/, "🐪"],
-  [/dinosaur/, "🦖"],
-  [/aeroplane|airport|\bair travel|plane/, "✈️"],
-  [/holiday|tourist|tourism|resort|voyage|journey|trip|travel|backpack/, "🧳"],
-  [/hotel|apartment|accommodation|reception/, "🏨"],
-  [/motorbike|motorists/, "🏍️"],
-  [/bicycle|cyclists/, "🚲"],
-  [/\bcars?\b|traffic|roads?\b|vehicle|petrol/, "🚗"],
-  [/train\b|boat|deck|aboard/, "🚆"],
-  [/battery|electric/, "🔋"],
-  [/school|teacher|student|class\b|college|university|homework|pupils|tutor|course/, "🏫"],
-  [/exam|test\b|assignment/, "📝"],
-  [/book|reading|library|reader|letter|writers|writing/, "📖"],
-  [/computer|camera|photos|internet|online|digital|technology|devices|button/, "💻"],
-  [/money|price|fees?\b|cost|sales|expensive|cheap/, "💰"],
-  [/house|housing|building|architect|construction|home\b|timber|posts/, "🏠"],
-  [/food|restaurant|snacks|sandwiches|drinks?\b/, "🍽️"],
-  [/family|parents|children|child\b|\bson\b|boys|girls/, "👨‍👩‍👧"],
-  [/friends|friendly|friendlier/, "🤝"],
-  [/hospital|doctors|sick|injured|medicine|unwell/, "🏥"],
-  [/film|television|museum|presentation/, "🎬"],
-  [/mountain|peaks|steep/, "⛰️"],
-  [/snow|winter|poles/, "❄️"],
-  [/sunny|summer|warm|\bhot\b/, "☀️"],
-  [/grey|rainy/, "🌧️"],
-  [/violin|ballet|talent|music/, "🎻"],
-  [/tennis/, "🎾"],
-  [/football|sports/, "⚽"],
-  [/phone|ringing/, "📞"],
-  [/chart|graph|percent|numbers?\b|trend|figures|increase|decrease|fluctuat/, "📊"],
-  [/english|languages?\b|words?\b|speak|conversation/, "🗣️"],
-  [/clean|dirty|drink/, "🚰"],
-  [/inventor|invention|device/, "💡"],
-  [/star|stones/, "⭐"],
-];
-
-const UNIT_EMOJI = {
-  1: "🌍",
-  2: "🧒",
-  3: "🚗",
-  4: "🔧",
-  5: "🐾",
-  6: "🌟",
-  7: "📚",
-  8: "🧳",
-  9: "💧",
-  10: "🏛️",
-  0: "🧩",
+// Minh hoạ mỗi câu bằng icon line của unit tương ứng (không dùng emoji).
+const getUnitScene = (unit) => {
+  const found = IX_BAND_45_UNITS.find((item) => item.id === Number(unit));
+  return found ? { icon: found.icon, label: found.title } : { icon: "puzzle", label: "Your sentence" };
 };
 
 const shuffle = (items) => {
@@ -91,17 +37,6 @@ const tokenize = (text) => String(text || "")
   .split(/\s+/)
   .filter(Boolean)
   .map((word, id) => ({ id, text: word }));
-
-const getUnitScenes = (text, unit) => {
-  const scenes = [];
-  SCENES.forEach(([pattern, emoji]) => {
-    if (pattern.test(text.toLowerCase()) && !scenes.includes(emoji) && scenes.length < 3) {
-      scenes.push(emoji);
-    }
-  });
-  if (!scenes.length) scenes.push(UNIT_EMOJI[unit] || UNIT_EMOJI[0]);
-  return scenes;
-};
 
 const normalizeWord = (word) => word.toLowerCase().replace(/[^a-z'-]/g, "");
 
@@ -225,6 +160,20 @@ const IeltsSentenceBuilder = () => {
   const [timeLeft, setTimeLeft] = useState(60);
   const [speechVoices, setSpeechVoices] = useState([]);
   const [isEndScreen, setIsEndScreen] = useState(false);
+  const { reward, status: rewardStatus, report: reportReward, reset: resetReward } = useGameReward("ielts-sentence-builder");
+  const resultsRef = useRef(results);
+  resultsRef.current = results;
+  const totalQuestionsRef = useRef(0);
+
+  useEffect(() => {
+    if (isEndScreen) {
+      const total = totalQuestionsRef.current;
+      const earned = resultsRef.current.reduce((sum, item) => sum + item.points, 0);
+      reportReward({ correct: Math.round(Math.min(1, earned / Math.max(total * 10, 1)) * total), total });
+    } else {
+      resetReward();
+    }
+  }, [isEndScreen, reportReward, resetReward]);
   const [activeSpokenWord, setActiveSpokenWord] = useState(-1);
   const [confettiPieces, setConfettiPieces] = useState([]);
   const dragRef = useRef(null);
@@ -324,10 +273,12 @@ const IeltsSentenceBuilder = () => {
   };
 
   const playConfetti = (count = 28) => {
-    const emojis = ["🎉", "⭐", "✨", "🎊", "🌟", "💫"];
+    const shapes = ["sq", "dot", "star", "tri"];
+    const colors = ["#fde047", "#34d399", "#ffffff", "#fb7185", "#38bdf8", "#fb923c"];
     setConfettiPieces(Array.from({ length: count }, (_, index) => ({
       id: `${Date.now()}-${index}`,
-      emoji: emojis[index % emojis.length],
+      shape: shapes[index % shapes.length],
+      color: colors[index % colors.length],
       x: (Math.random() * 2 - 1) * Math.min(340, window.innerWidth / 2),
       y: Math.random() * -260 - 30,
       rotation: Math.random() * 720 - 360,
@@ -646,9 +597,10 @@ const IeltsSentenceBuilder = () => {
   };
 
   const tokenText = (tokenId) => tokens[tokenId]?.text || "";
-  const sceneEmojis = currentQuestion ? getUnitScenes(currentQuestion.text, currentQuestion.unit) : [];
+  const scene = getUnitScene(currentQuestion?.unit);
   const mistakeLabel = wrongCount === 1 ? "Mistake" : "Mistakes";
   const totalQuestions = questions.length;
+  totalQuestionsRef.current = totalQuestions;
   const progressPercent = isEndScreen
     ? 100
     : totalQuestions
@@ -658,7 +610,7 @@ const IeltsSentenceBuilder = () => {
   const totalPossiblePoints = Math.max(totalQuestions * 10, 1);
   const scorePercent = Math.min(1, points / totalPossiblePoints);
   const perfectCount = results.filter((result) => result.perfect).length;
-  const stars = scorePercent >= 0.9 ? "⭐⭐⭐" : scorePercent >= 0.65 ? "⭐⭐" : "⭐";
+  const starCount = scorePercent >= 0.9 ? 3 : scorePercent >= 0.65 ? 2 : 1;
   const medal = scorePercent >= 0.9 ? "Gold" : scorePercent >= 0.65 ? "Silver" : "Bronze";
   const endComment = perfectCount === totalQuestions
     ? "Perfect round! Every sentence was right first time."
@@ -680,10 +632,10 @@ const IeltsSentenceBuilder = () => {
         </div>
         <div className="sentence-builder__scores" aria-live="polite">
           <span className="sentence-builder__streak" aria-label={`${streak} perfect streak`}>
-            🔥 {streak}
+            <GameIcon name="flame" size={16} /> {streak}
           </span>
           <span className="sentence-builder__score" aria-label={`${points} points`}>
-            ⭐ {points}
+            <GameIcon name="star" size={16} filled /> {points}
           </span>
           <button
             type="button"
@@ -692,7 +644,7 @@ const IeltsSentenceBuilder = () => {
             aria-pressed={!muted}
             onClick={handleMute}
           >
-            {muted ? "🔕" : "🔔"}
+            <GameIcon name={muted ? "sound-off" : "sound"} size={18} />
           </button>
         </div>
       </header>
@@ -720,45 +672,50 @@ const IeltsSentenceBuilder = () => {
           ))}
         </select>
         <button type="button" className="sentence-builder__random" onClick={handleRandomRound}>
-          🎲 Random
+          <GameIcon name="shuffle" size={18} /> Random
         </button>
       </div>
 
       {isEndScreen ? (
         <section className="sentence-builder__card sentence-builder__end" aria-label="Round results">
-          <div className="sentence-builder__stars" aria-label={`${stars.length / 2} stars`}>{stars}</div>
+          <div className="sentence-builder__stars" role="img" aria-label={`${starCount} stars`}>
+            {[1, 2, 3].map((n) => (
+              <GameIcon key={n} name="star" size={52} filled={n <= starCount} className={n <= starCount ? "is-on" : "is-off"} />
+            ))}
+          </div>
           <div className="sentence-builder__bigScore">
             {points}<span> pts</span>
           </div>
           <p className="sentence-builder__medal">{medal}</p>
           <div className="sentence-builder__stats">
             <span><b>{perfectCount}/{totalQuestions}</b>first try</span>
-            <span><b>🔥 {bestStreak}</b>best streak</span>
+            <span><b><GameIcon name="flame" size={20} /> {bestStreak}</b>best streak</span>
           </div>
           <p className="sentence-builder__endComment">{endComment}</p>
+          <RewardSummary reward={reward} status={rewardStatus} />
           <ul className="sentence-builder__reviewList">
             {results.map((result, index) => (
               <li key={`${result.text}-${index}`}>
                 <span>{index + 1}. {result.text}</span>
                 <b>
                   {result.points}
-                  {result.perfect ? " ✨" : ""}
+                  {result.perfect && <GameIcon name="sparkles" size={14} />}
                   {result.mistakes ? ` · ${result.mistakes} mistake${result.mistakes > 1 ? "s" : ""}` : ""}
-                  {result.hintUsed ? " · 💡" : ""}
+                  {result.hintUsed && <> · <GameIcon name="bulb" size={14} /></>}
                 </b>
               </li>
             ))}
           </ul>
           <div className="sentence-builder__endActions">
             <button type="button" className="sentence-builder__primary" onClick={handleRandomRound}>
-              🎲 New random round
+              <GameIcon name="shuffle" size={18} /> New random round
             </button>
             <button type="button" className="sentence-builder__ghost" onClick={handleReplay}>
-              🔁 Replay this round
+              <GameIcon name="replay" size={18} /> Replay this round
             </button>
             {missedSentences.size > 0 && (
               <button type="button" className="sentence-builder__ghost" onClick={handleReviewMissed}>
-                🧠 Review missed ({missedSentences.size})
+                <GameIcon name="notebook" size={18} /> Review missed ({missedSentences.size})
               </button>
             )}
           </div>
@@ -802,7 +759,8 @@ const IeltsSentenceBuilder = () => {
               )}
             </p>
             <div className={`sentence-builder__scene${solved && answerFeedback?.perfect ? " is-win" : ""}`} aria-hidden="true">
-              {sceneEmojis.map((emoji, index) => <span key={`${emoji}-${index}`}>{emoji}</span>)}
+              <span className="sentence-builder__sceneIcon"><GameIcon name={scene.icon} size={40} /></span>
+              <span className="sentence-builder__sceneLabel">{scene.label}</span>
             </div>
 
             <div className="sentence-builder__label">Your answer</div>
@@ -878,9 +836,9 @@ const IeltsSentenceBuilder = () => {
                   <div className={`sentence-builder__praise${answerFeedback.timedOut ? " is-timeout" : ""}`}>
                     {answerFeedback.timedOut
                       ? "Time’s up! Here is the answer. +0"
-                      : `${answerFeedback.perfect ? "🎉" : "✅"} ${answerFeedback.praise} +${answerFeedback.points}`}
-                    {answerFeedback.bonus > 0 && <small> · 🔥 streak +{answerFeedback.bonus}</small>}
-                    {answerFeedback.speedBonus > 0 && <small> · ⚡ speed +{answerFeedback.speedBonus}</small>}
+                      : <><GameIcon name={answerFeedback.perfect ? "sparkles" : "check-circle"} size={20} /> {answerFeedback.praise} +{answerFeedback.points}</>}
+                    {answerFeedback.bonus > 0 && <small> · <GameIcon name="flame" size={14} /> streak +{answerFeedback.bonus}</small>}
+                    {answerFeedback.speedBonus > 0 && <small> · <GameIcon name="bolt" size={14} /> speed +{answerFeedback.speedBonus}</small>}
                   </div>
                   <div className="sentence-builder__correctSentence">
                     {tokens.map((token, index) => (
@@ -905,10 +863,10 @@ const IeltsSentenceBuilder = () => {
                   </div>
                   <div className="sentence-builder__speechControls">
                     <button type="button" className="sentence-builder__ghost" onClick={() => speak(currentQuestion.text, 0.9)}>
-                      🔊 Normal
+                      <GameIcon name="sound" size={18} /> Normal
                     </button>
                     <button type="button" className="sentence-builder__ghost" onClick={() => speak(currentQuestion.text, 0.55)}>
-                      🐢 Slow
+                      <GameIcon name="clock" size={18} /> Slow
                     </button>
                   </div>
                 </>
@@ -924,7 +882,7 @@ const IeltsSentenceBuilder = () => {
                     disabled={hintUsed}
                     onClick={handleHint}
                   >
-                    💡 Hint
+                    <GameIcon name="bulb" size={18} /> Hint
                   </button>
                   <button
                     type="button"
@@ -936,15 +894,17 @@ const IeltsSentenceBuilder = () => {
                       updateMisses();
                     }}
                   >
-                    ↺ Reset
+                    <GameIcon name="replay" size={18} /> Reset
                   </button>
                   <button type="button" className="sentence-builder__primary" onClick={handleCheck}>
-                    ✔ Check
+                    <GameIcon name="check" size={18} strokeWidth={2.6} /> Check
                   </button>
                 </>
               ) : (
                 <button type="button" className="sentence-builder__next" onClick={handleNext}>
-                  {questionIndex === totalQuestions - 1 ? "See results 🏆" : "Next ▶"}
+                  {questionIndex === totalQuestions - 1
+                    ? <>See results <GameIcon name="trophy" size={18} /></>
+                    : <>Next <GameIcon name="arrow-right" size={18} /></>}
                 </button>
               )}
             </div>
@@ -953,7 +913,7 @@ const IeltsSentenceBuilder = () => {
       )}
 
       <details className="sentence-builder__teacherTools">
-        <summary>⚙ Teacher: use your own sentences</summary>
+        <summary><GameIcon name="gear" size={16} /> Teacher: use your own sentences</summary>
         <p>Enter one sentence per line (at least three words). These replace the book sentences for this session.</p>
         <textarea
           aria-label="Custom sentences"
@@ -976,7 +936,9 @@ const IeltsSentenceBuilder = () => {
         {confettiPieces.map((piece) => (
           <span
             key={piece.id}
+            className={`sentence-builder__piece sentence-builder__piece--${piece.shape}`}
             style={{
+              "--piece-color": piece.color,
               left: `calc(50% + ${piece.x}px)`,
               top: `calc(42% + ${piece.y}px)`,
               "--confetti-x": `${piece.x}px`,
@@ -984,9 +946,7 @@ const IeltsSentenceBuilder = () => {
               "--confetti-rotation": `${piece.rotation}deg`,
               animationDelay: `${piece.delay}ms`,
             }}
-          >
-            {piece.emoji}
-          </span>
+          />
         ))}
       </div>
     </section>

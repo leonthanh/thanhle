@@ -49,7 +49,13 @@ function validate({ body, params, query } = {}) {
             details: formatZodError(parsed.error),
           });
         }
-        req.query = parsed.data;
+        // Express 5: req.query chỉ có getter, gán trực tiếp bị bỏ qua nên phải định nghĩa lại.
+        Object.defineProperty(req, 'query', {
+          value: parsed.data,
+          writable: true,
+          configurable: true,
+          enumerable: true,
+        });
       }
 
       next();
