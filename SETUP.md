@@ -7,7 +7,7 @@
 3. [Setup Frontend](#setup-frontend)
 4. [OpenAI API Configuration](#openai-api-configuration)
 5. [GitHub Secrets Setup](#github-secrets-setup)
-6. [Database Setup (XAMPP)](#database-setup-xampp)
+6. [Database Setup (Local or cPanel Dev)](#database-setup-local-or-cpanel-dev)
 7. [Git Workflow](#git-workflow)
 8. [Deploy to cPanel](#deploy-to-cpanel)
 
@@ -37,8 +37,8 @@ Tạo file `backend/.env` với nội dung:
 
 ```env
 DB_HOST=localhost
-DB_NAME=wsxcblqh_ix
-DB_USER=wsxcblqh_thanh
+DB_NAME=staredu_local
+DB_USER=root
 DB_PASS=
 NODE_ENV=development
 PORT=5000
@@ -59,6 +59,10 @@ npx nodemon server.js
 ```
 
 Backend sẽ chạy ở: `http://localhost:5000`
+
+Trong development, backend dùng các biến `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`.
+Có thể trỏ chúng tới MySQL local hoặc một database dev riêng trên cPanel. Không dùng
+`PROD_DB_*` trong `.env` development và tuyệt đối không dùng database/user production.
 
 ---
 
@@ -138,37 +142,38 @@ OPENAI_API_KEY=your_openai_api_key_here
 - **KHÔNG bao giờ commit API Keys vào GitHub**
 - Luôn dùng `.gitignore` để bỏ qua file `.env`
 - Secrets được lưu **an toàn** ở GitHub và được workflow dùng để tạo `.env` production khi deploy
+- GitHub Secrets `DB_HOST/DB_NAME/DB_USER/DB_PASS` được workflow ghi thành `PROD_DB_*` trong `.env` production; `.env` development chỉ dùng `DB_*`.
 
 ---
 
-## 🗄️ Database Setup (XAMPP)
+## 🗄️ Database Setup (Local or cPanel Dev)
 
-### 1. Cài đặt XAMPP
+### Lựa chọn A: MySQL local
 
-- Download từ: https://www.apachefriends.org/
-- Cài đặt, bật Apache + MySQL
+- Dùng XAMPP hoặc một MySQL server local bất kỳ; không bắt buộc phải cài Apache/phpMyAdmin.
+- Tạo database riêng, ví dụ `staredu_local`, rồi đặt `DB_HOST=127.0.0.1` trong `backend/.env`.
 
-### 2. Tạo Database
+### Lựa chọn B: Dùng chung database dev trên cPanel (không cần XAMPP)
 
-1. Mở phpMyAdmin: `http://localhost/phpmyadmin`
-2. Click **"New"**
-3. Tạo database: `wsxcblqh_ix`
-4. Character set: `utf8mb4_unicode_ci`
+Chỉ thực hiện sau khi xác nhận gói hosting cho phép Remote MySQL:
 
-### 3. Tạo User MySQL
+1. Tạo database dev riêng trên cPanel, ví dụ `account_ix_dev`; không dùng database production.
+2. Tạo user và mật khẩu riêng cho dev, rồi chỉ cấp quyền trên database dev đó. Không dùng chung user/mật khẩu production.
+3. Trong **Remote MySQL** của cPanel, chỉ allowlist IP công cộng của các máy cần kết nối. Không mở truy cập cho mọi IP (`%`/`0.0.0.0/0`). Nếu IP thay đổi thường xuyên, hỏi nhà cung cấp về VPN hoặc IP tĩnh.
+4. Chỉ đưa schema và dữ liệu seed/đã ẩn danh vào dev. Không sao chép dữ liệu học viên/production chưa ẩn danh; cùng một database từ xa nghĩa là mọi máy cùng đọc và sửa một bộ dữ liệu.
+5. Trên mỗi máy, đặt các giá trị cPanel cấp cho database dev vào `backend/.env`:
 
-1. Vào **"User accounts"**
-2. Click **"Add user account"**
-3. Nhập:
-   - **Username:** `wsxcblqh_thanh`
-   - **Host:** `localhost`
-   - **Password:** `xxxxx`
-4. Click **Go**
+   ```env
+   DB_HOST=hostname-do-nha-cung-cap-cpanel-cap
+   DB_NAME=ten_database_dev
+   DB_USER=user_dev_rieng
+   DB_PASS=mat_khau_dev_rieng
+   NODE_ENV=development
+   ```
 
-### 4. Cấp quyền
+`backend/.env` không được commit lên Git. Mỗi máy dùng cùng cấu hình DB dev nhưng giữ `.env` riêng. Chạy ứng dụng bằng `npm run dev`.
 
-- Chọn user vừa tạo
-- Cấp **"All privileges"** cho database `wsxcblqh_ix`
+Nếu cPanel không hỗ trợ allowlist IP/Remote MySQL, không nên mở MySQL ra Internet. Khi đó tiếp tục dùng MySQL local hoặc dựng môi trường staging có kiểm soát thay vì kết nối thẳng tới production.
 
 ---
 

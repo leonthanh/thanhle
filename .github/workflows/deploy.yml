@@ -242,10 +242,10 @@ jobs:
           # Build .env from GitHub Secrets (never use committed env files)
           echo "NODE_ENV=production" > backend-temp/.env
           echo "PORT=5000" >> backend-temp/.env
-          echo "DB_HOST=${{ env.DB_HOST }}" >> backend-temp/.env
-          echo "DB_NAME=${{ env.DB_NAME }}" >> backend-temp/.env
-          echo "DB_USER=${{ env.DB_USER }}" >> backend-temp/.env
-          echo "DB_PASS=${{ env.DB_PASS }}" >> backend-temp/.env
+          echo "PROD_DB_HOST=${{ env.DB_HOST }}" >> backend-temp/.env
+          echo "PROD_DB_NAME=${{ env.DB_NAME }}" >> backend-temp/.env
+          echo "PROD_DB_USER=${{ env.DB_USER }}" >> backend-temp/.env
+          echo "PROD_DB_PASS=${{ env.DB_PASS }}" >> backend-temp/.env
           echo "TA_ASSESSMENT_REPORT_MANAGER_PHONE=$TA_ASSESSMENT_REPORT_MANAGER_PHONE" >> backend-temp/.env
           echo "EMAIL_USER=${{ env.EMAIL_USER }}" >> backend-temp/.env
           echo "EMAIL_PASS=${{ env.EMAIL_PASS }}" >> backend-temp/.env

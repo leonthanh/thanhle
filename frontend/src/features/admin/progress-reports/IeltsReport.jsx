@@ -1664,6 +1664,15 @@ export default function IeltsReport() {
     });
   }, []);
 
+  const scrollTabTrack = useCallback((direction) => {
+    const track = tabTrackRef.current;
+    if (!track) return;
+    track.scrollBy({
+      left: direction * Math.max(track.clientWidth * 0.75, 180),
+      behavior: "smooth",
+    });
+  }, []);
+
   useEffect(() => {
     updateTabScroll();
     window.addEventListener("resize", updateTabScroll);
@@ -2173,6 +2182,17 @@ export default function IeltsReport() {
         }`}
         aria-label="Kỹ năng IELTS"
       >
+        {tabScroll.left ? (
+          <button
+            type="button"
+            className="tabs__scroll-control tabs__scroll-control--left"
+            aria-label="Cuộn tab kỹ năng sang trái"
+            aria-controls="tabs"
+            onClick={() => scrollTabTrack(-1)}
+          >
+            <span aria-hidden="true">‹</span>
+          </button>
+        ) : null}
         <div
           className="wrap"
           id="tabs"
@@ -2198,6 +2218,17 @@ export default function IeltsReport() {
             </button>
           ))}
         </div>
+        {tabScroll.right ? (
+          <button
+            type="button"
+            className="tabs__scroll-control tabs__scroll-control--right"
+            aria-label="Cuộn tab kỹ năng sang phải"
+            aria-controls="tabs"
+            onClick={() => scrollTabTrack(1)}
+          >
+            <span aria-hidden="true">›</span>
+          </button>
+        ) : null}
       </nav>
 
       <main>

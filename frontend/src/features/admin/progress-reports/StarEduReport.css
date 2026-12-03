@@ -57,9 +57,11 @@
 }
 
 .starEduReport nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
-.starEduReport nav.tabs.tabs--can-scroll-left::before,.starEduReport nav.tabs.tabs--can-scroll-right::after{position:absolute;top:0;bottom:0;z-index:6;display:grid;place-items:center;width:26px;pointer-events:none;color:var(--teal);font-size:1.3rem;font-weight:800}
-.starEduReport nav.tabs.tabs--can-scroll-left::before{content:"‹";left:0;background:linear-gradient(90deg,var(--surface) 30%,transparent)}
-.starEduReport nav.tabs.tabs--can-scroll-right::after{content:"›";right:0;background:linear-gradient(270deg,var(--surface) 30%,transparent)}
+.starEduReport nav.tabs .tabs__scroll-control{position:absolute;top:0;bottom:0;z-index:7;display:grid;place-items:center;width:32px;border:0;padding:0;color:var(--teal);background:var(--surface);font-size:1.45rem;font-weight:700;cursor:pointer}
+.starEduReport nav.tabs .tabs__scroll-control--left{left:0;background:linear-gradient(90deg,var(--surface) 65%,transparent)}
+.starEduReport nav.tabs .tabs__scroll-control--right{right:0;background:linear-gradient(270deg,var(--surface) 65%,transparent)}
+.starEduReport nav.tabs .tabs__scroll-control:hover{color:var(--navy);background-color:var(--surface-2)}
+.starEduReport nav.tabs .tabs__scroll-control:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}
 .starEduReport nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .starEduReport nav.tabs button{border:0;background:none;padding:12px 14px 10px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap;display:flex;gap:8px;align-items:center}
 .starEduReport nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--teal)}
