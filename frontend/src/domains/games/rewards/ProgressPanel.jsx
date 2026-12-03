@@ -64,7 +64,9 @@ const ProgressPanel = () => {
     let active = true;
     loadMe().catch(() => active && setError("Could not load your progress."));
     // Sổ lỗi sai chỉ là phần thêm; lỗi thì ẩn mục này.
-    Promise.resolve(fetchMistakeSummary?.())
+    // Gọi bên trong then() để cả lỗi đồng bộ cũng rơi vào catch, không làm sập trang.
+    Promise.resolve()
+      .then(() => fetchMistakeSummary())
       .then((summary) => active && summary && setNotebook(summary))
       .catch(() => {});
     return () => {

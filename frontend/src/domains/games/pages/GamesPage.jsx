@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import AdminNavbar from "../../../shared/components/AdminNavbar";
 import StudentNavbar from "../../../shared/components/StudentNavbar";
 import { getStoredUser } from "../../../shared/utils/api";
-import { GAME_LEVELS, GAMES, getGameLevelLabel, getGamesForLevel } from "../gameCatalog";
+import { GAME_LEVELS, GAMES, getGameLevelLabel, getGamesForLevel, getVisibleGames } from "../gameCatalog";
 import ProgressPanel from "../rewards/ProgressPanel";
 import GameIcon from "../ui/GameIcon";
 import "./GamesPage.css";
@@ -154,7 +154,7 @@ const GamesPage = () => {
                 <GameIcon name="grid" size={16} />
               </span>
               <span>All games</span>
-              <span className="games-levels__count">{GAMES.length}</span>
+              <span className="games-levels__count">{getVisibleGames(GAMES).length}</span>
             </button>
 
             {GAME_LEVELS.map((level) => {

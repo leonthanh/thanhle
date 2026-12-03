@@ -39,6 +39,7 @@ export const GAME_LEVELS = [
 export const GAMES = [
   {
     id: "ix35-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
     title: "Mistake Review",
     description: "Practise the words you missed, at the best time to remember them.",
     level: "ix",
@@ -87,6 +88,7 @@ export const GAMES = [
   },
   {
     id: "ix45-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
     title: "Mistake Review",
     description: "Practise the words you missed, at the best time to remember them.",
     level: "ix",
@@ -135,6 +137,7 @@ export const GAMES = [
   },
   {
     id: "ix56-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
     title: "Mistake Review",
     description: "Practise the words you missed, at the best time to remember them.",
     level: "ix",
@@ -183,6 +186,7 @@ export const GAMES = [
   },
   {
     id: "ix67-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
     title: "Mistake Review",
     description: "Practise the words you missed, at the best time to remember them.",
     level: "ix",
@@ -253,7 +257,11 @@ export const GAMES = [
   },
 ];
 
-export const getGamesForLevel = (games, levelId) => {
+// Game `hidden` vẫn chạy được qua /games/:gameId nhưng không hiện trong thư viện.
+export const getVisibleGames = (games) => games.filter((game) => !game.hidden);
+
+export const getGamesForLevel = (allGames, levelId) => {
+  const games = getVisibleGames(allGames);
   if (levelId === "all") return games;
   const parentWithChild = GAME_LEVELS.find((level) => (
     level.children?.some((child) => child.id === levelId)

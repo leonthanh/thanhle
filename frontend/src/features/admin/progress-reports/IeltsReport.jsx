@@ -2176,59 +2176,56 @@ export default function IeltsReport() {
         </div>
       </header>
 
-      <nav
-        className={`tabs${tabScroll.left ? " tabs--can-scroll-left" : ""}${
-          tabScroll.right ? " tabs--can-scroll-right" : ""
-        }`}
-        aria-label="Kỹ năng IELTS"
-      >
-        {tabScroll.left ? (
-          <button
-            type="button"
-            className="tabs__scroll-control tabs__scroll-control--left"
-            aria-label="Cuộn tab kỹ năng sang trái"
-            aria-controls="tabs"
-            onClick={() => scrollTabTrack(-1)}
-          >
-            <span aria-hidden="true">‹</span>
-          </button>
-        ) : null}
-        <div
-          className="wrap"
-          id="tabs"
-          role="tablist"
-          ref={tabTrackRef}
-          onScroll={updateTabScroll}
-        >
-          {tabs.map((tab) => (
+      <nav className="tabs" aria-label="Kỹ năng IELTS">
+        <div className="tabs__rail">
+          {tabScroll.left ? (
             <button
               type="button"
-              role="tab"
-              key={tab.key}
-              aria-selected={state.tab === tab.key}
-              onClick={() =>
-                setState((current) => ({ ...current, tab: tab.key }))
-              }
+              className="tabs__scroll-control"
+              aria-label="Cuộn tab kỹ năng sang trái"
+              aria-controls="tabs"
+              onClick={() => scrollTabTrack(-1)}
             >
-              {tab.label}
-              {tab.english ? <span className="en">{tab.english}</span> : null}
-              <span className={`dot${tab.zero ? " zero" : ""}${tab.overall ? " ov" : ""}`}>
-                {tab.badge}
-              </span>
+              <span aria-hidden="true">‹</span>
             </button>
-          ))}
-        </div>
-        {tabScroll.right ? (
-          <button
-            type="button"
-            className="tabs__scroll-control tabs__scroll-control--right"
-            aria-label="Cuộn tab kỹ năng sang phải"
-            aria-controls="tabs"
-            onClick={() => scrollTabTrack(1)}
+          ) : null}
+          <div
+            className="wrap"
+            id="tabs"
+            role="tablist"
+            ref={tabTrackRef}
+            onScroll={updateTabScroll}
           >
-            <span aria-hidden="true">›</span>
-          </button>
-        ) : null}
+            {tabs.map((tab) => (
+              <button
+                type="button"
+                role="tab"
+                key={tab.key}
+                aria-selected={state.tab === tab.key}
+                onClick={() =>
+                  setState((current) => ({ ...current, tab: tab.key }))
+                }
+              >
+                {tab.label}
+                {tab.english ? <span className="en">{tab.english}</span> : null}
+                <span className={`dot${tab.zero ? " zero" : ""}${tab.overall ? " ov" : ""}`}>
+                  {tab.badge}
+                </span>
+              </button>
+            ))}
+          </div>
+          {tabScroll.right ? (
+            <button
+              type="button"
+              className="tabs__scroll-control"
+              aria-label="Cuộn tab kỹ năng sang phải"
+              aria-controls="tabs"
+              onClick={() => scrollTabTrack(1)}
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          ) : null}
+        </div>
       </nav>
 
       <main>
