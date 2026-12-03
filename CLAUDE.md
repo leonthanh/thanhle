@@ -34,4 +34,4 @@ Thông tin dự án (tech stack, API, DB, deploy, nhật ký) nằm trong file d
 - Test đang lỗi sẵn: `App.test.js`, `adminSubmissionRequests.test.js` (frontend), `examLevelJson.test.js` (backend).
 
 ## Việc tiếp theo
-- Game từ vựng cho level Gateway (anh sẽ gửi sách). Cách thêm band mới: xem nhật ký trong skill.md.
+- Đã có game từ vựng IX (4 band) và Gateway B1+. Chờ anh gửi sách level tiếp theo. Cách thêm band mới: xem nhật ký trong skill.md.

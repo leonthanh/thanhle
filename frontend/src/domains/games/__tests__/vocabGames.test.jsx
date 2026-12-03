@@ -5,6 +5,7 @@ import { IX_BAND_35_UNITS } from "../ixBand35Data";
 import { IX_BAND_45_UNITS } from "../ixBand45Data";
 import { IX_BAND_56_UNITS } from "../ixBand56Data";
 import { IX_BAND_67_UNITS } from "../ixBand67Data";
+import { GATEWAY_B1_UNITS } from "../gatewayB1Data";
 import {
   buildGapQuestion,
   buildGapRound,
@@ -32,6 +33,7 @@ describe.each([
   ["IX Band 4-5", IX_BAND_45_UNITS, 10],
   ["IX Band 5-6.5", IX_BAND_56_UNITS, 8],
   ["IX Band 6.5-7.5", IX_BAND_67_UNITS, 8],
+  ["Gateway B1+", GATEWAY_B1_UNITS, 10],
 ])("%s vocabulary data", (_label, units, unitCount) => {
   test("has the expected units with usable examples", () => {
     expect(units).toHaveLength(unitCount);
@@ -51,7 +53,7 @@ describe.each([
 });
 
 describe("global vocabulary uniqueness", () => {
-  test.each([["ix35", IX_BAND_35_UNITS], ["ix45", IX_BAND_45_UNITS], ["ix56", IX_BAND_56_UNITS], ["ix67", IX_BAND_67_UNITS]])(
+  test.each([["ix35", IX_BAND_35_UNITS], ["ix45", IX_BAND_45_UNITS], ["ix56", IX_BAND_56_UNITS], ["ix67", IX_BAND_67_UNITS], ["gwb1", GATEWAY_B1_UNITS]])(
     "no word appears in two units of %s (mistake keys must be unique)",
     (_band, units) => {
       const all = units.flatMap((unit) => unit.words.map((w) => w.word.toLowerCase()));
@@ -124,6 +126,15 @@ describe("vocab games", () => {
     expect(screen.getByRole("button", { name: /^Unit 8 Across the universe/ })).toBeInTheDocument();
     const ids = getGamesForLevel(GAMES, "ix-band-6-5-7-5").map((g) => g.id);
     expect(ids).toEqual(expect.arrayContaining(["ix67-vocab-match", "ix67-gap-fill", "ix67-spelling"]));
+  });
+
+  test("Gateway games use the Gateway units and are listed under Gateway", () => {
+    render(<VocabMatch band="gwb1" />);
+    expect(screen.getByRole("button", { name: /^Unit 1 Personality profile/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Unit 10 Shopping around/ })).toBeInTheDocument();
+    ["gateway", "gateway-b1-plus"].forEach((level) => {
+      expect(getGamesForLevel(GAMES, level).map((g) => g.id)).toEqual(["gwb1-vocab-match", "gwb1-gap-fill", "gwb1-spelling", "gwb1-grammar"]);
+    });
   });
 
   test("Fill the Gap: answering shows feedback and next", () => {
