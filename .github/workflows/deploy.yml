@@ -289,7 +289,7 @@ jobs:
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
           set -euo pipefail
-          deploy_timeout=180
+          deploy_timeout=600
           for attempt in 1 2 3; do
             echo "Backend deploy attempt $attempt/3"
             if timeout "$deploy_timeout" lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_HOST" <<'LFTP_CMDS'
