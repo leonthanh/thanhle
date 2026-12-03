@@ -500,3 +500,9 @@
     transition: none !important;
   }
 }
+
+/* Khung ngoài cùng cũng tính padding trong bề rộng, tránh tràn ngang trên điện thoại */
+.sentence-builder { box-sizing: border-box; }
+
+/* Không cho khung bị cuộn ngầm khi trình duyệt đưa nút vào tầm nhìn. */
+.sentence-builder { overflow: clip; }

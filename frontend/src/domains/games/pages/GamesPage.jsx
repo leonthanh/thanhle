@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import AdminNavbar from "../../../shared/components/AdminNavbar";
 import StudentNavbar from "../../../shared/components/StudentNavbar";
 import { getStoredUser } from "../../../shared/utils/api";
-import { GAME_LEVELS, GAMES, getGameLevelLabel, getGamesForLevel } from "../gameCatalog";
+import { GAME_LEVELS, GAMES, getGameLevelLabel, getGamesForLevel, getVisibleGames } from "../gameCatalog";
 import ProgressPanel from "../rewards/ProgressPanel";
 import GameIcon from "../ui/GameIcon";
 import "./GamesPage.css";
@@ -31,7 +31,19 @@ const Ix67Match = forBand(() => import("../components/VocabMatch"), "ix67");
 const Ix67GapFill = forBand(() => import("../components/GapFillQuiz"), "ix67");
 const Ix67Spelling = forBand(() => import("../components/SpellingScramble"), "ix67");
 const Ix67MistakeReview = forBand(() => import("../components/MistakeReview"), "ix67");
+const ChristmasISpy = lazy(() => import("../components/ChristmasISpy"));
+const GatewayMatch = forBand(() => import("../components/VocabMatch"), "gwb1");
+const GatewayGapFill = forBand(() => import("../components/GapFillQuiz"), "gwb1");
+const GatewaySpelling = forBand(() => import("../components/SpellingScramble"), "gwb1");
+const GatewayMistakeReview = forBand(() => import("../components/MistakeReview"), "gwb1");
+const GrammarBuilder = lazy(() => import("../components/GrammarBuilder"));
 const GAME_COMPONENTS = {
+  "gwb1-grammar": GrammarBuilder,
+  "gwb1-vocab-match": GatewayMatch,
+  "gwb1-gap-fill": GatewayGapFill,
+  "gwb1-spelling": GatewaySpelling,
+  "gwb1-mistake-review": GatewayMistakeReview,
+  "christmas-i-spy": ChristmasISpy,
   "ix67-vocab-match": Ix67Match,
   "ix67-gap-fill": Ix67GapFill,
   "ix67-spelling": Ix67Spelling,
@@ -154,7 +166,7 @@ const GamesPage = () => {
                 <GameIcon name="grid" size={16} />
               </span>
               <span>All games</span>
-              <span className="games-levels__count">{GAMES.length}</span>
+              <span className="games-levels__count">{getVisibleGames(GAMES).length}</span>
             </button>
 
             {GAME_LEVELS.map((level) => {
@@ -260,7 +272,7 @@ const GamesPage = () => {
                         <div className="game-card__meta">
                           <span className="game-card__metaItem">
                             <GameIcon name="list" size={14} />
-                            <span>{item.pairCount ? `${item.pairCount} pairs` : `${item.questionCount} questions`}</span>
+                            <span>{item.countLabel || (item.pairCount ? `${item.pairCount} pairs` : `${item.questionCount} questions`)}</span>
                           </span>
                           <span className="game-card__tag">{item.activityLabel || "Memory"}</span>
                         </div>

@@ -686,58 +686,55 @@ export default function StarEduReport() {
         </div>
       </header>
 
-      <nav
-        className={`tabs${tabScroll.left ? " tabs--can-scroll-left" : ""}${
-          tabScroll.right ? " tabs--can-scroll-right" : ""
-        }`}
-        aria-label="Kỹ năng"
-      >
-        {tabScroll.left ? (
-          <button
-            type="button"
-            className="tabs__scroll-control tabs__scroll-control--left"
-            aria-label="Cuộn tab kỹ năng sang trái"
-            aria-controls="tabs"
-            onClick={() => scrollTabTrack(-1)}
-          >
-            <span aria-hidden="true">‹</span>
-          </button>
-        ) : null}
-        <div
-          className="wrap"
-          id="tabs"
-          role="tablist"
-          ref={tabTrackRef}
-          onScroll={updateTabScroll}
-        >
-          {tabs.map(([key, label, english, count]) => (
+      <nav className="tabs" aria-label="Kỹ năng">
+        <div className="tabs__rail">
+          {tabScroll.left ? (
             <button
               type="button"
-              role="tab"
-              key={key}
-              data-tab={key}
-              aria-selected={state.tab === key}
-              onClick={() => handleTabClick(key)}
+              className="tabs__scroll-control"
+              aria-label="Cuộn tab kỹ năng sang trái"
+              aria-controls="tabs"
+              onClick={() => scrollTabTrack(-1)}
             >
-              {label}
-              {english ? <span className="en">{english}</span> : null}
-              {count !== null ? (
-                <span className={`dot${count ? "" : " zero"}`}>{count}</span>
-              ) : null}
+              <span aria-hidden="true">‹</span>
             </button>
-          ))}
-        </div>
-        {tabScroll.right ? (
-          <button
-            type="button"
-            className="tabs__scroll-control tabs__scroll-control--right"
-            aria-label="Cuộn tab kỹ năng sang phải"
-            aria-controls="tabs"
-            onClick={() => scrollTabTrack(1)}
+          ) : null}
+          <div
+            className="wrap"
+            id="tabs"
+            role="tablist"
+            ref={tabTrackRef}
+            onScroll={updateTabScroll}
           >
-            <span aria-hidden="true">›</span>
-          </button>
-        ) : null}
+            {tabs.map(([key, label, english, count]) => (
+              <button
+                type="button"
+                role="tab"
+                key={key}
+                data-tab={key}
+                aria-selected={state.tab === key}
+                onClick={() => handleTabClick(key)}
+              >
+                {label}
+                {english ? <span className="en">{english}</span> : null}
+                {count !== null ? (
+                  <span className={`dot${count ? "" : " zero"}`}>{count}</span>
+                ) : null}
+              </button>
+            ))}
+          </div>
+          {tabScroll.right ? (
+            <button
+              type="button"
+              className="tabs__scroll-control"
+              aria-label="Cuộn tab kỹ năng sang phải"
+              aria-controls="tabs"
+              onClick={() => scrollTabTrack(1)}
+            >
+              <span aria-hidden="true">›</span>
+            </button>
+          ) : null}
+        </div>
       </nav>
 
       <main>

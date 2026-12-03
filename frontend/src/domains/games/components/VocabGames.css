@@ -622,3 +622,31 @@
     transition: none !important;
   }
 }
+
+/* Tránh khung rộng hơn màn hình điện thoại */
+.vocab-game,
+.vocab-game *,
+.vocab-game *::before,
+.vocab-game *::after { box-sizing: border-box; }
+
+/* ===== Grammar Builder ===== */
+.grammar__point { padding: 3px 12px; border-radius: 999px; background: #eef2ff; color: #4338ca; font-size: 12px; font-weight: 800; }
+.vocab-spell__clue .grammar__meaning { font-size: clamp(18px, 2.8vw, 24px); }
+.grammar__answer,
+.grammar__bank { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 74px; margin: 12px 0; padding: 14px; border-radius: 20px; }
+.grammar__answer { border: 3px dashed rgba(255, 255, 255, 0.65); background: rgba(255, 255, 255, 0.16); }
+.grammar__answer.is-wrong { animation: vg-shake 0.45s; }
+.grammar__answer.is-solved { border-style: solid; border-color: #34d399; background: rgba(52, 211, 153, 0.28); }
+.grammar__answer > b { font-size: 20px; }
+.grammar__placeholder { color: rgba(255, 255, 255, 0.85); font-weight: 700; }
+.grammar__bank { background: rgba(0, 0, 0, 0.16); }
+.grammar__word { min-height: 46px; padding: 8px 16px; border: 0; border-radius: 13px; background: #fff; color: var(--vg-ink); font: inherit; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 rgba(30, 27, 75, 0.3); transition: transform 0.15s cubic-bezier(0.2, 1.4, 0.4, 1); animation: vg-pop 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) backwards; }
+.grammar__word:hover:not(:disabled) { transform: translateY(-3px); }
+.grammar__word:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+.grammar__word:disabled { cursor: default; }
+.grammar__word.is-miss { background: #fb7185; color: #fff; box-shadow: 0 5px 0 #9f1239; }
+.vocab-game__primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+@media (max-width: 560px) { .grammar__word { min-height: 42px; padding: 6px 12px; font-size: 16px; } }
+
+/* overflow: clip để khung không bị cuộn ngầm (mất phần đầu) khi trình duyệt đưa nút vào tầm nhìn. */
+.vocab-game { overflow: clip; }

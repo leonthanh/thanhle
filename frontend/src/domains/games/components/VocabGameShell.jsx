@@ -11,8 +11,9 @@ import "./VocabGames.css";
 const ALL_UNITS = "all";
 
 // Khung dùng chung: chọn unit -> chơi -> tổng kết + XP. Game chỉ cần render phần chơi.
-const VocabGameShell = ({ gameId, band = DEFAULT_BAND, title, intro, roundSize, renderGame }) => {
-  const { units, label: bandLabel } = getBand(band);
+const VocabGameShell = ({ gameId, band = DEFAULT_BAND, units: customUnits, title, intro, roundSize, renderGame }) => {
+  const { units: bandUnits, label: bandLabel } = getBand(band);
+  const units = customUnits || bandUnits; // game ngữ pháp truyền bộ câu riêng
   const [unitId, setUnitId] = useState(null);
   const [round, setRound] = useState(0);
   const [result, setResult] = useState(null);

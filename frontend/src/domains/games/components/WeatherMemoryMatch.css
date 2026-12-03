@@ -407,3 +407,9 @@
     transition: none !important;
   }
 }
+
+/* Khung ngoài cùng cũng tính padding trong bề rộng, tránh tràn ngang trên điện thoại */
+.weather-memory { box-sizing: border-box; }
+
+/* Không cho khung bị cuộn ngầm khi trình duyệt đưa nút vào tầm nhìn. */
+.weather-memory { overflow: clip; }

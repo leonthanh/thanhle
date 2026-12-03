@@ -1,3 +1,4 @@
+import christmasImage from "./assets/christmas-i-spy/round1-scene.jpg";
 import sunnyImage from "./assets/weather-memory-match/sunny.jpg";
 
 export const GAME_LEVELS = [
@@ -11,7 +12,11 @@ export const GAME_LEVELS = [
       { id: "ix-band-6-5-7-5", label: "Band 6.5-7.5" },
     ],
   },
-  { id: "gateway", label: "Gateway" },
+  {
+    id: "gateway",
+    label: "Gateway",
+    children: [{ id: "gateway-b1-plus", label: "B1+" }],
+  },
   {
     id: "prepare",
     label: "Prepare",
@@ -39,6 +44,7 @@ export const GAME_LEVELS = [
 export const GAMES = [
   {
     id: "ix35-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
     title: "Mistake Review",
     description: "Practise the words you missed, at the best time to remember them.",
     level: "ix",
@@ -87,6 +93,7 @@ export const GAMES = [
   },
   {
     id: "ix45-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
     title: "Mistake Review",
     description: "Practise the words you missed, at the best time to remember them.",
     level: "ix",
@@ -135,6 +142,7 @@ export const GAMES = [
   },
   {
     id: "ix56-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
     title: "Mistake Review",
     description: "Practise the words you missed, at the best time to remember them.",
     level: "ix",
@@ -183,6 +191,7 @@ export const GAMES = [
   },
   {
     id: "ix67-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
     title: "Mistake Review",
     description: "Practise the words you missed, at the best time to remember them.",
     level: "ix",
@@ -230,6 +239,67 @@ export const GAMES = [
     activityLabel: "Spelling",
   },
   {
+    id: "gwb1-mistake-review",
+    hidden: true, // mở từ ô sổ lỗi sai trên trang Games, không hiện thành card
+    title: "Mistake Review",
+    description: "Practise the words you missed, at the best time to remember them.",
+    level: "gateway",
+    sublevel: "b1-plus",
+    icon: "notebook",
+    accent: "amber",
+    previewLabel: "Your mistake notebook",
+    questionCount: 10,
+    activityLabel: "Spaced review",
+  },
+  {
+    id: "gwb1-vocab-match",
+    title: "Word Match",
+    description: "Match English words with Vietnamese meanings from 10 Gateway units and hear each word.",
+    level: "gateway",
+    sublevel: "b1-plus",
+    icon: "link",
+    accent: "teal",
+    previewLabel: "Match words and meanings",
+    questionCount: 6,
+    activityLabel: "Vocabulary match",
+  },
+  {
+    id: "gwb1-gap-fill",
+    title: "Fill the Gap",
+    description: "Choose the right word to complete each sentence. Build a streak for bonus fun.",
+    level: "gateway",
+    sublevel: "b1-plus",
+    icon: "pencil",
+    accent: "violet",
+    previewLabel: "Complete the sentence",
+    questionCount: 10,
+    activityLabel: "Gap fill quiz",
+  },
+  {
+    id: "gwb1-spelling",
+    title: "Spelling Scramble",
+    description: "Listen, read the clue, and put the letters in order to spell Gateway words.",
+    level: "gateway",
+    sublevel: "b1-plus",
+    icon: "type",
+    accent: "rose",
+    previewLabel: "Spell the word",
+    questionCount: 8,
+    activityLabel: "Spelling",
+  },
+  {
+    id: "gwb1-grammar",
+    title: "Grammar Builder",
+    description: "Put words in order to practise the grammar of all 10 Gateway units.",
+    level: "gateway",
+    sublevel: "b1-plus",
+    icon: "puzzle",
+    accent: "sky",
+    previewLabel: "Build the sentence",
+    questionCount: 8,
+    activityLabel: "Grammar",
+  },
+  {
     id: "ielts-sentence-builder",
     title: "IELTS Sentence Builder",
     description: "Reorder word cards, practise pronunciation, and build IELTS-level sentences.",
@@ -240,6 +310,17 @@ export const GAMES = [
     previewLabel: "Build correct sentences",
     questionCount: 10,
     activityLabel: "Sentence building",
+  },
+  {
+    id: "christmas-i-spy",
+    title: "Christmas I-Spy Count",
+    description: "Find Christmas things in the picture, count them and say the words.",
+    level: "orange",
+    sublevel: "starters",
+    image: christmasImage,
+    imageAlt: "Christmas scene from Christmas I-Spy Count",
+    countLabel: "3 rounds",
+    activityLabel: "Find and count",
   },
   {
     id: "weather-memory-match",
@@ -253,7 +334,11 @@ export const GAMES = [
   },
 ];
 
-export const getGamesForLevel = (games, levelId) => {
+// Game `hidden` vẫn chạy được qua /games/:gameId nhưng không hiện trong thư viện.
+export const getVisibleGames = (games) => games.filter((game) => !game.hidden);
+
+export const getGamesForLevel = (allGames, levelId) => {
+  const games = getVisibleGames(allGames);
   if (levelId === "all") return games;
   const parentWithChild = GAME_LEVELS.find((level) => (
     level.children?.some((child) => child.id === levelId)

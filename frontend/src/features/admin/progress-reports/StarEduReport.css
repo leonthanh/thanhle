@@ -20,7 +20,7 @@
 .starEduReport img{max-width:100%}
 .starEduReport button,.starEduReport input,.starEduReport select,.starEduReport textarea{font:inherit;color:inherit}
 .starEduReport :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
-.starEduReport .wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.starEduReport .wrap{width:100%;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
 .starEduReport header.band{background:var(--navy);color:var(--navy-ink)}
 .starEduReport header.band .wrap{padding-block:16px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:start}
@@ -53,15 +53,18 @@
   .starEduReport .meta input,.starEduReport .meta select{padding:5px 7px;font-size:.8rem}
   .starEduReport .btn-ghost{padding:5px 8px;font-size:.75rem}
   .starEduReport nav.tabs button{padding:9px 10px 8px;font-size:.84rem;gap:5px}
+  .starEduReport nav.tabs .tabs__scroll-control{flex-basis:30px;width:30px;height:30px;margin:0 3px}
   .starEduReport .dot{min-width:17px;height:17px;font-size:.65rem}
 }
 
 .starEduReport nav.tabs{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
-.starEduReport nav.tabs .tabs__scroll-control{position:absolute;top:0;bottom:0;z-index:7;display:grid;place-items:center;width:32px;border:0;padding:0;color:var(--teal);background:var(--surface);font-size:1.45rem;font-weight:700;cursor:pointer}
-.starEduReport nav.tabs .tabs__scroll-control--left{left:0;background:linear-gradient(90deg,var(--surface) 65%,transparent)}
-.starEduReport nav.tabs .tabs__scroll-control--right{right:0;background:linear-gradient(270deg,var(--surface) 65%,transparent)}
-.starEduReport nav.tabs .tabs__scroll-control:hover{color:var(--navy);background-color:var(--surface-2)}
-.starEduReport nav.tabs .tabs__scroll-control:focus-visible{outline:2px solid var(--teal);outline-offset:-3px}
+.starEduReport nav.tabs .tabs__rail{display:flex;width:100%;margin:0;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));align-items:stretch}
+.starEduReport nav.tabs .tabs__rail>.wrap{flex:1;min-width:0;max-width:none;margin:0;padding-left:0;padding-right:0}
+.starEduReport nav.tabs .tabs__rail>.wrap>[role="tab"]{flex:1 0 auto;justify-content:center}
+.starEduReport nav.tabs .tabs__scroll-control{display:grid;flex:0 0 34px;width:34px;height:34px;align-self:center;place-items:center;margin:0 6px;border:1px solid var(--line);border-radius:9px;padding:0;color:var(--muted);background:var(--surface-2);font-size:1.35rem;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s}
+.starEduReport nav.tabs .tabs__scroll-control:hover{border-color:var(--teal);color:var(--teal);background:var(--teal-soft)}
+.starEduReport nav.tabs .tabs__scroll-control:active{transform:scale(.94)}
+.starEduReport nav.tabs .tabs__scroll-control:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 .starEduReport nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .starEduReport nav.tabs button{border:0;background:none;padding:12px 14px 10px;cursor:pointer;color:var(--muted);font-weight:500;border-bottom:3px solid transparent;white-space:nowrap;display:flex;gap:8px;align-items:center}
 .starEduReport nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--teal)}
@@ -156,7 +159,7 @@
 .starEduReport .picked .k{font-weight:700;color:var(--teal);min-width:16px}
 .starEduReport details.sel summary{cursor:pointer;padding:8px 16px;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line)}
 
-.starEduReport .summary{display:grid;gap:14px;max-width:880px}
+.starEduReport .summary{display:grid;gap:14px}
 .starEduReport .sum-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
 .starEduReport .sum-card h3{margin:0 0 6px;font-size:.95rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .starEduReport .sum-card p{margin:0;white-space:pre-wrap;line-height:1.6}

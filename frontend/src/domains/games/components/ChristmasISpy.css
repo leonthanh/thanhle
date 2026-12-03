@@ -1,0 +1,85 @@
+/* ===== Christmas I-Spy Count: nền gradient của khu Games, nhấn đỏ/xanh Giáng sinh, tuyết rơi ===== */
+.xmas {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: clamp(12px, 2.4vw, 22px);
+  border-radius: 26px;
+  color: #fff;
+  background: linear-gradient(120deg, #4f46e5, #7c3aed 40%, #db2777);
+  box-shadow: 0 24px 60px -20px rgba(79, 70, 229, 0.55);
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+}
+.xmas__snow { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+/* Mỗi bông có một cột cao bằng khung để rơi hết chiều cao khung. */
+.xmas__flake { position: absolute; top: 0; width: 0; height: 100%; animation: xmas-snow linear infinite; }
+.xmas__flake i { position: absolute; top: -14px; left: 0; display: block; border-radius: 50%; background: #fff; opacity: 0.9; box-shadow: 0 0 5px 1px rgba(127, 168, 201, 0.9); }
+
+.xmas__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.xmas__eyebrow { font-size: 11px; font-weight: 900; letter-spacing: 0.12em; opacity: 0.9; }
+.xmas__header h1 { margin: 2px 0; font-size: clamp(24px, 3.6vw, 36px); font-weight: 900; line-height: 1.1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); }
+.xmas__header p { margin: 0; font-size: 15px; font-weight: 700; }
+.xmas__controls { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.xmas__button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 18px; border: 0; border-radius: 15px; background: #fff; color: #4338ca; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 rgba(30, 27, 75, 0.3); transition: transform 0.15s; }
+.xmas__button:hover { transform: translateY(-2px); }
+.xmas__button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(30, 27, 75, 0.3); }
+.xmas__button--next { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 5px 0 #7f1d1d; }
+.xmas__button:focus-visible, .xmas__item:focus-visible { outline: 4px solid #fde047; outline-offset: 2px; }
+
+.xmas__board { display: flex; align-items: flex-start; gap: 14px; }
+/* Bề rộng tranh tính theo chiều cao màn hình; phần ngang còn dư dành cho danh sách. */
+.xmas__stage { min-width: 0; flex: 0 1 max(360px, calc((100vh - 325px) * var(--ratio))); }
+/* Giới hạn bề rộng theo chiều cao màn hình để không phải cuộn khi chơi. */
+.xmas__picture { position: relative; width: 100%; overflow: hidden; border: 5px solid #fff; border-radius: 20px; background: #fff; box-shadow: 0 8px 0 rgba(30, 27, 75, 0.3); cursor: pointer; touch-action: manipulation; user-select: none; }
+.xmas__picture img, .xmas__picture svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xmas__ring { fill: none; stroke: #1457d9; stroke-width: 5; }
+.xmas__ring--back { stroke: #fff; stroke-width: 11; }
+.xmas__mark { transform-box: fill-box; transform-origin: center; animation: xmas-mark 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.xmas__credit { margin: 12px 0 0; font-size: 12px; text-align: center; opacity: 0.85; }
+
+.xmas__list { display: grid; flex: 1 0 280px; align-content: start; gap: 6px; margin: 0; padding: 0 0 4px; list-style: none; }
+.xmas__list--many { flex-basis: 440px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.xmas__item { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; min-height: 46px; padding: 3px 10px; border: 0; border-radius: 15px; background: #fff; color: #1e1b4b; font: inherit; font-size: 15px; font-weight: 800; line-height: 1.15; text-align: left; cursor: pointer; box-shadow: 0 4px 0 rgba(30, 27, 75, 0.28); transition: transform 0.15s, background 0.25s; }
+.xmas__item:hover { transform: translateY(-2px); }
+.xmas__item img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: contain; }
+.xmas__item span { min-width: 0; flex: 1; }
+.xmas__item b { min-width: 26px; font-size: 28px; font-weight: 900; text-align: right; animation: xmas-count 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.xmas__item.is-done { background: #15803d; color: #fff; box-shadow: 0 4px 0 #14532d; }
+.xmas__item.is-done img { background: #fff; }
+
+.xmas__overlay { position: fixed; inset: 0; z-index: 2400; display: grid; place-items: center; padding: 16px; background: rgba(30, 27, 75, 0.6); }
+.xmas__dialog { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(440px, 100%); max-height: 92vh; overflow-y: auto; padding: 24px; border-radius: 28px; background: #fff; color: #1e1b4b; text-align: center; box-shadow: 0 8px 0 rgba(30, 27, 75, 0.3); animation: xmas-count 0.4s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.xmas__dialog h2 { margin: 0; font-size: 30px; font-weight: 900; color: #b91c1c; }
+.xmas__dialog p { margin: 0; font-weight: 700; color: #4b5563; }
+.xmas__trophy { display: grid; place-items: center; width: 90px; height: 90px; border-radius: 28px; background: linear-gradient(135deg, #fde047, #f59e0b); color: #7c2d12; box-shadow: 0 6px 0 #b45309; }
+
+@keyframes xmas-snow { 0% { transform: translate(0, 0); } 50% { transform: translate(18px, 52%); } 100% { transform: translate(-10px, 104%); } }
+@keyframes xmas-mark { from { opacity: 0; transform: scale(2.2); } }
+@keyframes xmas-count { from { transform: scale(1.6); } }
+
+@media (max-width: 860px) {
+  .xmas__board { flex-direction: column; align-items: stretch; }
+  .xmas__stage { flex: none; }
+  .xmas__list { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .xmas__item { gap: 6px; padding: 4px 8px; font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .xmas__item img { width: 32px; height: 32px; }
+  .xmas__item b { min-width: 18px; font-size: 22px; }
+  .xmas__item .gi { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Tuyết do nút bật/tắt quyết định, các hiệu ứng khác thì tắt. */
+  .xmas *:not(.xmas__flake), .xmas__dialog { animation: none !important; transition: none !important; }
+}
+
+.xmas,
+.xmas *,
+.xmas *::before,
+.xmas *::after { box-sizing: border-box; }
+
+/* Không cho khung bị cuộn ngầm khi trình duyệt đưa nút vào tầm nhìn. */
+.xmas { overflow: clip; }

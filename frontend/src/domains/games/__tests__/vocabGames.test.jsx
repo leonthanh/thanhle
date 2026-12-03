@@ -5,6 +5,7 @@ import { IX_BAND_35_UNITS } from "../ixBand35Data";
 import { IX_BAND_45_UNITS } from "../ixBand45Data";
 import { IX_BAND_56_UNITS } from "../ixBand56Data";
 import { IX_BAND_67_UNITS } from "../ixBand67Data";
+import { GATEWAY_B1_UNITS } from "../gatewayB1Data";
 import {
   buildGapQuestion,
   buildGapRound,
@@ -32,6 +33,7 @@ describe.each([
   ["IX Band 4-5", IX_BAND_45_UNITS, 10],
   ["IX Band 5-6.5", IX_BAND_56_UNITS, 8],
   ["IX Band 6.5-7.5", IX_BAND_67_UNITS, 8],
+  ["Gateway B1+", GATEWAY_B1_UNITS, 10],
 ])("%s vocabulary data", (_label, units, unitCount) => {
   test("has the expected units with usable examples", () => {
     expect(units).toHaveLength(unitCount);
@@ -51,7 +53,7 @@ describe.each([
 });
 
 describe("global vocabulary uniqueness", () => {
-  test.each([["ix35", IX_BAND_35_UNITS], ["ix45", IX_BAND_45_UNITS], ["ix56", IX_BAND_56_UNITS], ["ix67", IX_BAND_67_UNITS]])(
+  test.each([["ix35", IX_BAND_35_UNITS], ["ix45", IX_BAND_45_UNITS], ["ix56", IX_BAND_56_UNITS], ["ix67", IX_BAND_67_UNITS], ["gwb1", GATEWAY_B1_UNITS]])(
     "no word appears in two units of %s (mistake keys must be unique)",
     (_band, units) => {
       const all = units.flatMap((unit) => unit.words.map((w) => w.word.toLowerCase()));
@@ -107,7 +109,7 @@ describe("vocab games", () => {
 
   test("catalog lists Band 4-5 games", () => {
     const ids = getGamesForLevel(GAMES, "ix-band-4-5").map((g) => g.id);
-    expect(ids).toEqual(expect.arrayContaining(["ix45-vocab-match", "ix45-gap-fill", "ix45-spelling", "ix45-mistake-review", "ielts-sentence-builder"]));
+    expect(ids).toEqual(expect.arrayContaining(["ix45-vocab-match", "ix45-gap-fill", "ix45-spelling", "ielts-sentence-builder"]));
   });
 
   test("Band 5-6.5 games use the Band 5-6.5 units and are listed in the catalog", () => {
@@ -115,7 +117,7 @@ describe("vocab games", () => {
     expect(screen.getByRole("button", { name: /^Unit 1 Starting somewhere new/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Unit 8 Fashion and design/ })).toBeInTheDocument();
     const ids = getGamesForLevel(GAMES, "ix-band-5-6-5").map((g) => g.id);
-    expect(ids).toEqual(expect.arrayContaining(["ix56-vocab-match", "ix56-gap-fill", "ix56-spelling", "ix56-mistake-review"]));
+    expect(ids).toEqual(expect.arrayContaining(["ix56-vocab-match", "ix56-gap-fill", "ix56-spelling"]));
   });
 
   test("Band 6.5-7.5 games use the Band 6.5-7.5 units and are listed in the catalog", () => {
@@ -123,7 +125,16 @@ describe("vocab games", () => {
     expect(screen.getByRole("button", { name: /^Unit 1 Getting higher qualifications/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Unit 8 Across the universe/ })).toBeInTheDocument();
     const ids = getGamesForLevel(GAMES, "ix-band-6-5-7-5").map((g) => g.id);
-    expect(ids).toEqual(expect.arrayContaining(["ix67-vocab-match", "ix67-gap-fill", "ix67-spelling", "ix67-mistake-review"]));
+    expect(ids).toEqual(expect.arrayContaining(["ix67-vocab-match", "ix67-gap-fill", "ix67-spelling"]));
+  });
+
+  test("Gateway games use the Gateway units and are listed under Gateway", () => {
+    render(<VocabMatch band="gwb1" />);
+    expect(screen.getByRole("button", { name: /^Unit 1 Personality profile/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Unit 10 Shopping around/ })).toBeInTheDocument();
+    ["gateway", "gateway-b1-plus"].forEach((level) => {
+      expect(getGamesForLevel(GAMES, level).map((g) => g.id)).toEqual(["gwb1-vocab-match", "gwb1-gap-fill", "gwb1-spelling", "gwb1-grammar"]);
+    });
   });
 
   test("Fill the Gap: answering shows feedback and next", () => {
@@ -171,5 +182,17 @@ describe("Mistake Review", () => {
     canEarnXp.mockReturnValue(false);
     renderReview();
     expect(await screen.findByText(/student account/)).toBeInTheDocument();
+  });
+});
+
+describe("Mistake Review cards", () => {
+  test("are hidden from the library but still exist as routes", () => {
+    const reviewIds = ["ix35", "ix45", "ix56", "ix67"].map((band) => `${band}-mistake-review`);
+    const visible = getGamesForLevel(GAMES, "all").map((g) => g.id);
+    reviewIds.forEach((id) => {
+      expect(visible).not.toContain(id);
+      expect(GAMES.find((g) => g.id === id)).toBeDefined();
+    });
+    expect(getGamesForLevel(GAMES, "ix-band-3-5-4-5")).toHaveLength(3);
   });
 });

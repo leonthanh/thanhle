@@ -12,10 +12,11 @@ import "./Rewards.css";
 
 // Các band có sổ lỗi sai riêng (id trùng tiền tố khóa trong vocabBands.js).
 const NOTEBOOK_BANDS = [
-  { id: "ix35", label: "3.5-4.5" },
-  { id: "ix45", label: "4-5" },
-  { id: "ix56", label: "5-6.5" },
-  { id: "ix67", label: "6.5-7.5" },
+  { id: "ix35", label: "3.5-4.5", name: "Band 3.5-4.5" },
+  { id: "ix45", label: "4-5", name: "Band 4-5" },
+  { id: "ix56", label: "5-6.5", name: "Band 5-6.5" },
+  { id: "ix67", label: "6.5-7.5", name: "Band 6.5-7.5" },
+  { id: "gwb1", label: "Gateway", name: "Gateway B1+" },
 ];
 
 const RING_RADIUS = 52;
@@ -64,7 +65,9 @@ const ProgressPanel = () => {
     let active = true;
     loadMe().catch(() => active && setError("Could not load your progress."));
     // Sổ lỗi sai chỉ là phần thêm; lỗi thì ẩn mục này.
-    Promise.resolve(fetchMistakeSummary?.())
+    // Gọi bên trong then() để cả lỗi đồng bộ cũng rơi vào catch, không làm sập trang.
+    Promise.resolve()
+      .then(() => fetchMistakeSummary())
       .then((summary) => active && summary && setNotebook(summary))
       .catch(() => {});
     return () => {
@@ -183,8 +186,8 @@ const ProgressPanel = () => {
               <small>{notebook.total} learning · {notebook.mastered} mastered</small>
             </div>
             <div className="pp-notebook__links" role="group" aria-label="Review by band">
-              {NOTEBOOK_BANDS.map(({ id, label }) => (
-                <Link key={id} to={`/games/${id}-mistake-review`} className="pp-notebook__link" aria-label={`Review Band ${label}`} title={`Review Band ${label}`}>
+              {NOTEBOOK_BANDS.map(({ id, label, name }) => (
+                <Link key={id} to={`/games/${id}-mistake-review`} className="pp-notebook__link" aria-label={`Review ${name}`} title={`Review ${name}`}>
                   <span>{label}</span>
                   <GameIcon name="arrow-right" size={12} strokeWidth={2.8} />
                 </Link>
