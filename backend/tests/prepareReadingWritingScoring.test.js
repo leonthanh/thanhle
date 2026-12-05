@@ -173,6 +173,68 @@ test("flexible Prepare validates and scores sentence-transformation answers", ()
   expect(validatePrepareParts(parts, { allowIncompleteContent: true })).toBe(true);
 });
 
+test("flexible Prepare validates and scores picture vocabulary items individually", () => {
+  const correctAnswers = [
+    "go snowboarding",
+    "play ice hockey",
+    "do boxing",
+    "do gymnastics",
+    "go windsurfing",
+    "go cycling",
+  ];
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    title: "Vocabulary",
+    sections: [
+      {
+        questionType: "picture-vocabulary-fill",
+        preparePointsPerAnswer: 1,
+        questions: [{
+          instruction: 'Write the correct sports, use "do/go/play".',
+          example: {
+            imageUrl: "https://example.com/badminton.gif",
+            correctAnswer: "play badminton",
+          },
+          items: correctAnswers.map((correctAnswer, index) => ({
+            imageUrl: `https://example.com/sport-${index + 1}.jpg`,
+            correctAnswer,
+          })),
+        }],
+      },
+      {
+        questionType: "fill",
+        preparePointsPerAnswer: 1,
+        questions: Array.from({ length: 44 }, () => ({
+          questionText: "Question",
+          correctAnswer: "yes",
+        })),
+      },
+    ],
+  }];
+  const answers = {};
+  correctAnswers.forEach((answer, index) => {
+    answers[`0-0-0-${index}`] = answer;
+  });
+  answers["0-0-0-2"] = "boxing";
+  for (let index = 0; index < 44; index += 1) answers[`0-1-${index}`] = "yes";
+
+  expect(validatePrepareParts(parts)).toBe(true);
+  expect(countTotalQuestionsFromParts(parts)).toBe(50);
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, answers);
+  expect(result.total).toBe(50);
+  expect(result.score).toBe(49);
+  expect(result.detailedResults["0-0-0-0"]).toMatchObject({
+    questionNumber: 1,
+    questionType: "fill",
+    isCorrect: true,
+  });
+  expect(result.detailedResults["0-0-0-2"].isCorrect).toBe(false);
+
+  parts[0].sections[0].questions[0].example.imageUrl = "data:image/gif;base64,abc";
+  expect(validatePrepareParts(parts)).toBe(false);
+  expect(validatePrepareParts(parts, { allowIncompleteContent: true })).toBe(true);
+});
+
 test("flexible Prepare applies section weights and partial blank points", () => {
   const parts = [{
     examFormat: "prepare-reading-writing-v2",

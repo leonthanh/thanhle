@@ -118,6 +118,41 @@ test("Prepare sentence transformation requires one blank and answers within its 
   expect(validateFlexiblePrepareReadingWritingParts(parts)).toMatch(/đúng một chỗ trống/i);
 });
 
+test("Prepare picture vocabulary counts each image and requires public image URLs", () => {
+  const parts = createFlexiblePrepareParts();
+  parts[0].sections[0] = {
+    sectionTitle: "Exercise 5. Write the correct sports, use do/go/play.",
+    questionType: "picture-vocabulary-fill",
+    preparePointsPerAnswer: 1,
+    questions: [{
+      instruction: 'Write the correct sports, use "do/go/play".',
+      example: {
+        imageUrl: "https://example.com/badminton.gif",
+        correctAnswer: "play badminton",
+      },
+      items: Array.from({ length: 6 }, (_, index) => ({
+        imageUrl: `https://example.com/sport-${index + 1}.jpg`,
+        correctAnswer: ["go snowboarding", "play ice hockey", "do boxing", "do gymnastics", "go windsurfing", "go cycling"][index],
+      })),
+    }],
+  };
+  parts[0].sections.push({
+    sectionTitle: "Other questions",
+    questionType: "fill",
+    preparePointsPerAnswer: 1,
+    questions: Array.from({ length: 44 }, () => ({ questionText: "Question", correctAnswer: "yes" })),
+  });
+
+  expect(getPrepareReadingWritingQuestionTypes().map((type) => type.id))
+    .toContain("picture-vocabulary-fill");
+  expect(countPrepareScoringUnitsForSection(parts[0].sections[0])).toBe(6);
+  expect(getPrepareTotalPoints(parts)).toBe(50);
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toBe("");
+
+  parts[0].sections[0].questions[0].items[0].imageUrl = "ftp://example.com/image.jpg";
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toMatch(/ảnh URL\/GIF/i);
+});
+
 test("flexible Prepare weights answer units to 50 and keeps writing separate", () => {
   const parts = createFlexiblePrepareParts();
   parts[0].sections[0].questions = Array.from({ length: 50 }, () => ({

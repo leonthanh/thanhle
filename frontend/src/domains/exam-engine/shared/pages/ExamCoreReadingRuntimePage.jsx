@@ -95,6 +95,7 @@ const PREPARE_GROUPED_QUESTION_TYPES = new Set([
   'reported-speech-verb-choice',
   'definition-completion',
   'word-bank-adjective-formation',
+  'picture-vocabulary-fill',
 ]);
 const getPrepareSectionTitle = (group) => (
   group.section.sectionTitle || group.section.title || ''
@@ -1137,7 +1138,7 @@ const ExamCoreReadingRuntimePage = ({
         return;
       }
       if (isFlexiblePrepareReadingWriting &&
-          ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(questionType)) {
+          ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)) {
         (q.question.items || []).forEach((item, itemIndex) => {
           const answer = answers[`${q.partIndex}-${q.sectionIndex}-${q.questionIndex}-${itemIndex}`];
           scorableCount++;
@@ -1814,7 +1815,7 @@ const ExamCoreReadingRuntimePage = ({
             (section.questionType === 'reading-open-questions' ||
               section.questionType === 'true-false-not-given' ||
             (isFlexiblePrepareReadingWriting &&
-              ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(section.questionType)))
+              ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(section.questionType)))
           ) {
             questions.push({
               partIndex: pIdx,
@@ -1982,7 +1983,7 @@ const ExamCoreReadingRuntimePage = ({
         ).trim())
       ));
     }
-    if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(q.section?.questionType)) {
+    if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(q.section?.questionType)) {
       return (q.question?.items || []).every((_, itemIndex) => (
         String(answers[`${q.partIndex}-${q.sectionIndex}-${q.questionIndex}-${itemIndex}`] || '').trim()
       ));
@@ -2013,7 +2014,7 @@ const ExamCoreReadingRuntimePage = ({
             ).trim())
           )).length;
         }
-        if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(questionType)) {
+        if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)) {
           const items = Array.isArray(question.question?.items) ? question.question.items : [];
           return count + items.filter((_, itemIndex) => (
             String(answers[`${question.partIndex}-${question.sectionIndex}-${question.questionIndex}-${itemIndex}`] || '').trim()
@@ -2073,7 +2074,7 @@ const ExamCoreReadingRuntimePage = ({
   const isGatewaySinglePanelSection = isGatewayReadingWriting
     && ((isLegacyPrepareReadingWriting && isGatewayOpenQuestionSection) ||
       (isFlexiblePrepareReadingWriting &&
-        ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(currentQuestion?.section?.questionType)) ||
+        ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(currentQuestion?.section?.questionType)) ||
       ['grammar-a', 'vocabulary-b', 'useofenglish-a'].includes(
       String(currentQuestion?.section?.sectionTitle || '').trim().toLowerCase().replace(/\s+/g, '')
     ));
@@ -4706,7 +4707,7 @@ const ExamCoreReadingRuntimePage = ({
                     />) : <QuestionDisplayFactory
                       section={{
                         ...currentQuestion.section,
-                        id: ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(currentQuestion.section.questionType)
+                        id: ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(currentQuestion.section.questionType)
                           ? `${currentQuestion.partIndex}-${currentQuestion.sectionIndex}-${currentQuestion.questionIndex}`
                           : `${currentQuestion.partIndex}-${currentQuestion.sectionIndex}`,
                         questions: [currentQuestion.question],
@@ -4790,7 +4791,7 @@ const ExamCoreReadingRuntimePage = ({
                 ));
                 const getGroupAnsweredCount = (group) => {
                   const questionType = group.section.questionType;
-                  if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(questionType)) {
+                  if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)) {
                     return group.entries.reduce((count, entry) => (
                       count + (entry.question?.items || []).filter((_, itemIndex) => (
                         Boolean(String(
@@ -4866,7 +4867,7 @@ const ExamCoreReadingRuntimePage = ({
                           const groupedType = questionType === 'reading-open-questions' || questionType === 'true-false-not-given';
                           const groupedCount = groupedType ? getQuestionCountForSection(activeGroup.section) : 0;
                           const hasIndividualGroupedItems = groupedCount > 1 && activeGroup.entries.length === 1;
-                          const questionButtons = ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(questionType)
+                          const questionButtons = ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)
                             ? activeGroup.entries.flatMap((entry) => (
                               (entry.question?.items || []).map((_, itemIndex) => {
                                 const questionNumber = entry.questionNumber + itemIndex;

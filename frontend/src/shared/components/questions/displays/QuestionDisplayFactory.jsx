@@ -24,6 +24,7 @@ import {
   ReportedSpeechVerbChoiceDisplay,
   DefinitionCompletionDisplay,
   WordBankAdjectiveFormationDisplay,
+  PictureVocabularyFillDisplay,
   StoryWritingDisplay,
   PrepositionGapFillDisplay,
   OddOneOutDisplay,
@@ -655,6 +656,17 @@ const QuestionDisplayFactory = ({
     case 'word-bank-adjective-formation':
       return (
         <WordBankAdjectiveFormationDisplay
+          section={section}
+          startingNumber={startingNumber}
+          onAnswerChange={onAnswerChange}
+          answers={answers}
+          submitted={submitted}
+        />
+      );
+
+    case 'picture-vocabulary-fill':
+      return (
+        <PictureVocabularyFillDisplay
           section={section}
           startingNumber={startingNumber}
           onAnswerChange={onAnswerChange}

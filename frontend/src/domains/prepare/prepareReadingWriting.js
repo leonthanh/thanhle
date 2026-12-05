@@ -70,7 +70,7 @@ export const countPrepareScoringUnitsForSection = (section) =>
     if (["word-bank-completion", "conditional-sentence-completion"].includes(section.questionType)) {
       return total + count * 2;
     }
-    if (["reported-command-completion", "reported-speech-transformation", "past-simple-passive-transformation", "reported-speech-verb-choice", "definition-completion", "word-bank-adjective-formation"].includes(section.questionType)) {
+    if (["reported-command-completion", "reported-speech-transformation", "past-simple-passive-transformation", "reported-speech-verb-choice", "definition-completion", "word-bank-adjective-formation", "picture-vocabulary-fill"].includes(section.questionType)) {
       return total + count;
     }
     return total + (section.questionType === "reading-open-questions" && question?.exerciseMode === "two-blanks"
@@ -313,6 +313,18 @@ export const validateFlexiblePrepareReadingWritingParts = (
         String(question?.instructions || "").replace(/<[^>]*>/g, "").trim() ||
         String(question?.story || "").replace(/<[^>]*>/g, "").trim()
       ))) return `${label}: nhập hướng dẫn hoặc nội dung cho đề Writing.`;
+      if (section.questionType === "picture-vocabulary-fill" && !allowIncompleteContent &&
+          section.questions.some((question) => (
+            !String(question?.instruction || "").trim() ||
+            !/^https?:\/\/\S+$/i.test(String(question?.example?.imageUrl || "").trim()) ||
+            !String(question?.example?.correctAnswer || "").trim() ||
+            !Array.isArray(question?.items) ||
+            !question.items.length ||
+            question.items.some((item) => (
+              !/^https?:\/\/\S+$/i.test(String(item?.imageUrl || "").trim()) ||
+              !String(item?.correctAnswer || "").trim()
+            ))
+          ))) return `${label}: nhập hướng dẫn, ảnh URL/GIF và đáp án cho ví dụ cùng tất cả câu hỏi.`;
       if (section.questionType === "sentence-transformation" && !allowIncompleteContent &&
           section.questions.some((question) => !isValidPrepareSentenceTransformation(question))) {
         return `${label}: mỗi câu cần câu gốc, đúng một chỗ trống và đáp án phù hợp giới hạn tối đa 3 từ.`;

@@ -427,6 +427,21 @@ export const QUESTION_TYPES = {
     supportedTests: ['prepare-reading-writing'],
   },
 
+  'picture-vocabulary-fill': {
+    id: 'picture-vocabulary-fill',
+    label: 'Picture Vocabulary Completion',
+    labelVi: 'Điền từ vựng theo hình',
+    iconName: 'image',
+    description: 'Mỗi câu có một hình ảnh và ô nhập từ/cụm từ; hỗ trợ URL ảnh/GIF',
+    editor: 'PictureVocabularyFillEditor',
+    defaultData: {
+      instruction: '',
+      example: { imageUrl: '', correctAnswer: '' },
+      items: Array.from({ length: 6 }, () => ({ imageUrl: '', correctAnswer: '' })),
+    },
+    supportedTests: ['prepare-reading-writing'],
+  },
+
   'cloze-mc': {
     id: 'cloze-mc',
     label: 'Multiple Choice Cloze',
@@ -1550,7 +1565,7 @@ export const getPrepareReadingWritingQuestionTypes = () => {
     ...(TEST_CONFIGS['gateway-reading-writing']?.questionTypes || []),
   ];
   return [...new Set(typeIds)]
-    .concat('word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'prepare-reading-comprehension', 'definition-completion', 'word-bank-adjective-formation')
+    .concat('word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'prepare-reading-comprehension', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill')
     .filter((typeId, index, allTypeIds) => allTypeIds.indexOf(typeId) === index)
     .filter((typeId) => typeId !== 'multiple-choice-pictures')
     .map((typeId) => QUESTION_TYPES[typeId])
@@ -1561,6 +1576,9 @@ export const getPrepareReadingWritingQuestionTypes = () => {
       }
       if (questionType.id === 'sentence-transformation') {
         return { ...questionType, scopeLabel: 'KET/PET - PP so sánh' };
+      }
+      if (questionType.id === 'picture-vocabulary-fill') {
+        return { ...questionType, scopeLabel: 'PET-PP' };
       }
       if (questionType.id === 'story-writing') {
         return { ...questionType, scopeLabel: 'PET/General/PP' };

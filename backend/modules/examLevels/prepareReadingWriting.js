@@ -31,6 +31,7 @@ const QUESTION_TYPE_IDS = new Set([
   "reported-speech-verb-choice",
   "definition-completion",
   "word-bank-adjective-formation",
+  "picture-vocabulary-fill",
 ]);
 
 const isLegacyPrepareFormat = (parts) => Array.isArray(parts) && parts[0]?.examFormat === LEGACY_FORMAT;
@@ -130,6 +131,18 @@ const validateFlexiblePrepareParts = (
         !hasText(question?.instructions) &&
         !hasText(question?.story)
       ))) return false;
+      if (section.questionType === "picture-vocabulary-fill" && !allowIncompleteContent &&
+          section.questions.some((question) => (
+            !hasText(question?.instruction) ||
+            !/^https?:\/\/\S+$/i.test(String(question?.example?.imageUrl || "").trim()) ||
+            !hasText(question?.example?.correctAnswer) ||
+            !Array.isArray(question?.items) ||
+            !question.items.length ||
+            question.items.some((item) => (
+              !/^https?:\/\/\S+$/i.test(String(item?.imageUrl || "").trim()) ||
+              !hasText(item?.correctAnswer)
+            ))
+          ))) return false;
       if (section.questionType === "sentence-transformation" && !allowIncompleteContent &&
           section.questions.some((question) => !isValidSentenceTransformation(question))) return false;
       if (section.questionType === "word-bank-completion" && section.questions.some((question) => (

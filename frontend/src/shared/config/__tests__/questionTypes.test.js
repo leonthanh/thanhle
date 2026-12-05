@@ -33,4 +33,19 @@ describe('questionTypes config', () => {
       },
     });
   });
+
+  test('includes picture vocabulary fill in Prepare with six items and an example', () => {
+    const pictureVocabularyFill = getPrepareReadingWritingQuestionTypes()
+      .find((type) => type.id === 'picture-vocabulary-fill');
+
+    expect(pictureVocabularyFill).toMatchObject({
+      id: 'picture-vocabulary-fill',
+      scopeLabel: 'PET-PP',
+      defaultData: {
+        instruction: '',
+        example: { imageUrl: '', correctAnswer: '' },
+        items: Array.from({ length: 6 }, () => ({ imageUrl: '', correctAnswer: '' })),
+      },
+    });
+  });
 });
