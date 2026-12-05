@@ -30,13 +30,14 @@ const buildQuestion = () => ({
   ],
 });
 
-function Harness() {
+function Harness({ prepareMode = false }) {
   const [question, setQuestion] = React.useState(buildQuestion());
 
   return (
     <InlineChoiceEditor
       question={question}
       startingNumber={21}
+      prepareMode={prepareMode}
       onChange={(field, value) => {
         setQuestion((prev) => ({
           ...prev,
@@ -67,4 +68,14 @@ test('uses question-based placeholders instead of sample words or generic option
 
   expect(screen.getByDisplayValue('sunny')).toBeInTheDocument();
   expect(screen.queryByText('Option A')).not.toBeInTheDocument();
+});
+
+test('shows Prepare-specific instructions and keeps the student preview available', () => {
+  render(<Harness prepareMode />);
+
+  expect(screen.getByText('Chọn đáp án trong đoạn văn - PET-PP')).toBeInTheDocument();
+  expect(screen.getByText(/Mỗi chỗ có thể dùng 2 lựa chọn/)).toBeInTheDocument();
+  expect(screen.getByText('Câu hỏi hoặc đoạn văn với chỗ trống *')).toBeInTheDocument();
+  expect(screen.getByLabelText('inline-choice-passage')).toBeInTheDocument();
+  expect(screen.getByText('Xem trước giao diện học sinh')).toBeInTheDocument();
 });

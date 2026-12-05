@@ -1,6 +1,6 @@
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { QUESTION_TYPES } from '../../config/questionTypes';
+import { getPrepareReadingWritingQuestionTypes, QUESTION_TYPES } from '../../config/questionTypes';
 import QuestionTypeSelector, { getQuestionTypeScopeLabel } from './QuestionTypeSelector';
 
 test('question type options show concise supported-level suffixes', () => {
@@ -55,4 +55,21 @@ test('question type options can include the Prepare scope alongside existing sco
 
   expect(screen.getByRole('option', { name: 'Notes completion - IELTS/PP' })).toBeTruthy();
   expect(screen.getByRole('option', { name: 'Fill in the blanks - Dùng chung/PP' })).toBeTruthy();
+});
+
+test('labels inline choice for Prepare as PET-PP', () => {
+  const inlineChoice = getPrepareReadingWritingQuestionTypes()
+    .find((type) => type.id === 'inline-choice');
+
+  render(
+    <QuestionTypeSelector
+      questionTypes={[inlineChoice]}
+      value="inline-choice"
+      onChange={jest.fn()}
+    />
+  );
+
+  expect(screen.getByRole('option', {
+    name: 'Chọn đáp án trong đoạn văn - PET-PP',
+  })).toBeTruthy();
 });

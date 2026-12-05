@@ -20,6 +20,7 @@ const SentenceTransformationEditor = ({
   question,
   onChange,
   startingNumber = 1,
+  prepareMode = false,
 }) => {
   const originalSentence = question.originalSentence || '';
   const keyword = question.keyword || '';
@@ -42,7 +43,9 @@ const SentenceTransformationEditor = ({
         alignItems: "center",
       }}>
         <span style={{ fontWeight: 600, color: "#92400e" }}>
-          Sentence Transformation - Question {startingNumber}
+          {prepareMode
+            ? `Biến đổi câu - KET/PET-PP · Câu ${startingNumber}`
+            : `Sentence Transformation - Question ${startingNumber}`}
         </span>
         <span style={{
           padding: "4px 10px",
@@ -56,6 +59,24 @@ const SentenceTransformationEditor = ({
         </span>
       </div>
 
+      {prepareMode && (
+        <div
+          role="note"
+          style={{
+            padding: "12px",
+            backgroundColor: "#eff6ff",
+            border: "1px solid #bfdbfe",
+            borderRadius: "8px",
+            marginBottom: "12px",
+            color: "#1e3a8a",
+            fontSize: "13px",
+          }}
+        >
+          PET-PP: nhập câu gốc và câu viết lại có một chỗ trống (dùng ___). Không cần từ khóa;
+          dấu ⇨ đã được thêm sẵn trước câu viết lại. Mỗi đáp án tối đa 3 từ và được chấm tự động.
+        </div>
+      )}
+
       {/* Original Sentence */}
       <div style={{ marginBottom: "12px" }}>
         <label style={styles.label}>Câu gốc (Original Sentence) *</label>
@@ -63,13 +84,15 @@ const SentenceTransformationEditor = ({
           type="text"
           value={originalSentence}
           onChange={(e) => onChange("originalSentence", e.target.value)}
-          placeholder="VD: I started learning English two years ago."
+          placeholder={prepareMode
+            ? "VD: Harry's bicycle is faster than mine."
+            : "VD: I started learning English two years ago."}
           style={styles.input}
         />
       </div>
 
       {/* Keyword */}
-      <div style={{ marginBottom: "12px" }}>
+      {!prepareMode && <div style={{ marginBottom: "12px" }}>
         <label style={styles.label}>Từ khóa (Keyword) *</label>
         <input
           type="text"
@@ -87,7 +110,7 @@ const SentenceTransformationEditor = ({
         <p style={{ fontSize: "11px", color: "#6b7280", marginTop: "4px" }}>
           Từ khóa phải được dùng trong câu trả lời, không được thay đổi
         </p>
-      </div>
+      </div>}
 
       {/* Target Sentence (with blank) */}
       <div style={{ marginBottom: "12px" }}>
@@ -98,11 +121,15 @@ const SentenceTransformationEditor = ({
           type="text"
           value={targetSentence}
           onChange={(e) => onChange("targetSentence", e.target.value)}
-          placeholder="VD: I have ___________ English for two years."
+          placeholder={prepareMode
+            ? "⇨ My bike ___ Harry's."
+            : "VD: I have ___________ English for two years."}
           style={styles.input}
         />
         <p style={{ fontSize: "11px", color: "#6b7280", marginTop: "4px" }}>
-          Dùng ___ hoặc nhiều gạch dưới để đánh dấu chỗ cần điền
+          {prepareMode
+            ? "Dùng đúng một cụm ___ để đánh dấu chỗ cần điền."
+            : "Dùng ___ hoặc nhiều gạch dưới để đánh dấu chỗ cần điền"}
         </p>
       </div>
 
@@ -120,7 +147,11 @@ const SentenceTransformationEditor = ({
           <option value="1">1 word only</option>
           <option value="1-2">1-2 words</option>
           <option value="1-3">1-3 words</option>
-          <option value="2-5">2-5 words</option>
+          {(!prepareMode || wordLimit === "2-5") && (
+            <option value="2-5" disabled={prepareMode}>
+              {prepareMode ? "2-5 words (không dùng cho PET-PP)" : "2-5 words"}
+            </option>
+          )}
         </select>
       </div>
 
@@ -131,7 +162,7 @@ const SentenceTransformationEditor = ({
           type="text"
           value={correctAnswer}
           onChange={(e) => onChange("correctAnswer", e.target.value)}
-          placeholder="VD: been learning"
+          placeholder={prepareMode ? "VD: is slower than" : "VD: been learning"}
           style={{
             ...styles.input,
             backgroundColor: "#dcfce7",
@@ -206,7 +237,7 @@ const SentenceTransformationEditor = ({
                 </p>
                 
                 {/* Keyword highlight */}
-                {keyword && (
+                {keyword && !prepareMode && (
                   <p style={{ 
                     margin: "0 0 8px 0",
                     fontWeight: 700,

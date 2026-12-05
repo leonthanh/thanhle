@@ -427,6 +427,21 @@ export const QUESTION_TYPES = {
     supportedTests: ['prepare-reading-writing'],
   },
 
+  'picture-vocabulary-fill': {
+    id: 'picture-vocabulary-fill',
+    label: 'Picture Vocabulary Completion',
+    labelVi: 'Điền từ vựng theo hình',
+    iconName: 'image',
+    description: 'Mỗi câu có một hình ảnh và ô nhập từ/cụm từ; hỗ trợ URL ảnh/GIF',
+    editor: 'PictureVocabularyFillEditor',
+    defaultData: {
+      instruction: '',
+      example: { imageUrl: '', correctAnswer: '' },
+      items: Array.from({ length: 6 }, () => ({ imageUrl: '', correctAnswer: '' })),
+    },
+    supportedTests: ['prepare-reading-writing'],
+  },
+
   'cloze-mc': {
     id: 'cloze-mc',
     label: 'Multiple Choice Cloze',
@@ -493,8 +508,10 @@ export const QUESTION_TYPES = {
     editor: 'SentenceTransformationEditor',
     defaultData: {
       originalSentence: '',
-      promptWord: '',
+      keyword: '',
+      targetSentence: '',
       correctAnswer: '',
+      wordLimit: '1-3',
     },
     supportedTests: ['ket-reading', 'pet-reading'],
   },
@@ -792,22 +809,21 @@ export const QUESTION_TYPES = {
 
   'word-bank-adjective-formation': {
     id: 'word-bank-adjective-formation',
-    label: 'Word Bank - Adjective Formation',
-    labelVi: 'Biến đổi từ: tính từ từ word bank',
+    label: 'Word Bank - Fill in the Blank',
+    labelVi: 'Điền từ từ word bank',
     iconName: 'fill',
-    description: 'Chọn từ gốc trong word bank và biến đổi thành tính từ để hoàn thành câu',
+    description: 'Hoàn thành câu bằng từ phù hợp trong word bank; danh sách có thể có nhiều từ thừa.',
     editor: 'WordBankAdjectiveFormationEditor',
     defaultData: {
-      instruction: 'Complete the sentences with the correct adjective form (-al or -ful) of these words. There is one extra word.',
-      wordBank: ['history', 'stress', 'colour', 'pain', 'origin', 'nature'],
+      instruction: 'Write the correct crimes. There are two extra words.',
+      wordBank: ['burglary', 'hacking', 'pickpocketing', 'shoplifting', 'theft', 'vandalism'],
       items: [
-        { questionText: 'Doing exams every day for a month is very {1}.', correctAnswer: 'stressful' },
-        { questionText: 'I like finding out about {1} events.', correctAnswer: 'historical' },
-        { questionText: "I wanted to enter the writing competition but I couldn't think of an {1} idea.", correctAnswer: 'original' },
-        { questionText: "My brother's very shy but he's in the school play. He isn't a {1} performer.", correctAnswer: 'natural' },
-        { questionText: "I hurt my elbow when I was playing tennis and it's still quite {1}.", correctAnswer: 'painful' },
+        { questionText: '{1}: steal something from shops', correctAnswer: 'shoplifting' },
+        { questionText: '{1}: smash the car windows or paint on someone\'s wall', correctAnswer: 'vandalism' },
+        { questionText: '{1}: break into someone\'s home and steal things', correctAnswer: 'burglary' },
+        { questionText: '{1}: attack a company\'s website and spread a computer virus', correctAnswer: 'hacking' },
       ],
-      scoreNote: '____/5 (1 mark per answer)',
+      scoreNote: '____/4 (1 mark per answer)',
     },
     supportedTests: ['prepare-reading-writing'],
   },
@@ -1548,14 +1564,26 @@ export const getPrepareReadingWritingQuestionTypes = () => {
     ...(TEST_CONFIGS['gateway-reading-writing']?.questionTypes || []),
   ];
   return [...new Set(typeIds)]
-    .concat('word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'prepare-reading-comprehension', 'definition-completion', 'word-bank-adjective-formation')
+    .concat('word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'prepare-reading-comprehension', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill')
     .filter((typeId, index, allTypeIds) => allTypeIds.indexOf(typeId) === index)
     .filter((typeId) => typeId !== 'multiple-choice-pictures')
     .map((typeId) => QUESTION_TYPES[typeId])
     .filter(Boolean)
-    .map((questionType) => questionType.id === 'story-writing'
-      ? { ...questionType, scopeLabel: 'PET/General/PP' }
-      : questionType);
+    .map((questionType) => {
+      if (questionType.id === 'inline-choice') {
+        return { ...questionType, scopeLabel: 'PET-PP' };
+      }
+      if (questionType.id === 'sentence-transformation') {
+        return { ...questionType, scopeLabel: 'KET/PET - PP so sánh' };
+      }
+      if (questionType.id === 'picture-vocabulary-fill') {
+        return { ...questionType, scopeLabel: 'PET-PP' };
+      }
+      if (questionType.id === 'story-writing') {
+        return { ...questionType, scopeLabel: 'PET/General/PP' };
+      }
+      return questionType;
+    });
 };
 
 /**

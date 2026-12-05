@@ -4,6 +4,8 @@ import {
   PrepareListeningSectionScoreNoteFooter,
   PrepareListeningSectionScoreNoteInput,
   PrepareListeningSectionScoreNotePreview,
+  PrepareSectionScoreNotePreview,
+  PrepareSectionScoreNoteInput,
 } from "../PrepareListeningSectionScoreNote";
 
 describe("PrepareListeningSectionScoreNote", () => {
@@ -42,7 +44,7 @@ describe("PrepareListeningSectionScoreNote", () => {
     const onChange = jest.fn();
 
     render(
-      <PrepareListeningSectionScoreNoteInput
+      <PrepareSectionScoreNoteInput
         scoreNote="____/5 (1 mark per answer)"
         onChange={onChange}
       />
@@ -58,5 +60,26 @@ describe("PrepareListeningSectionScoreNote", () => {
     const { container } = render(<PrepareListeningSectionScoreNoteFooter scoreNote="" />);
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  test("previews the configurable Prepare Reading & Writing score footer", () => {
+    render(
+      <PrepareSectionScoreNotePreview scoreNote="___/5 (1 point per answer)" />
+    );
+
+    expect(screen.getByText("Preview dòng điểm (như học sinh nhìn thấy)")).toBeInTheDocument();
+    expect(screen.getByText("___/5 (1 point per answer)")).toBeInTheDocument();
+  });
+
+  test("accepts the Prepare Reading & Writing score-note placeholder", () => {
+    render(
+      <PrepareListeningSectionScoreNoteInput
+        scoreNote=""
+        placeholder="___/5 (1 point per answer)"
+        onChange={jest.fn()}
+      />
+    );
+
+    expect(screen.getByPlaceholderText("___/5 (1 point per answer)")).toBeInTheDocument();
   });
 });

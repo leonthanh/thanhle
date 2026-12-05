@@ -29,6 +29,8 @@ import LineIcon from "../../../../shared/components/LineIcon.jsx";
 import {
   PrepareListeningSectionScoreNoteInput,
   PrepareListeningSectionScoreNotePreview,
+  PrepareSectionScoreNoteInput,
+  PrepareSectionScoreNotePreview,
 } from "./PrepareListeningSectionScoreNote";
 import "./ExamCoreTestBuilder.css";
 import { computeQuestionStarts, getQuestionCountForSection } from "../utils/examQuestionNumbering";
@@ -47,6 +49,7 @@ import {
   buildPrepareReadingWritingParts,
   countPrepareScoringUnitsForSection,
   createPrepareWritingQuestionData,
+  createPrepareSentenceTransformationQuestionData,
   createFlexiblePrepareParts,
   getFlexiblePrepareDraftParts,
   getPrepareSectionPoints,
@@ -1731,9 +1734,20 @@ const ExamCoreTestBuilder = ({
       if (pIdx !== selectedPartIndex) return part;
       const nextSections = (part.sections || []).map((section, sIdx) => {
         if (sIdx !== selectedSectionIndex) return section;
-        const questions = [getDefaultQuestionData(newType)];
+        const questions = [prepareFlexibleReadingWriting && newType === 'sentence-transformation'
+          ? createPrepareSentenceTransformationQuestionData()
+          : getDefaultQuestionData(newType)];
         if (prepareFlexibleReadingWriting && newType === 'short-message') {
           questions[0] = createPrepareWritingQuestionData();
+        } else if (prepareFlexibleReadingWriting && newType === 'inline-choice') {
+          const sectionStartNumber = computeQuestionStarts(parts, testType).sectionStart[
+            `${selectedPartIndex}-${selectedSectionIndex}`
+          ] || 1;
+          questions[0].blanks = Array.from({ length: 5 }, (_, blankIndex) => ({
+            number: sectionStartNumber + blankIndex,
+            options: ['', '', '', ''],
+            correctAnswer: '',
+          }));
         } else if (prepareFlexibleReadingWriting && newType === 'story-writing') {
           questions[0] = {
             ...questions[0],
@@ -1877,9 +1891,12 @@ const ExamCoreTestBuilder = ({
       const nextSections = (part.sections || []).map((section, sIdx) => {
         if (sIdx !== selectedSectionIndex) return section;
         const prevQuestions = Array.isArray(section.questions) ? section.questions : [];
+        const newQuestion = prepareFlexibleReadingWriting && currentType === 'sentence-transformation'
+          ? createPrepareSentenceTransformationQuestionData()
+          : getDefaultQuestionData(currentType);
         return {
           ...section,
-          questions: [...prevQuestions, getDefaultQuestionData(currentType)],
+          questions: [...prevQuestions, newQuestion],
         };
       });
       return { ...part, sections: nextSections };
@@ -2243,7 +2260,7 @@ const ExamCoreTestBuilder = ({
 
   const showMoversReadingSectionNav = !isMoversReading || (currentPart?.sections?.length || 0) > 1;
   const saveButtonLabel = isIncompletePrepareDraft
-    ? 'Lưu bản nháp'
+    ? (editId ? 'Cập nhật' : 'Lưu bản nháp')
     : editId
       ? 'Cập nhật đề'
       : 'Lưu đề';
@@ -3567,7 +3584,7 @@ const ExamCoreTestBuilder = ({
                   )}
                 </div>
                 {prepareListening && ['abc', 'abcd'].includes(currentSection.questionType) && (
-                  <PrepareListeningSectionScoreNoteInput
+                  <PrepareSectionScoreNoteInput
                     scoreNote={currentSection.scoreNote}
                     onChange={(scoreNote) => {
                       updateParts((previous) => previous.map((part, partIndex) => (
@@ -3619,6 +3636,30 @@ const ExamCoreTestBuilder = ({
                           {countPrepareScoringUnitsForSection(currentSection)} câu trả lời · {getPrepareSectionPoints(currentSection)} điểm
                           {' · '}Tổng toàn đề: {prepareTotalPoints}/50
                         </p>
+                      </>
+                    )}
+                    {currentSection.questionType !== 'word-bank-adjective-formation' && (
+                      <>
+                        <PrepareListeningSectionScoreNoteInput
+                          id="prepare-reading-writing-section-score-note"
+                          scoreNote={currentSection.scoreNote}
+                          placeholder="___/5 (1 point per answer)"
+                          onChange={(scoreNote) => {
+                            updateParts((previous) => previous.map((part, partIndex) => (
+                              partIndex !== selectedPartIndex
+                                ? part
+                                : {
+                                    ...part,
+                                    sections: part.sections.map((section, sectionIndex) => (
+                                      sectionIndex === selectedSectionIndex
+                                        ? { ...section, scoreNote }
+                                        : section
+                                    )),
+                                  }
+                            )));
+                          }}
+                        />
+                        <PrepareSectionScoreNotePreview scoreNote={currentSection.scoreNote} />
                       </>
                     )}
                   </div>
@@ -3818,6 +3859,7 @@ const ExamCoreTestBuilder = ({
                               questionType={currentSection.questionType}
                               question={question}
                               testType={testType}
+                              prepareMode={prepareFlexibleReadingWriting}
                               sectionTitle={currentSection.sectionTitle}
                               sectionQuestionCount={currentSection.questions.length}
                               onSectionTitleChange={(sectionTitle) => {
@@ -3848,7 +3890,7 @@ const ExamCoreTestBuilder = ({
                                 }));
                               }}
                               questionIndex={qIdx}
-                              startingNumber={['long-text-mc', 'prepare-reading-comprehension', 'cloze-mc', 'cloze-test', 'short-message', 'people-matching', 'gap-match', 'matching', 'word-form', 'matching-pictures', 'image-cloze', 'word-drag-cloze', 'story-completion', 'look-read-write', 'reading-open-questions', 'true-false-not-given', 'word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(currentSection.questionType) ? sectionStartNum : startNum}
+                              startingNumber={['long-text-mc', 'prepare-reading-comprehension', 'cloze-mc', 'cloze-test', 'short-message', 'people-matching', 'gap-match', 'matching', 'word-form', 'matching-pictures', 'image-cloze', 'word-drag-cloze', 'story-completion', 'look-read-write', 'reading-open-questions', 'true-false-not-given', 'word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(currentSection.questionType) || (prepareFlexibleReadingWriting && currentSection.questionType === 'inline-choice') ? sectionStartNum : startNum}
                               partIndex={selectedPartIndex}
                             />}
                           </div>

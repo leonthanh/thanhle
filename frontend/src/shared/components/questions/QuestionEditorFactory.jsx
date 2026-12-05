@@ -41,6 +41,7 @@ import {
   ReportedSpeechVerbChoiceEditor,
   DefinitionCompletionEditor,
   WordBankAdjectiveFormationEditor,
+  PictureVocabularyFillEditor,
 } from "./editors";
 
 /**
@@ -62,6 +63,7 @@ const QuestionEditorFactory = ({
   startingNumber = 1,
   partIndex = 0,
   testType,
+  prepareMode = false,
   sectionTitle = "",
   sectionQuestionCount = 1,
   onSectionTitleChange,
@@ -78,6 +80,7 @@ const QuestionEditorFactory = ({
     startingNumber,
     partIndex,
     testType,
+    prepareMode,
     sectionTitle,
     sectionQuestionCount,
     onSectionTitleChange,
@@ -167,6 +170,9 @@ const QuestionEditorFactory = ({
 
     case 'word-bank-adjective-formation':
       return <WordBankAdjectiveFormationEditor {...commonProps} />;
+
+    case 'picture-vocabulary-fill':
+      return <PictureVocabularyFillEditor {...commonProps} />;
 
     case 'short-message':
       return <ShortMessageEditor {...commonProps} />;
