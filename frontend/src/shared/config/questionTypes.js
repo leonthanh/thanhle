@@ -1553,9 +1553,15 @@ export const getPrepareReadingWritingQuestionTypes = () => {
     .filter((typeId) => typeId !== 'multiple-choice-pictures')
     .map((typeId) => QUESTION_TYPES[typeId])
     .filter(Boolean)
-    .map((questionType) => questionType.id === 'story-writing'
-      ? { ...questionType, scopeLabel: 'PET/General/PP' }
-      : questionType);
+    .map((questionType) => {
+      if (questionType.id === 'inline-choice') {
+        return { ...questionType, scopeLabel: 'PET-PP' };
+      }
+      if (questionType.id === 'story-writing') {
+        return { ...questionType, scopeLabel: 'PET/General/PP' };
+      }
+      return questionType;
+    });
 };
 
 /**

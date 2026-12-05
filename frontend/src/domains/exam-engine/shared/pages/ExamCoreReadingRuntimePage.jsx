@@ -29,6 +29,7 @@ import ClozeMCDisplay from "../../../../shared/components/questions/displays/Clo
 
 import InlineChoiceDisplay from "../../../../shared/components/questions/displays/InlineChoiceDisplay";
 import ExamCoreResultsModal from "../components/ExamCoreResultsModal";
+import { PrepareSectionScoreNoteFooter } from "../components/PrepareListeningSectionScoreNote";
 import PrepareQuestionsDisplay from "../../../prepare/PrepareQuestionsDisplay";
 import { getPrepareQuestionResultCounts } from "../../../prepare/prepareReadingWriting";
 import {
@@ -2054,6 +2055,12 @@ const ExamCoreReadingRuntimePage = ({
   const currentQuestion = useMemo(() => {
     return allQuestions[currentQuestionIndex] || null;
   }, [allQuestions, currentQuestionIndex]);
+  const nextQuestionEntry = allQuestions[currentQuestionIndex + 1];
+  const isLastQuestionInCurrentSection = Boolean(currentQuestion) && (
+    !nextQuestionEntry ||
+    nextQuestionEntry.partIndex !== currentQuestion.partIndex ||
+    nextQuestionEntry.sectionIndex !== currentQuestion.sectionIndex
+  );
   const currentPrepareQuestionNumber = gatewayFocusedQuestionNumber ?? currentQuestion?.questionNumber;
   const currentPrepareQuestionNavigationIndex = prepareQuestionNavigationTargets.findIndex((target) => (
     target.entry.key === currentQuestion?.key
@@ -4731,6 +4738,14 @@ const ExamCoreReadingRuntimePage = ({
         </>
       )}
       </div>
+
+      {isFlexiblePrepareReadingWriting && isLastQuestionInCurrentSection && (
+        <div style={{ width: "100%", maxWidth: 960, margin: "0 auto", padding: "0 16px" }}>
+          <PrepareSectionScoreNoteFooter
+            scoreNote={currentQuestion?.section?.scoreNote}
+          />
+        </div>
+      )}
 
       {/* Footer Navigation */}
       <footer className={`cambridge-footer${isGatewayReadingWriting ? ' cambridge-footer--gateway' : ''}${isPrepareReadingWriting ? ' cambridge-footer--prepare' : ''}`}>

@@ -42,6 +42,7 @@ const InlineChoiceEditor = ({
   onChange,
   startingNumber = 21,
   partIndex = 4,
+  prepareMode = false,
 }) => {
   const { quillRef, modules } = useQuillImageUpload();
   const [previewAnswers, setPreviewAnswers] = useState({});
@@ -183,7 +184,9 @@ const InlineChoiceEditor = ({
       <div style={styles.header}>
         <div style={styles.headerRow}>
           <span style={styles.partTag}>Part {partIndex + 1}</span>
-          <span style={styles.headerTitle}>Inline Choice (PET Part 5)</span>
+          <span style={styles.headerTitle}>
+            {prepareMode ? 'Chọn đáp án trong đoạn văn - PET-PP' : 'Inline Choice (PET Part 5)'}
+          </span>
           <span style={styles.headerRange}>
             Questions {startingNumber}-{startingNumber + blanks.length - 1}
           </span>
@@ -192,7 +195,9 @@ const InlineChoiceEditor = ({
 
       <div style={styles.helpBox}>
         <p style={{ margin: 0, fontSize: '13px', color: '#1e3a8a' }}>
-          Dán đoạn văn có số trong ngoặc như (21), (22)... để đánh dấu chỗ trống. Mỗi blank có 4 lựa chọn.
+          {prepareMode
+            ? 'Nhập các câu hoặc đoạn văn, dùng số trong ngoặc để đánh dấu chỗ trống. Mỗi chỗ có thể dùng 2 lựa chọn; để các lựa chọn còn lại trống.'
+            : 'Dán đoạn văn có số trong ngoặc như (21), (22)... để đánh dấu chỗ trống. Mỗi blank có 4 lựa chọn.'}
         </p>
       </div>
 
@@ -208,20 +213,28 @@ const InlineChoiceEditor = ({
       </div>
 
       <div style={{ marginBottom: '20px' }} className="inline-choice-editor">
-        <label style={styles.label}>Đoạn văn với chỗ trống *</label>
+        <label style={styles.label}>
+          {prepareMode ? 'Câu hỏi hoặc đoạn văn với chỗ trống *' : 'Đoạn văn với chỗ trống *'}
+        </label>
         <div style={styles.quillWrapper}>
           <ReactQuill
             ref={quillRef}
             theme="snow"
             value={passageValue}
             onChange={(content) => onChange('passage', content || '')}
-            placeholder={`VD: It is mostly found by the sea where there is a hot and wet (${startingNumber}).`}
+            placeholder={prepareMode
+              ? `VD: Samantha usually (${startingNumber}) her sandals at the beach.`
+              : `VD: It is mostly found by the sea where there is a hot and wet (${startingNumber}).`}
             modules={modules}
             formats={formats}
             style={{ minHeight: '180px', backgroundColor: 'white' }}
           />
         </div>
-        <p style={styles.tip}>Dùng (21), (22)... để đánh dấu chỗ trống.</p>
+        <p style={styles.tip}>
+          {prepareMode
+            ? `Dùng (${startingNumber}), (${startingNumber + 1})... để đánh dấu chỗ trống trong câu.`
+            : 'Dùng (21), (22)... để đánh dấu chỗ trống.'}
+        </p>
       </div>
 
       {(passageTitle || passageValue) && (

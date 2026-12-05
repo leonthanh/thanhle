@@ -77,6 +77,59 @@ test("legacy gateway format remains scored using legacy answers", () => {
   expect(result.score).toBe(1);
 });
 
+test("flexible Prepare supports and scores inline-choice blanks", () => {
+  const choices = [
+    ["wears", "wore"],
+    ["went", "didn't go"],
+    ["didn't buy", "bought"],
+    ["never wear", "is never wearing"],
+    ["am putting", "put"],
+  ];
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    title: "Part 1",
+    sections: [
+      {
+        questionType: "inline-choice",
+        preparePointsPerAnswer: 1,
+        questions: [{
+          passage: "Samantha usually (1) her sandals at the beach.",
+          blanks: choices.map(([correctAnswer, alternative], index) => ({
+            number: index + 1,
+            options: [correctAnswer, alternative, "", ""],
+            correctAnswer,
+          })),
+        }],
+      },
+      {
+        questionType: "fill",
+        preparePointsPerAnswer: 1,
+        questions: Array.from({ length: 45 }, () => ({
+          questionText: "Question",
+          correctAnswer: "yes",
+        })),
+      },
+    ],
+  }];
+  const answers = {};
+  choices.forEach(([correctAnswer], index) => {
+    answers[`0-0-0-${index}`] = correctAnswer;
+  });
+  answers["0-0-0-2"] = "wrong";
+  for (let index = 0; index < 45; index += 1) answers[`0-1-${index}`] = "yes";
+
+  expect(validatePrepareParts(parts)).toBe(true);
+  expect(countTotalQuestionsFromParts(parts)).toBe(50);
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, answers);
+  expect(result.total).toBe(50);
+  expect(result.score).toBe(49);
+  expect(result.detailedResults["0-0-0-2"]).toMatchObject({
+    questionType: "inline-choice",
+    correctAnswer: "didn't buy",
+    isCorrect: false,
+  });
+});
+
 test("flexible Prepare applies section weights and partial blank points", () => {
   const parts = [{
     examFormat: "prepare-reading-writing-v2",
