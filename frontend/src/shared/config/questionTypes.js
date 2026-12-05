@@ -1560,7 +1560,7 @@ export const getPrepareReadingWritingQuestionTypes = () => {
         return { ...questionType, scopeLabel: 'PET-PP' };
       }
       if (questionType.id === 'sentence-transformation') {
-        return { ...questionType, scopeLabel: 'KET/PET-PP' };
+        return { ...questionType, scopeLabel: 'KET/PET - PP so sánh' };
       }
       if (questionType.id === 'story-writing') {
         return { ...questionType, scopeLabel: 'PET/General/PP' };

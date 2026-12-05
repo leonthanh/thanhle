@@ -18,6 +18,11 @@ export const createPrepareWritingQuestionData = () => ({
   writingRubric: PREPARE_WRITING_RUBRIC,
 });
 
+export const createPrepareSentenceTransformationQuestionData = () => ({
+  ...getDefaultQuestionData("sentence-transformation"),
+  targetSentence: "⇨ ",
+});
+
 const EXERCISES = [
   { title: "Vocabulary - Exercise 1", mode: "two-blanks", banks: 2 },
   { title: "Vocabulary - Exercise 2", mode: "single" },
@@ -139,6 +144,13 @@ export const markFlexiblePrepareParts = (parts) => {
         ? Number(section.preparePointsPerAnswer)
         : 1,
       questions: (section.questions || []).map((question) => {
+        if (section.questionType === "sentence-transformation") {
+          const targetSentence = String(question?.targetSentence || "").trimStart();
+          return {
+            ...question,
+            targetSentence: targetSentence.startsWith("⇨") ? targetSentence : `⇨ ${targetSentence}`,
+          };
+        }
         if (!["short-message", "story-writing"].includes(section.questionType)) return question;
         const defaultWordLimit = Number(question?.wordLimit?.min) === 25 &&
           Number(question?.wordLimit?.max) === 35;

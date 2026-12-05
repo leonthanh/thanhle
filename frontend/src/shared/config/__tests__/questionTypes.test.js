@@ -17,13 +17,13 @@ describe('questionTypes config', () => {
     });
   });
 
-  test('includes sentence transformation in Prepare with its PP label and defaults', () => {
+  test('labels sentence transformation as comparative grammar in Prepare', () => {
     const sentenceTransformation = getPrepareReadingWritingQuestionTypes()
       .find((type) => type.id === 'sentence-transformation');
 
     expect(sentenceTransformation).toMatchObject({
       id: 'sentence-transformation',
-      scopeLabel: 'KET/PET-PP',
+      scopeLabel: 'KET/PET - PP so sánh',
       defaultData: {
         originalSentence: '',
         keyword: '',

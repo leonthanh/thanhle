@@ -2,6 +2,7 @@ import {
   buildPrepareReadingWritingParts,
   countPrepareScoringUnitsForSection,
   createFlexiblePrepareParts,
+  createPrepareSentenceTransformationQuestionData,
   createPrepareWritingQuestionData,
   getFlexiblePrepareDraftParts,
   getPrepareQuestionResultCounts,
@@ -83,6 +84,8 @@ test("Prepare story-writing accepts the title, instructions, and source text fro
 });
 
 test("Prepare sentence transformation requires one blank and answers within its word limit", () => {
+  expect(createPrepareSentenceTransformationQuestionData().targetSentence).toBe("⇨ ");
+
   const parts = createFlexiblePrepareParts();
   parts[0].sections[0] = {
     sectionTitle: "Sentence transformation",
@@ -95,6 +98,9 @@ test("Prepare sentence transformation requires one blank and answers within its 
       wordLimit: "1-3",
     }],
   };
+  expect(markFlexiblePrepareParts(parts)[0].sections[0].questions[0].targetSentence)
+    .toBe("⇨ My bike ___ Harry's.");
+
   parts[0].sections.push({
     sectionTitle: "Other questions",
     questionType: "fill",

@@ -49,6 +49,7 @@ import {
   buildPrepareReadingWritingParts,
   countPrepareScoringUnitsForSection,
   createPrepareWritingQuestionData,
+  createPrepareSentenceTransformationQuestionData,
   createFlexiblePrepareParts,
   getFlexiblePrepareDraftParts,
   getPrepareSectionPoints,
@@ -1733,7 +1734,9 @@ const ExamCoreTestBuilder = ({
       if (pIdx !== selectedPartIndex) return part;
       const nextSections = (part.sections || []).map((section, sIdx) => {
         if (sIdx !== selectedSectionIndex) return section;
-        const questions = [getDefaultQuestionData(newType)];
+        const questions = [prepareFlexibleReadingWriting && newType === 'sentence-transformation'
+          ? createPrepareSentenceTransformationQuestionData()
+          : getDefaultQuestionData(newType)];
         if (prepareFlexibleReadingWriting && newType === 'short-message') {
           questions[0] = createPrepareWritingQuestionData();
         } else if (prepareFlexibleReadingWriting && newType === 'inline-choice') {
@@ -1888,9 +1891,12 @@ const ExamCoreTestBuilder = ({
       const nextSections = (part.sections || []).map((section, sIdx) => {
         if (sIdx !== selectedSectionIndex) return section;
         const prevQuestions = Array.isArray(section.questions) ? section.questions : [];
+        const newQuestion = prepareFlexibleReadingWriting && currentType === 'sentence-transformation'
+          ? createPrepareSentenceTransformationQuestionData()
+          : getDefaultQuestionData(currentType);
         return {
           ...section,
-          questions: [...prevQuestions, getDefaultQuestionData(currentType)],
+          questions: [...prevQuestions, newQuestion],
         };
       });
       return { ...part, sections: nextSections };

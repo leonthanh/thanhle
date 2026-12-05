@@ -73,7 +73,7 @@ const SentenceTransformationEditor = ({
           }}
         >
           PET-PP: nhập câu gốc và câu viết lại có một chỗ trống (dùng ___). Không cần từ khóa;
-          mỗi đáp án tối đa 3 từ. Mỗi câu là một đáp án được chấm tự động.
+          dấu ⇨ đã được thêm sẵn trước câu viết lại. Mỗi đáp án tối đa 3 từ và được chấm tự động.
         </div>
       )}
 
@@ -122,7 +122,7 @@ const SentenceTransformationEditor = ({
           value={targetSentence}
           onChange={(e) => onChange("targetSentence", e.target.value)}
           placeholder={prepareMode
-            ? "VD: My bike ___ Harry's."
+            ? "⇨ My bike ___ Harry's."
             : "VD: I have ___________ English for two years."}
           style={styles.input}
         />

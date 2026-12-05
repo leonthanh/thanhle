@@ -13,9 +13,10 @@ test("Prepare mode explains PET-PP requirements and removes the keyword field", 
 
   expect(screen.getByText(/Biến đổi câu - KET\/PET-PP/)).toBeInTheDocument();
   expect(screen.getByRole("note")).toHaveTextContent(/không cần từ khóa/i);
+  expect(screen.getByRole("note")).toHaveTextContent(/dấu ⇨ đã được thêm sẵn/i);
   expect(screen.getByRole("note")).toHaveTextContent(/tối đa 3 từ/i);
   expect(screen.queryByText("Từ khóa (Keyword) *")).not.toBeInTheDocument();
-  expect(screen.getByPlaceholderText("VD: My bike ___ Harry's.")).toBeInTheDocument();
+  expect(screen.getByPlaceholderText("⇨ My bike ___ Harry's.")).toBeInTheDocument();
   expect(screen.getByRole("option", { name: "1-3 words" })).toBeInTheDocument();
   expect(screen.queryByRole("option", { name: "2-5 words" })).not.toBeInTheDocument();
 });
