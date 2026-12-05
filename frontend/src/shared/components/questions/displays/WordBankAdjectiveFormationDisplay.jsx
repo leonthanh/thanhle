@@ -54,7 +54,7 @@ const WordBankAdjectiveFormationDisplay = ({
                 <React.Fragment key={key}>
                   <input
                     type="text"
-                    aria-label={`Question ${questionNumber}, adjective answer`}
+                    aria-label={`Question ${questionNumber}, word bank answer`}
                     value={userAnswer}
                     disabled={submitted}
                     onChange={(event) => onAnswerChange(answerKey, event.target.value)}

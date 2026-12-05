@@ -380,7 +380,7 @@ test("flexible Prepare scores first-letter definition answers individually", () 
   expect(validatePrepareParts(parts)).toBe(false);
 });
 
-test("flexible Prepare scores adjective formation and requires one extra word", () => {
+test("flexible Prepare scores word-bank completion with multiple extra words", () => {
   const adjectiveItems = [
     { questionText: "Doing exams every day for a month is very {1}.", correctAnswer: "stressful" },
     { questionText: "I like finding out about {1} events.", correctAnswer: "historical" },
@@ -396,8 +396,8 @@ test("flexible Prepare scores adjective formation and requires one extra word", 
         questionType: "word-bank-adjective-formation",
         preparePointsPerAnswer: 1,
         questions: [{
-          instruction: "Complete each sentence with the correct adjective form. There is one extra word.",
-          wordBank: ["history", "stress", "colour", "pain", "origin", "nature"],
+          instruction: "Complete each sentence with the correct form of a word in the bank. There are two extra words.",
+          wordBank: ["history", "stress", "colour", "pain", "origin", "nature", "music"],
           items: adjectiveItems,
         }],
       },
@@ -424,6 +424,8 @@ test("flexible Prepare scores adjective formation and requires one extra word", 
   expect(result.detailedResults["0-0-0-0"].questionNumber).toBe(1);
   expect(result.detailedResults["0-0-0-4"].questionNumber).toBe(5);
 
+  parts[0].sections[0].questions[0].wordBank.pop();
+  expect(validatePrepareParts(parts)).toBe(true);
   parts[0].sections[0].questions[0].wordBank.pop();
   expect(validatePrepareParts(parts)).toBe(false);
 });

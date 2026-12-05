@@ -259,7 +259,7 @@ test("definition completion counts each given-first-letter word as one scoring u
   expect(validateFlexiblePrepareReadingWritingParts(parts)).toBe("");
 });
 
-test("adjective formation uses one extra word and scores each item once", () => {
+test("word-bank completion allows multiple extra words and scores each item once", () => {
   const adjectiveType = getPrepareReadingWritingQuestionTypes().find(
     (type) => type.id === "word-bank-adjective-formation"
   );
@@ -271,12 +271,12 @@ test("adjective formation uses one extra word and scores each item once", () => 
   section.preparePointsPerAnswer = 1;
   section.questions = [JSON.parse(JSON.stringify(adjectiveType.defaultData))];
 
-  expect(getQuestionCountForSection(section)).toBe(5);
-  expect(countPrepareScoringUnitsForSection(section)).toBe(5);
-  expect(getPrepareTotalPoints(parts)).toBe(5);
+  expect(getQuestionCountForSection(section)).toBe(4);
+  expect(countPrepareScoringUnitsForSection(section)).toBe(4);
+  expect(getPrepareTotalPoints(parts)).toBe(4);
   expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toBe("");
 
-  section.questions[0].wordBank.pop();
+  section.questions[0].wordBank = section.questions[0].wordBank.slice(0, section.questions[0].items.length);
   expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toMatch(/từ thừa/i);
 });
 

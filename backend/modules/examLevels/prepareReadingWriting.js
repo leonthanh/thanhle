@@ -253,7 +253,7 @@ const validateFlexiblePrepareParts = (
         !Array.isArray(question?.wordBank) ||
         !Array.isArray(question?.items) ||
         !question.items.length ||
-        question.wordBank.length !== question.items.length + 1 ||
+        question.wordBank.length <= question.items.length ||
         question.wordBank.some((word) => !hasText(word)) ||
         question.items.some((item) => (
           (String(item?.questionText || "").match(/\{1\}/g) || []).length !== 1 ||

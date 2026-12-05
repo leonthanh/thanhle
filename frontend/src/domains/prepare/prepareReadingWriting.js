@@ -437,14 +437,14 @@ export const validateFlexiblePrepareReadingWritingParts = (
         !Array.isArray(question?.wordBank) ||
         !Array.isArray(question?.items) ||
         !question.items.length ||
-        question.wordBank.length !== question.items.length + 1 ||
+        question.wordBank.length <= question.items.length ||
         question.wordBank.some((word) => !String(word || "").trim()) ||
         question.items.some((item) => (
           (String(item?.questionText || "").match(/\{1\}/g) || []).length !== 1 ||
           !String(item?.questionText || "").replace(/<[^>]*>/g, "").trim() ||
           !String(item?.correctAnswer || "").split(/[|/]/).some((answer) => answer.trim())
         ))
-      ))) return `${label}: cần word bank có một từ thừa và mỗi câu có đúng một {1} cùng đáp án.`;
+      ))) return `${label}: cần word bank có ít nhất một từ thừa và mỗi câu có đúng một {1} cùng đáp án.`;
       if (["short-message", "story-writing"].includes(section.questionType)) continue;
       const pointsPerAnswer = Number(section.preparePointsPerAnswer);
       if (!Number.isFinite(pointsPerAnswer) || pointsPerAnswer <= 0) {

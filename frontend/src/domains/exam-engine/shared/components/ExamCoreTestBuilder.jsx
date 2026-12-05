@@ -2260,7 +2260,7 @@ const ExamCoreTestBuilder = ({
 
   const showMoversReadingSectionNav = !isMoversReading || (currentPart?.sections?.length || 0) > 1;
   const saveButtonLabel = isIncompletePrepareDraft
-    ? 'Lưu bản nháp'
+    ? (editId ? 'Cập nhật' : 'Lưu bản nháp')
     : editId
       ? 'Cập nhật đề'
       : 'Lưu đề';
