@@ -493,8 +493,10 @@ export const QUESTION_TYPES = {
     editor: 'SentenceTransformationEditor',
     defaultData: {
       originalSentence: '',
-      promptWord: '',
+      keyword: '',
+      targetSentence: '',
       correctAnswer: '',
+      wordLimit: '1-3',
     },
     supportedTests: ['ket-reading', 'pet-reading'],
   },
@@ -1556,6 +1558,9 @@ export const getPrepareReadingWritingQuestionTypes = () => {
     .map((questionType) => {
       if (questionType.id === 'inline-choice') {
         return { ...questionType, scopeLabel: 'PET-PP' };
+      }
+      if (questionType.id === 'sentence-transformation') {
+        return { ...questionType, scopeLabel: 'KET/PET-PP' };
       }
       if (questionType.id === 'story-writing') {
         return { ...questionType, scopeLabel: 'PET/General/PP' };

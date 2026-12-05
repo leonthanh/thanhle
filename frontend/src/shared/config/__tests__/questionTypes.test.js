@@ -16,4 +16,21 @@ describe('questionTypes config', () => {
       scopeLabel: 'PET-PP',
     });
   });
+
+  test('includes sentence transformation in Prepare with its PP label and defaults', () => {
+    const sentenceTransformation = getPrepareReadingWritingQuestionTypes()
+      .find((type) => type.id === 'sentence-transformation');
+
+    expect(sentenceTransformation).toMatchObject({
+      id: 'sentence-transformation',
+      scopeLabel: 'KET/PET-PP',
+      defaultData: {
+        originalSentence: '',
+        keyword: '',
+        targetSentence: '',
+        correctAnswer: '',
+        wordLimit: '1-3',
+      },
+    });
+  });
 });

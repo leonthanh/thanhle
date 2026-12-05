@@ -130,6 +130,49 @@ test("flexible Prepare supports and scores inline-choice blanks", () => {
   });
 });
 
+test("flexible Prepare validates and scores sentence-transformation answers", () => {
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    title: "Grammar",
+    sections: [
+      {
+        questionType: "sentence-transformation",
+        preparePointsPerAnswer: 1,
+        questions: [{
+          originalSentence: "Harry's bicycle is faster than mine.",
+          targetSentence: "My bike ___ as Harry's.",
+          correctAnswer: "is slower than/isn't as fast",
+          wordLimit: "1-3",
+        }],
+      },
+      {
+        questionType: "fill",
+        preparePointsPerAnswer: 1,
+        questions: Array.from({ length: 49 }, () => ({
+          questionText: "Question",
+          correctAnswer: "yes",
+        })),
+      },
+    ],
+  }];
+  const answers = { "0-0-0": "isn't as fast" };
+  for (let index = 0; index < 49; index += 1) answers[`0-1-${index}`] = "yes";
+
+  expect(validatePrepareParts(parts)).toBe(true);
+  expect(countTotalQuestionsFromParts(parts)).toBe(50);
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, answers);
+  expect(result.total).toBe(50);
+  expect(result.score).toBe(50);
+  expect(result.detailedResults["0-0-0"]).toMatchObject({
+    isCorrect: true,
+    correctAnswer: "is slower than/isn't as fast",
+  });
+
+  parts[0].sections[0].questions[0].correctAnswer = "is much slower than";
+  expect(validatePrepareParts(parts)).toBe(false);
+  expect(validatePrepareParts(parts, { allowIncompleteContent: true })).toBe(true);
+});
+
 test("flexible Prepare applies section weights and partial blank points", () => {
   const parts = [{
     examFormat: "prepare-reading-writing-v2",

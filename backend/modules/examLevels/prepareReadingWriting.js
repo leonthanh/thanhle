@@ -40,6 +40,24 @@ const hasText = (value) => Boolean(String(value || "").replace(/<[^>]*>/g, "").t
 const hasTwoBlankMarkers = (value) =>
   (String(value || "").match(/\{1\}/g) || []).length === 1 &&
   (String(value || "").match(/\{2\}/g) || []).length === 1;
+const isValidSentenceTransformation = (question) => {
+  const wordLimit = String(question?.wordLimit || "1-3");
+  const wordRanges = { "1": [1, 1], "1-2": [1, 2], "1-3": [1, 3] };
+  const wordRange = wordRanges[wordLimit];
+  const answers = Array.isArray(question?.correctAnswer)
+    ? question.correctAnswer
+    : String(question?.correctAnswer || "").split(/[|/]/);
+  if (!wordRange) return false;
+  const [minWords, maxWords] = wordRange;
+
+  return hasText(question?.originalSentence) &&
+    (String(question?.targetSentence || "").match(/[_…]+/g) || []).length === 1 &&
+    answers.some(hasText) &&
+    answers.every((answer) => {
+      const answerWords = String(answer || "").trim().split(/\s+/).length;
+      return hasText(answer) && answerWords >= minWords && answerWords <= maxWords;
+    });
+};
 
 const validateLegacyPrepareParts = (parts) => {
   const sections = parts?.[0]?.sections;
@@ -112,6 +130,8 @@ const validateFlexiblePrepareParts = (
         !hasText(question?.instructions) &&
         !hasText(question?.story)
       ))) return false;
+      if (section.questionType === "sentence-transformation" && !allowIncompleteContent &&
+          section.questions.some((question) => !isValidSentenceTransformation(question))) return false;
       if (section.questionType === "word-bank-completion" && section.questions.some((question) => (
         !Array.isArray(question?.wordBanks) ||
         question.wordBanks.length !== 2 ||

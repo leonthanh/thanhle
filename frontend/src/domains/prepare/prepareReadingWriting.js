@@ -39,6 +39,25 @@ export const isFlexiblePrepareReadingWriting = (parts) =>
 export const isAnyPrepareReadingWritingFormat = (parts) =>
   isPrepareReadingWriting(parts) || isFlexiblePrepareReadingWriting(parts);
 
+const isValidPrepareSentenceTransformation = (question) => {
+  const wordLimit = String(question?.wordLimit || "1-3");
+  const wordRanges = { "1": [1, 1], "1-2": [1, 2], "1-3": [1, 3] };
+  const wordRange = wordRanges[wordLimit];
+  const answers = Array.isArray(question?.correctAnswer)
+    ? question.correctAnswer
+    : String(question?.correctAnswer || "").split(/[|/]/);
+  if (!wordRange) return false;
+  const [minWords, maxWords] = wordRange;
+
+  return String(question?.originalSentence || "").replace(/<[^>]*>/g, "").trim() &&
+    (String(question?.targetSentence || "").match(/[_…]+/g) || []).length === 1 &&
+    answers.some((answer) => String(answer || "").trim()) &&
+    answers.every((answer) => {
+      const answerWords = String(answer || "").trim().split(/\s+/).length;
+      return String(answer || "").trim() && answerWords >= minWords && answerWords <= maxWords;
+    });
+};
+
 export const countPrepareScoringUnitsForSection = (section) =>
   (section?.questions || []).reduce((total, question) => {
     const singleQuestionSection = { ...section, questions: [question] };
@@ -282,6 +301,10 @@ export const validateFlexiblePrepareReadingWritingParts = (
         String(question?.instructions || "").replace(/<[^>]*>/g, "").trim() ||
         String(question?.story || "").replace(/<[^>]*>/g, "").trim()
       ))) return `${label}: nhập hướng dẫn hoặc nội dung cho đề Writing.`;
+      if (section.questionType === "sentence-transformation" && !allowIncompleteContent &&
+          section.questions.some((question) => !isValidPrepareSentenceTransformation(question))) {
+        return `${label}: mỗi câu cần câu gốc, đúng một chỗ trống và đáp án phù hợp giới hạn tối đa 3 từ.`;
+      }
       if (section.questionType === "word-bank-completion" && section.questions.some((question) => (
         !Array.isArray(question?.wordBanks) ||
         question.wordBanks.length !== 2 ||

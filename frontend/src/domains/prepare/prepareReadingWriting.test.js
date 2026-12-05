@@ -82,6 +82,36 @@ test("Prepare story-writing accepts the title, instructions, and source text fro
     .toMatch(/hướng dẫn hoặc nội dung/i);
 });
 
+test("Prepare sentence transformation requires one blank and answers within its word limit", () => {
+  const parts = createFlexiblePrepareParts();
+  parts[0].sections[0] = {
+    sectionTitle: "Sentence transformation",
+    questionType: "sentence-transformation",
+    preparePointsPerAnswer: 1,
+    questions: [{
+      originalSentence: "Harry's bicycle is faster than mine.",
+      targetSentence: "My bike ___ Harry's.",
+      correctAnswer: "is slower than",
+      wordLimit: "1-3",
+    }],
+  };
+  parts[0].sections.push({
+    sectionTitle: "Other questions",
+    questionType: "fill",
+    preparePointsPerAnswer: 1,
+    questions: Array.from({ length: 49 }, () => ({ questionText: "Question", correctAnswer: "yes" })),
+  });
+
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toBe("");
+  parts[0].sections[0].questions[0].correctAnswer = "is much slower than";
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toMatch(/tối đa 3 từ/i);
+  expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteContent: true })).toBe("");
+
+  parts[0].sections[0].questions[0].correctAnswer = "is slower than";
+  parts[0].sections[0].questions[0].targetSentence = "My bike is Harry's.";
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toMatch(/đúng một chỗ trống/i);
+});
+
 test("flexible Prepare weights answer units to 50 and keeps writing separate", () => {
   const parts = createFlexiblePrepareParts();
   parts[0].sections[0].questions = Array.from({ length: 50 }, () => ({
