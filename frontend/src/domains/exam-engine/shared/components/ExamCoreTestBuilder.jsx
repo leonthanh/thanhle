@@ -3638,26 +3638,30 @@ const ExamCoreTestBuilder = ({
                         </p>
                       </>
                     )}
-                    <PrepareListeningSectionScoreNoteInput
-                      id="prepare-reading-writing-section-score-note"
-                      scoreNote={currentSection.scoreNote}
-                      placeholder="___/5 (1 point per answer)"
-                      onChange={(scoreNote) => {
-                        updateParts((previous) => previous.map((part, partIndex) => (
-                          partIndex !== selectedPartIndex
-                            ? part
-                            : {
-                                ...part,
-                                sections: part.sections.map((section, sectionIndex) => (
-                                  sectionIndex === selectedSectionIndex
-                                    ? { ...section, scoreNote }
-                                    : section
-                                )),
-                              }
-                        )));
-                      }}
-                    />
-                    <PrepareSectionScoreNotePreview scoreNote={currentSection.scoreNote} />
+                    {currentSection.questionType !== 'word-bank-adjective-formation' && (
+                      <>
+                        <PrepareListeningSectionScoreNoteInput
+                          id="prepare-reading-writing-section-score-note"
+                          scoreNote={currentSection.scoreNote}
+                          placeholder="___/5 (1 point per answer)"
+                          onChange={(scoreNote) => {
+                            updateParts((previous) => previous.map((part, partIndex) => (
+                              partIndex !== selectedPartIndex
+                                ? part
+                                : {
+                                    ...part,
+                                    sections: part.sections.map((section, sectionIndex) => (
+                                      sectionIndex === selectedSectionIndex
+                                        ? { ...section, scoreNote }
+                                        : section
+                                    )),
+                                  }
+                            )));
+                          }}
+                        />
+                        <PrepareSectionScoreNotePreview scoreNote={currentSection.scoreNote} />
+                      </>
+                    )}
                   </div>
                 )}
 

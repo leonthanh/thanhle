@@ -4740,7 +4740,9 @@ const ExamCoreReadingRuntimePage = ({
       )}
       </div>
 
-      {isFlexiblePrepareReadingWriting && isLastQuestionInCurrentSection && (
+      {isFlexiblePrepareReadingWriting &&
+        currentQuestion?.section?.questionType !== 'word-bank-adjective-formation' &&
+        isLastQuestionInCurrentSection && (
         <div style={{ width: "100%", maxWidth: 960, margin: "0 auto", padding: "0 16px" }}>
           <PrepareSectionScoreNoteFooter
             scoreNote={currentQuestion?.section?.scoreNote}
