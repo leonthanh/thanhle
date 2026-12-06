@@ -918,3 +918,31 @@ test("Prepare story-writing validates editor prompt fields", () => {
   parts[0].sections[0].questions[0].story = "";
   expect(validatePrepareParts(parts, { allowIncompleteScoring: true })).toBe(false);
 });
+
+test("Prepare writing accepts custom rubric criteria totaling ten points", () => {
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    title: "Part 4",
+    sections: [{
+      sectionTitle: "Writing",
+      questionType: "short-message",
+      preparePointsPerAnswer: 1,
+      questions: [{
+        situation: "Write a response",
+        writingRubric: [
+          { criterion: "Task Achievement", points: 4 },
+          { criterion: "Grammar", points: 3 },
+          { criterion: "Vocabulary", points: 3 },
+        ],
+      }],
+    }],
+  }];
+
+  expect(validatePrepareParts(parts, { allowIncompleteScoring: true })).toBe(true);
+  parts[0].sections[0].questions[0].writingRubric[0].points = 5;
+  expect(validatePrepareParts(parts, { allowIncompleteScoring: true })).toBe(false);
+  expect(validatePrepareParts(parts, {
+    allowIncompleteScoring: true,
+    allowIncompleteContent: true,
+  })).toBe(true);
+});

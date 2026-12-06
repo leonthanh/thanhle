@@ -3435,7 +3435,7 @@ const ExamCoreReadingRuntimePage = ({
                                     ).map((criterion) => (
                                       <tr key={criterion.criterion}>
                                         <td style={{ padding: '4px 6px', borderBottom: '1px solid #e2e8f0' }}>{criterion.criterion}</td>
-                                        <td style={{ padding: '4px 6px', borderBottom: '1px solid #e2e8f0', textAlign: 'right' }}>{criterion.points}/2.5</td>
+                                        <td style={{ padding: '4px 6px', borderBottom: '1px solid #e2e8f0', textAlign: 'right' }}>____/{criterion.points}</td>
                                       </tr>
                                     ))}
                                   </tbody>

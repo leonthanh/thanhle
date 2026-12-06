@@ -63,6 +63,12 @@ const isValidPrepareSentenceTransformation = (question) => {
     });
 };
 
+const isValidPrepareWritingRubric = (rubric) =>
+  Array.isArray(rubric) &&
+  rubric.length > 0 &&
+  rubric.every((item) => String(item?.criterion || "").trim() && Number.isFinite(Number(item?.points)) && Number(item.points) > 0) &&
+  Math.abs(rubric.reduce((sum, item) => sum + Number(item.points), 0) - 10) < 0.001;
+
 export const countPrepareScoringUnitsForSection = (section) =>
   (section?.questions || []).reduce((total, question) => {
     const singleQuestionSection = { ...section, questions: [question] };
@@ -313,6 +319,12 @@ export const validateFlexiblePrepareReadingWritingParts = (
         String(question?.instructions || "").replace(/<[^>]*>/g, "").trim() ||
         String(question?.story || "").replace(/<[^>]*>/g, "").trim()
       ))) return `${label}: nhập hướng dẫn hoặc nội dung cho đề Writing.`;
+      if (["short-message", "story-writing"].includes(section.questionType) && !allowIncompleteContent &&
+          section.questions.some((question) => !isValidPrepareWritingRubric(
+            Array.isArray(question?.writingRubric) && question.writingRubric.length
+              ? question.writingRubric
+              : PREPARE_WRITING_RUBRIC
+          ))) return `${label}: rubric Writing cần có tên cho từng tiêu chí và tổng điểm bằng 10.`;
       if (section.questionType === "picture-vocabulary-fill" && !allowIncompleteContent &&
           section.questions.some((question) => (
             !String(question?.instruction || "").trim() ||

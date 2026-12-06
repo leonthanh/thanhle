@@ -195,6 +195,27 @@ test("Prepare Writing starts with the editable letter prompt and its separate 10
   ]);
 });
 
+test("Prepare Writing accepts custom rubric criteria totaling ten points and rejects other totals", () => {
+  const parts = createFlexiblePrepareParts();
+  const writingSection = {
+    sectionTitle: "Writing",
+    questionType: "short-message",
+    questions: [{
+      situation: "Write a response",
+      writingRubric: [
+        { criterion: "Task Achievement", points: 4 },
+        { criterion: "Grammar", points: 3 },
+        { criterion: "Vocabulary", points: 3 },
+      ],
+    }],
+  };
+  parts[0].sections.push(writingSection);
+
+  expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toBe("");
+  writingSection.questions[0].writingRubric[0].points = 5;
+  expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toMatch(/rubric Writing/i);
+});
+
 test("two-word-bank completion is reusable and counts each blank as a scoring unit", () => {
   const wordBankType = getPrepareReadingWritingQuestionTypes().find((type) => type.id === "word-bank-completion");
   expect(wordBankType).toBeTruthy();

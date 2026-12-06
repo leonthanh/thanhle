@@ -6,6 +6,7 @@ import { hostPath } from "../../../utils/api";
 import InlineIcon from "../../InlineIcon.jsx";
 import GATEWAY_WRITING_RUBRIC from "../../../config/gatewayWritingRubric";
 import PREPARE_WRITING_RUBRIC from "../../../config/prepareWritingRubric";
+import PrepareWritingRubricEditor from "./PrepareWritingRubricEditor";
 
 const normalizeSituationHtml = (source = '') => {
   const html = String(source || '').trim();
@@ -342,6 +343,13 @@ const ShortMessageEditor = ({
         )}
       </div>}
 
+      {isPrepareWriting && (
+        <PrepareWritingRubricEditor
+          rubric={question.writingRubric}
+          onChange={(writingRubric) => onChange('writingRubric', writingRubric)}
+        />
+      )}
+
       {/* Preview */}
       {(normalizedSituationValue || resolvedMediaUrls.length > 0) && (
         <div style={{
@@ -406,7 +414,7 @@ const ShortMessageEditor = ({
                           {writingRubric.map((criterion) => (
                             <tr key={criterion.criterion}>
                               <td style={{ padding: "4px 6px", borderBottom: "1px solid #e2e8f0" }}>{criterion.criterion}</td>
-                              <td style={{ padding: "4px 6px", borderBottom: "1px solid #e2e8f0", textAlign: "right" }}>{criterion.points}/2.5</td>
+                              <td style={{ padding: "4px 6px", borderBottom: "1px solid #e2e8f0", textAlign: "right" }}>____/{criterion.points}</td>
                             </tr>
                           ))}
                         </tbody>

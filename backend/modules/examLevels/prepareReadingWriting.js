@@ -38,6 +38,11 @@ const isLegacyPrepareFormat = (parts) => Array.isArray(parts) && parts[0]?.examF
 const isFlexiblePrepareFormat = (parts) => Array.isArray(parts) && parts[0]?.examFormat === FLEXIBLE_FORMAT;
 const isPrepareFormat = (parts) => isLegacyPrepareFormat(parts) || isFlexiblePrepareFormat(parts);
 const hasText = (value) => Boolean(String(value || "").replace(/<[^>]*>/g, "").trim());
+const isValidWritingRubric = (rubric) =>
+  Array.isArray(rubric) &&
+  rubric.length > 0 &&
+  rubric.every((item) => item && hasText(item.criterion) && Number.isFinite(Number(item.points)) && Number(item.points) > 0) &&
+  Math.abs(rubric.reduce((sum, item) => sum + Number(item.points), 0) - 10) < 0.001;
 const hasTwoBlankMarkers = (value) =>
   (String(value || "").match(/\{1\}/g) || []).length === 1 &&
   (String(value || "").match(/\{2\}/g) || []).length === 1;
@@ -131,6 +136,12 @@ const validateFlexiblePrepareParts = (
         !hasText(question?.instructions) &&
         !hasText(question?.story)
       ))) return false;
+      if (["short-message", "story-writing"].includes(section.questionType) && !allowIncompleteContent &&
+          section.questions.some((question) => !isValidWritingRubric(
+            Array.isArray(question?.writingRubric) && question.writingRubric.length
+              ? question.writingRubric
+              : WRITING_RUBRIC.map((criterion) => ({ criterion, points: 2.5 }))
+          ))) return false;
       if (section.questionType === "picture-vocabulary-fill" && !allowIncompleteContent &&
           section.questions.some((question) => (
             !hasText(question?.instruction) ||
