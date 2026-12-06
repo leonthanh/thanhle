@@ -2,13 +2,28 @@ import { isAnswerAccepted } from '../../shared/utils/questionAnswerMatching';
 
 const isQuestionNumber = (value) => Number.isInteger(Number(value)) && Number(value) > 0;
 
-export const getPrepareQuestionSummaryStatuses = (parts, answers, detailedResults) => {
+export const getPrepareQuestionSummaryStatuses = (
+  parts,
+  answers,
+  detailedResults,
+  questionNumberMap = {}
+) => {
   const statuses = new Map();
+  const getQuestionNumber = (answerKey) => {
+    const mappedNumber = questionNumberMap?.[answerKey];
+    return isQuestionNumber(mappedNumber)
+      ? Number(mappedNumber)
+      : detailedResults?.[answerKey]?.questionNumber;
+  };
 
   (parts || []).forEach((part, partIndex) => {
     (part.sections || []).forEach((section, sectionIndex) => {
       const questionType = section.questionType || section.questions?.[0]?.questionType;
-      if (!['conditional-sentence-completion', 'reported-speech-transformation'].includes(questionType)) {
+      if (![
+        'conditional-sentence-completion',
+        'reported-speech-transformation',
+        'word-bank-adjective-formation',
+      ].includes(questionType)) {
         return;
       }
 
@@ -22,7 +37,7 @@ export const getPrepareQuestionSummaryStatuses = (parts, answers, detailedResult
               `${partIndex}-${sectionIndex}-${questionIndex}-${itemIndex}-${blankIndex}`
             ));
             const questionNumber = blankKeys
-              .map((key) => detailedResults?.[key]?.questionNumber)
+              .map(getQuestionNumber)
               .find(isQuestionNumber);
             if (!isQuestionNumber(questionNumber)) return;
 
@@ -36,7 +51,7 @@ export const getPrepareQuestionSummaryStatuses = (parts, answers, detailedResult
           }
 
           const answerKey = `${partIndex}-${sectionIndex}-${questionIndex}-${itemIndex}`;
-          const questionNumber = detailedResults?.[answerKey]?.questionNumber;
+          const questionNumber = getQuestionNumber(answerKey);
           if (!isQuestionNumber(questionNumber)) return;
           statuses.set(
             Number(questionNumber),

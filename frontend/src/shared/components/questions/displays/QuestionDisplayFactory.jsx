@@ -44,12 +44,14 @@ const QuestionDisplayFactory = ({
   testType,
   examType,
   questionIndex = 0,
+  answerKey,
   gatewayMetadata = null,
   sectionQuestionCount = 1,
   gatewayQuestionNumbers = false,
   gatewayOptionBadges = false,
   inlineFillInput = false,
   showScoreNote = true,
+  isPrepare = false,
 }) => {
   const singleQuestion = section?.questions?.[0] || {};
   const baseKey = `${section?.id || 'section'}-${questionIndex}`;
@@ -559,6 +561,7 @@ const QuestionDisplayFactory = ({
           section={section}
           startingNumber={startingNumber}
           answerKeyPrefix={section?.id}
+          answerKey={answerKey}
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
@@ -663,6 +666,7 @@ const QuestionDisplayFactory = ({
           answers={answers}
           submitted={submitted}
           showScoreNote={showScoreNote}
+          isPrepare={isPrepare}
         />
       );
 
@@ -674,6 +678,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          isPrepare={isPrepare}
         />
       );
 

@@ -4751,7 +4751,14 @@ const ExamCoreReadingRuntimePage = ({
 
                   {/* Question Content */}
                   <div className="pr-4 sm:pr-12">
-                    {!isGatewayOpenQuestionSection && !isPrepareSentenceTransformationSection && (
+                    {!isGatewayOpenQuestionSection
+                      && !isPrepareSentenceTransformationSection
+                      && !(
+                        isFlexiblePrepareReadingWriting
+                        && ['picture-vocabulary-fill', 'word-bank-adjective-formation'].includes(
+                          currentQuestion.section.questionType
+                        )
+                      ) && (
                       <span className="cambridge-question-number">
                         {currentQuestion.questionNumber}
                       </span>
@@ -4777,6 +4784,7 @@ const ExamCoreReadingRuntimePage = ({
                       onAnswerChange={handleAnswerChange}
                       answers={answers}
                       submitted={submitted}
+                      answerKey={isPrepareSentenceTransformationSection ? currentQuestion.key : undefined}
                       singleQuestionMode={true}
                       questionIndex={currentQuestion.questionIndex}
                       examType={examType}
@@ -4784,6 +4792,7 @@ const ExamCoreReadingRuntimePage = ({
                       gatewayQuestionNumbers={isGatewayReadingWriting}
                       gatewayMetadata={currentQuestion.section.questions?.[0] || {}}
                       sectionQuestionCount={currentQuestion.section.questions?.length || 1}
+                      isPrepare={isFlexiblePrepareReadingWriting}
                       inlineFillInput={
                         isFlexiblePrepareReadingWriting
                         && currentQuestion.section.questionType === 'fill'

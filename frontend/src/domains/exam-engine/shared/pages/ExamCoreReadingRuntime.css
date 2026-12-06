@@ -2304,6 +2304,26 @@ body.dark-mode .cambridge-question-wrapper > div > div > div[style*="background"
   background-color: #c2410c !important;
 }
 
+.prepare-question-number-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--review-question-badge-background, #ea580c);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.cambridge-test-container--prepare .prepare-question-number-badge {
+  background: #c2410c;
+}
+
 .cambridge-test-container--prepare .cambridge-prepare-inline-choice-scroll {
   display: flex;
   flex-direction: column;

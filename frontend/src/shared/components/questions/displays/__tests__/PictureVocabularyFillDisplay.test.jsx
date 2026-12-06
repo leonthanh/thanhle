@@ -49,3 +49,16 @@ test("renders example and image answer fields and scores submitted answers", () 
   );
   expect(screen.getByText("Correct answer:")).toHaveTextContent("do boxing");
 });
+
+test("renders Prepare question numbers as badges", () => {
+  render(
+    <PictureVocabularyFillDisplay
+      section={{ questions: [{ items: [{ correctAnswer: "go skiing" }] }] }}
+      startingNumber={25}
+      onAnswerChange={jest.fn()}
+      isPrepare
+    />
+  );
+
+  expect(screen.getByText("25")).toHaveClass("prepare-question-number-badge");
+});

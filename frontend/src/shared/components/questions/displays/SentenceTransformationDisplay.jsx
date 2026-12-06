@@ -11,6 +11,7 @@ const SentenceTransformationDisplay = ({
   answers,
   submitted,
   answerKeyPrefix,
+  answerKey,
 }) => {
   const questionData = section?.questions?.[0] || section || {};
   const originalSentence = questionData.originalSentence || '';
@@ -20,7 +21,7 @@ const SentenceTransformationDisplay = ({
   const hint = questionData.hint || '';
   const correctAnswer = questionData.correctAnswer || '';
   const resolvedKeyPrefix = answerKeyPrefix || section?.id || 'sentence-transform';
-  const questionKey = `${resolvedKeyPrefix}-0`;
+  const questionKey = answerKey || `${resolvedKeyPrefix}-0`;
   const userAnswer = answers[questionKey] || '';
 
   const normalize = (value) => String(value || '').trim().toLowerCase();

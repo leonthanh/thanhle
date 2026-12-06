@@ -21,6 +21,7 @@ const PictureVocabularyFillDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const items = Array.isArray(question.items) ? question.items : [];
@@ -54,7 +55,11 @@ const PictureVocabularyFillDisplay = ({
 
           return (
             <article key={index} id={`question-${number}`} style={styles.card}>
-              <div style={styles.number}>{number}.</div>
+              {isPrepare ? (
+                <span className="prepare-question-number-badge">{number}</span>
+              ) : (
+                <div style={styles.number}>{number}.</div>
+              )}
               {resolveImageUrl(item.imageUrl) ? (
                 <img
                   src={resolveImageUrl(item.imageUrl)}
@@ -97,7 +102,7 @@ const styles = {
   instruction: { margin: "0 0 16px", color: "#1f2937", fontWeight: 700, lineHeight: 1.6 },
   example: { display: "flex", alignItems: "center", gap: 10, marginBottom: 18, padding: "10px 12px", border: "1px solid #fde68a", borderRadius: 8, background: "#fffbeb", color: "#374151" },
   exampleImage: { width: 110, height: 80, objectFit: "contain", borderRadius: 6, background: "#fff" },
-  grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14 },
+  grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 },
   card: { position: "relative", display: "flex", flexDirection: "column", alignItems: "stretch", gap: 8, padding: 10, border: "1px solid #e2e8f0", borderRadius: 9, background: "#fff" },
   number: { color: "#1f2937", fontWeight: 700 },
   image: { width: "100%", height: 145, objectFit: "contain", borderRadius: 6, background: "#f8fafc" },

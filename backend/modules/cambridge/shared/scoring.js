@@ -225,7 +225,7 @@ const getQuestionCount = (question, sectionType) => {
   if (sectionType === 'reading-open-questions' && Array.isArray(q.items)) return q.items.length;
   if (sectionType === 'word-bank-completion' && Array.isArray(q.items)) return q.items.length;
   if (sectionType === 'conditional-sentence-completion' && Array.isArray(q.items)) return q.items.length;
-  if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(sectionType) && Array.isArray(q.items)) return q.items.length;
+  if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(sectionType) && Array.isArray(q.items)) return q.items.length;
   if (sectionType === 'draw-lines' && Array.isArray(q.leftItems)) {
     return q.leftItems.slice(1).filter((n) => String(n || '').trim()).length;
   }

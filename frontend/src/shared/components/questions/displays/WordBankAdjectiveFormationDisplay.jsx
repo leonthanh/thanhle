@@ -19,6 +19,7 @@ const WordBankAdjectiveFormationDisplay = ({
   answers = {},
   submitted = false,
   showScoreNote = true,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const wordBank = Array.isArray(question.wordBank) ? question.wordBank : [];
@@ -50,7 +51,11 @@ const WordBankAdjectiveFormationDisplay = ({
               tabIndex={-1}
               style={styles.item}
             >
-              <strong>{questionNumber}.</strong>{' '}
+              {isPrepare ? (
+                <span className="prepare-question-number-badge">{questionNumber}</span>
+              ) : (
+                <strong>{questionNumber}.</strong>
+              )}{' '}
               {renderSentence(item.questionText || '', (key) => (
                 <React.Fragment key={key}>
                   <input

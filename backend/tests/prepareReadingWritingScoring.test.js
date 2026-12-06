@@ -56,6 +56,55 @@ test("Prepare scores 50 questions and leaves W for manual grading", () => {
   expect(result.detailedResults["0-9-0-4"].questionNumber).toBe(50);
 });
 
+test("flexible Prepare keeps question numbers unique after picture vocabulary items", () => {
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    sections: [
+      {
+        questionType: "inline-choice",
+        questions: [{ blanks: Array.from({ length: 5 }, () => ({ correctAnswer: "A" })) }],
+      },
+      {
+        questionType: "sentence-transformation",
+        questions: Array.from({ length: 10 }, () => ({ correctAnswer: "answer" })),
+      },
+      {
+        questionType: "fill",
+        questions: Array.from({ length: 4 }, () => ({ correctAnswer: "answer" })),
+      },
+      {
+        questionType: "fill",
+        questions: Array.from({ length: 5 }, () => ({ correctAnswer: "answer" })),
+      },
+      {
+        questionType: "picture-vocabulary-fill",
+        questions: [{ items: Array.from({ length: 6 }, () => ({ correctAnswer: "answer" })) }],
+      },
+      {
+        questionType: "word-bank-adjective-formation",
+        questions: [{ items: Array.from({ length: 4 }, () => ({ correctAnswer: "answer" })) }],
+      },
+      {
+        questionType: "inline-choice",
+        questions: [{ blanks: Array.from({ length: 6 }, () => ({ correctAnswer: "A" })) }],
+      },
+      {
+        questionType: "long-text-mc",
+        questions: [{ questions: Array.from({ length: 5 }, () => ({ correctAnswer: "A" })) }],
+      },
+    ],
+  }];
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, {});
+
+  expect(result.detailedResults["0-0-0-0"].questionNumber).toBeUndefined();
+  expect(result.detailedResults["0-4-0-0"].questionNumber).toBe(25);
+  expect(result.detailedResults["0-4-0-5"].questionNumber).toBe(30);
+  expect(result.detailedResults["0-5-0-0"].questionNumber).toBe(31);
+  expect(result.detailedResults["0-5-0-3"].questionNumber).toBe(34);
+  expect(result.detailedResults["0-7-0-0"].questionNumber).toBe(41);
+  expect(result.detailedResults["0-7-0-4"].questionNumber).toBe(45);
+});
+
 test.each([
   [null, null, 0],
   ["one", null, 0.5],

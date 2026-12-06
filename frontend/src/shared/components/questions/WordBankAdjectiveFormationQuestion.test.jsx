@@ -51,3 +51,17 @@ test('student answers use Prepare item keys and show submitted feedback', () => 
   expect(screen.getAllByText('shoplifting').length).toBeGreaterThan(0);
   expect(screen.getAllByLabelText('Question 6, word bank answer')[1].disabled).toBe(true);
 });
+
+test('renders Prepare question numbers as badges', () => {
+  render(
+    <WordBankAdjectiveFormationDisplay
+      section={{ id: '0-1-0', questions: [question] }}
+      startingNumber={31}
+      onAnswerChange={jest.fn()}
+      answers={{}}
+      isPrepare
+    />
+  );
+
+  expect(screen.getByText('31', { exact: true })).toHaveClass('prepare-question-number-badge');
+});
