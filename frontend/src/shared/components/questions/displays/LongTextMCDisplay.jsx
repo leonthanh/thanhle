@@ -54,10 +54,17 @@ const LongTextMCDisplay = ({
   startingNumber,
   onAnswerChange,
   answers,
-  submitted 
+  submitted,
+  isPrepare = false,
 }) => {
   const { passage, questions = [] } = section;
   const sanitizedPassage = sanitizePassageHtml(passage);
+  const questionNumberStyle = isPrepare
+    ? { ...styles.questionNumber, backgroundColor: '#ea580c' }
+    : styles.questionNumber;
+  const optionLetterStyle = isPrepare
+    ? { ...styles.optionLetter, backgroundColor: '#ea580c' }
+    : styles.optionLetter;
 
   return (
     <div style={styles.container}>
@@ -123,7 +130,7 @@ const LongTextMCDisplay = ({
               >
               {/* Question Header */}
               <div style={styles.questionHeader}>
-                <div style={styles.questionNumber}>{questionNumber}</div>
+                <div style={questionNumberStyle}>{questionNumber}</div>
                 <div style={styles.questionText}>{questionText}</div>
                 {resultStatus && (
                   <span
@@ -168,7 +175,7 @@ const LongTextMCDisplay = ({
                         disabled={submitted}
                         style={styles.radioInput}
                       />
-                      {!isTrueFalse && <span style={styles.optionLetter}>{optionLabel}</span>}
+                      {!isTrueFalse && <span style={optionLetterStyle}>{optionLabel}</span>}
                       <span style={styles.optionText}>
                         {isTrueFalse ? `${optionLabel} (${option.text})` : option.text}
                       </span>

@@ -1,0 +1,168 @@
+/* ===== Build a Monster - Body Parts (chuyển từ file HTML của giáo viên). Cỡ chữ/nút tính theo khung game (cqmin). ===== */
+.mon {
+  --mon-purple: #9b5de5;
+  --mon-dark: #5b2a9e;
+  --mon-ink: #2d1b69;
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  width: min(1240px, 100%);
+  height: clamp(560px, calc(100vh - 170px), 900px);
+  margin: 0 auto;
+  overflow: clip;
+  border-radius: 26px;
+  color: var(--mon-ink);
+  font-family: "Baloo 2", "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 700;
+  user-select: none;
+  touch-action: manipulation;
+  background: linear-gradient(#aee4ff 0%, #dff5ff 58%, #b9ec9a 58.1%, #94d974 100%);
+  box-shadow: 0 18px 40px -18px rgba(30, 27, 75, 0.45);
+}
+.mon.is-fullscreen { width: 100%; height: 100%; border-radius: 0; }
+.mon,
+.mon *,
+.mon *::before,
+.mon *::after { box-sizing: border-box; }
+.mon button { font-family: inherit; font-weight: inherit; cursor: pointer; }
+.mon button:focus-visible { outline: 4px solid #ff8c1a; outline-offset: 3px; }
+
+.mon-cloud { position: absolute; z-index: 0; background: #fff; border-radius: 60px; opacity: 0.9; animation: mon-drift 60s linear infinite; pointer-events: none; }
+.mon-cloud::before, .mon-cloud::after { content: ""; position: absolute; background: #fff; border-radius: 50%; }
+.mon-cloud::before { width: 55%; height: 160%; left: 15%; top: -70%; }
+.mon-cloud::after { width: 40%; height: 130%; right: 12%; top: -45%; }
+.mon-cloud--1 { width: 150px; height: 44px; top: 8%; left: -200px; }
+.mon-cloud--2 { width: 110px; height: 34px; top: 20%; left: -200px; animation-duration: 85s; animation-delay: -30s; }
+@keyframes mon-drift { to { transform: translateX(calc(100cqw + 400px)); } }
+
+.mon-screen { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; }
+.mon-screen.is-center { align-items: center; justify-content: center; gap: 2.5cqh; }
+
+/* tiêu đề cầu vồng */
+.mon-title { font-size: clamp(36px, 9cqmin, 110px); line-height: 1; text-align: center; letter-spacing: 2px; }
+.mon-title.is-small { font-size: clamp(30px, 7cqmin, 80px); }
+.mon-title span { display: inline-block; animation: mon-hop 1.8s ease-in-out infinite; -webkit-text-stroke: 10px #fff; paint-order: stroke fill; text-shadow: 0 6px 0 rgba(0, 0, 0, 0.12); }
+.mon-title .mon-title__gap { width: 0.35em; -webkit-text-stroke: 0; animation: none; }
+@keyframes mon-hop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-0.14em); } }
+
+.mon-mascot { display: block; object-fit: contain; pointer-events: none; filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.1)); }
+.mon-hero { width: min(52cqmin, 380px); height: min(52cqmin, 380px); }
+.mon-hero .mon-mascot { width: 100%; height: 100%; animation: mon-bob 2.8s ease-in-out infinite; transform-origin: 50% 100%; }
+.mon-menu-mascot { width: clamp(70px, 14cqmin, 150px); height: clamp(80px, 16cqmin, 170px); }
+.mon-menu-top { display: flex; align-items: center; gap: 2cqmin; }
+
+/* nút lớn */
+.mon-mega { display: inline-flex; align-items: center; gap: 0.3em; border: 0; border-radius: 999px; padding: 0.3em 1.4em; background: #5cc45e; color: #fff; font-size: clamp(28px, 6cqmin, 64px); box-shadow: 0 10px 0 #38972f; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); transition: transform 0.08s; }
+.mon-mega:active { transform: translateY(8px); box-shadow: 0 2px 0 #38972f; }
+.mon-mega.is-blue { background: #3ab4f2; box-shadow: 0 10px 0 #1f86c4; }
+.mon-mega.is-blue:active { box-shadow: 0 2px 0 #1f86c4; }
+
+.mon-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 4cqmin; }
+.mon-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(36cqmin, 320px); padding: 14px 14px 18px; border: 6px solid #e5d4ff; border-radius: 40px; background: #fff; box-shadow: 0 12px 0 rgba(0, 0, 0, 0.12); color: var(--mon-ink); font-size: clamp(20px, 4.4cqmin, 46px); transition: transform 0.08s; }
+.mon-card:active { transform: translateY(8px); }
+.mon-card__img { width: 100%; aspect-ratio: 1 / 1; }
+.mon-card__img .mon-mascot { width: 100%; height: 100%; }
+.mon-qmark { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: clamp(46px, 9cqmin, 90px); aspect-ratio: 1; border-radius: 50%; background: #ffc800; color: #fff; font-size: clamp(30px, 6cqmin, 64px); box-shadow: 0 5px 0 #d99a00; transform: rotate(12deg); }
+.mon-qmark.is-green { background: #5cc45e; box-shadow: 0 5px 0 #38972f; }
+
+/* khung chơi */
+.mon-game { gap: 10px; padding: 10px 14px 16px; }
+.mon-top { display: flex; flex: none; align-items: center; gap: 10px; height: clamp(54px, 9cqmin, 76px); }
+.mon-round { display: grid; place-items: center; flex: none; width: clamp(46px, 8cqmin, 70px); aspect-ratio: 1; border: 0; border-radius: 50%; background: #fff; color: var(--mon-ink); box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14); }
+.mon-round:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.14); }
+.mon-corner { position: absolute; top: 14px; right: 14px; }
+.mon-spacer { flex: 1; }
+.mon-progress { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 8px; }
+.mon-progress i { width: clamp(14px, 2.8cqmin, 28px); aspect-ratio: 1; border: 4px solid #d6c2f5; border-radius: 50%; background: #fff; transition: all 0.3s; }
+.mon-progress i.is-on { border-color: #e0a400; background: #ffc800; transform: scale(1.15); }
+.mon-starbox { display: flex; align-items: center; gap: 6px; height: clamp(46px, 8cqmin, 70px); padding: 0 18px 0 12px; border-radius: 999px; background: #fff; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14); font-size: clamp(24px, 5cqmin, 44px); }
+.mon-starbox .gi { color: #ffc800; filter: drop-shadow(0 3px 0 #e09a00); }
+.mon-starbox[data-bump] { animation: mon-bump 0.5s; }
+@keyframes mon-bump { 40% { transform: scale(1.25); } }
+
+.mon-main { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; }
+.mon-stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px 10px; border: 6px solid #fff; border-radius: 36px; background: rgba(255, 255, 255, 0.8); box-shadow: 0 10px 0 rgba(0, 0, 0, 0.08); }
+.mon-svgwrap { flex: 1; min-height: 0; }
+.mon-svgwrap svg { display: block; width: 100%; height: 100%; }
+.mon-sentence { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.3em; min-height: clamp(56px, 11cqh, 100px); padding: 4px 6px; font-size: clamp(22px, 5.4cqmin, 58px); text-align: center; }
+.mon-num { color: #ff7a00; }
+.mon-blank { display: inline-block; min-width: 3.4em; height: 1em; border-bottom: 7px dashed var(--mon-purple); vertical-align: -0.1em; }
+.mon-fill { animation: mon-pop2 0.55s; }
+@keyframes mon-pop2 { 0% { transform: scale(0.3); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+.mon-panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; padding: 14px; border-radius: 36px; background: rgba(255, 255, 255, 0.55); }
+.mon-panel.is-locked { pointer-events: none; }
+.mon-bubble { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 12px 6px 22px; border: 5px solid var(--mon-purple); border-radius: 28px; background: #fff; font-size: clamp(22px, 4.4cqmin, 48px); }
+.mon-bubble.is-grow { flex: 1; }
+.mon-bubble__text { display: flex; flex: 1; align-items: center; gap: 12px; }
+.mon-guide { width: clamp(40px, 7.5cqmin, 76px); height: clamp(44px, 8.5cqmin, 84px); flex: none; margin-left: -8px; }
+.mon-speak { display: grid; place-items: center; flex: none; width: clamp(44px, 7cqmin, 64px); aspect-ratio: 1; border: 0; border-radius: 50%; background: var(--mon-purple); color: #fff; box-shadow: 0 5px 0 var(--mon-dark); }
+.mon-speak:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--mon-dark); }
+
+.mon-grid { display: grid; flex: 1; min-height: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.mon-pbtn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; padding: 6px 4px 4px; border: 0; border-radius: 28px; background: var(--c); box-shadow: 0 8px 0 var(--cd); color: var(--mon-ink); font-size: clamp(13px, 2.5cqmin, 28px); transition: transform 0.08s; }
+.mon-pbtn svg { flex: 1; width: 100%; min-height: 0; }
+.mon-pbtn:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--cd); }
+.mon-pbtn.is-done { outline: 5px solid #5cc45e; outline-offset: -5px; }
+.mon-badge { position: absolute; top: 6px; right: 8px; padding: 0 8px; border-radius: 999px; background: #5cc45e; color: #fff; font-size: 0.6em; font-style: normal; letter-spacing: 2px; box-shadow: 0 3px 0 #38972f; }
+
+.mon-qtop { display: flex; flex: none; align-items: stretch; gap: 12px; height: clamp(96px, 17cqh, 150px); }
+.mon-qtop .mon-round { align-self: center; }
+.mon-chip { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; min-height: 0; padding: 4px; aspect-ratio: 1; border-radius: 24px; background: var(--c); box-shadow: 0 6px 0 var(--cd); font-size: clamp(14px, 2.6cqmin, 28px); }
+.mon-chip svg { flex: 1; width: 100%; min-height: 0; }
+.mon-qwrap { display: grid; flex: 1; min-height: 0; gap: 16px; }
+.mon-qwrap.is-ten { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mon-qwrap.is-four { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
+.mon-qbtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 0; border: 0; border-radius: 34px; background: var(--c); box-shadow: 0 10px 0 var(--cd); color: #fff; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.18); transition: transform 0.08s; }
+.mon-qbtn:active { transform: translateY(8px); box-shadow: 0 2px 0 var(--cd); }
+.is-ten .mon-qbtn { border-radius: 24px; box-shadow: 0 7px 0 var(--cd); }
+.mon-qn { font-size: clamp(50px, 11cqmin, 130px); line-height: 1; }
+.is-ten .mon-qn { font-size: clamp(30px, 8.5cqmin, 96px); }
+.mon-ql { font-size: clamp(20px, 4.6cqmin, 56px); }
+.is-ten .mon-ql { font-size: clamp(12px, 2.6cqmin, 30px); }
+.mon-dots { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; gap: 3px 4px; }
+.mon-dots i { width: clamp(7px, 1.6cqmin, 16px); height: clamp(7px, 1.6cqmin, 16px); border-radius: 50%; background: #fff; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.15); }
+
+.mon-bank { display: grid; flex: 1; min-height: 0; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 16px; }
+.mon-wbtn { min-height: 0; border: 0; border-radius: 30px; background: var(--c); box-shadow: 0 9px 0 var(--cd); color: var(--mon-ink); font-size: clamp(26px, 6cqmin, 68px); transition: transform 0.08s; }
+.mon-wbtn:active { transform: translateY(7px); box-shadow: 0 2px 0 var(--cd); }
+
+.is-shake { animation: mon-shake 0.45s; }
+@keyframes mon-shake { 20% { transform: translateX(-12px); } 40% { transform: translateX(12px); } 60% { transform: translateX(-8px); } 80% { transform: translateX(8px); } }
+.is-hint { animation: mon-hint 0.6s ease-in-out infinite alternate; }
+@keyframes mon-hint { to { transform: scale(1.08); filter: brightness(1.12); } }
+
+/* quái vật SVG */
+.mon-part { transform-box: fill-box; transform-origin: 50% 50%; }
+.mon-part.is-pop { animation: mon-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes mon-pop { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.mon-part.is-hl { animation: mon-glow 0.9s ease-in-out infinite alternate; }
+@keyframes mon-glow { from { filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #ffd60a); } to { filter: drop-shadow(0 0 7px #fff) drop-shadow(0 0 20px #ff9f1c); } }
+.mon-monster { transform-box: fill-box; transform-origin: 50% 100%; animation: mon-bob 2.8s ease-in-out infinite; }
+.mon-monster.is-jump { animation: mon-jump 0.8s ease-out 1; }
+@keyframes mon-bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-7px) scale(1.012, 0.99); } }
+@keyframes mon-jump { 0% { transform: scale(1.1, 0.85); } 35% { transform: translateY(-40px) scale(0.94, 1.08); } 65% { transform: translateY(0) scale(1.1, 0.88); } 100% { transform: scale(1, 1); } }
+
+/* ngôi sao bay + màn kết thúc */
+.mon-flystar { position: absolute; z-index: 80; width: clamp(60px, 14cqmin, 130px); height: clamp(60px, 14cqmin, 130px); color: #ffc800; filter: drop-shadow(0 6px 0 #d99a00) drop-shadow(0 0 20px #fff); pointer-events: none; }
+.mon-end { position: absolute; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5cqh; overflow: hidden; background: rgba(80, 35, 150, 0.88); }
+.mon-end .mon-title { font-size: clamp(40px, 10cqmin, 120px); }
+.mon-end-monster { display: block; height: clamp(150px, 42cqh, 480px); aspect-ratio: 430 / 560; filter: drop-shadow(0 10px 0 rgba(0, 0, 0, 0.15)); }
+.mon-end-monster svg { display: block; width: 100%; height: 100%; }
+.mon-end-mascot { width: clamp(110px, 24cqmin, 240px); height: clamp(125px, 27cqmin, 270px); animation: mon-jump 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.mon-endstars { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 90cqw; min-height: clamp(30px, 7cqmin, 64px); }
+.mon-endstars b { display: inline-flex; color: #ffc800; filter: drop-shadow(0 5px 0 #d99a00); animation: mon-pop2 0.6s both; }
+.mon-end .reward-summary { margin-top: 0; padding: 10px 14px; }
+.mon-end .reward-summary__xp { font-size: 28px; }
+.mon-endbtns { z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 3cqmin; }
+.mon-confetti { position: absolute; inset: 0; pointer-events: none; }
+.mon-confetti i { position: absolute; top: -24px; border-radius: 3px; animation: mon-fall linear infinite; }
+@keyframes mon-fall { to { transform: translateY(112cqh) rotate(720deg); } }
+
+/* màn hình dọc (điện thoại): quái vật ở trên, bảng chọn ở dưới */
+@container (max-aspect-ratio: 1/1) {
+  .mon-main { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mon-cloud, .mon-monster, .mon-title span, .mon-hero .mon-mascot, .mon-end-mascot, .is-hint { animation: none; }
+}

@@ -323,6 +323,18 @@ export const GAMES = [
     activityLabel: "Find and count",
   },
   {
+    id: "monster-body-parts",
+    title: "Build a Monster",
+    description: "Build a funny monster and count its body parts. Listen and say the words.",
+    level: "orange",
+    sublevel: "starters",
+    icon: "smile",
+    accent: "teal",
+    previewLabel: "Count body parts",
+    countLabel: "2 modes",
+    activityLabel: "Body parts",
+  },
+  {
     id: "weather-memory-match",
     title: "Weather Memory Match",
     description: "Match weather pictures with words and practise saying them aloud.",

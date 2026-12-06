@@ -4,6 +4,7 @@ import 'react-quill/dist/quill.snow.css';
 import { v4 as uuidv4 } from 'uuid';
 import useQuillImageUpload from '../../../hooks/useQuillImageUpload';
 import PREPARE_WRITING_RUBRIC from '../../../config/prepareWritingRubric';
+import PrepareWritingRubricEditor from './PrepareWritingRubricEditor';
 
 const BLANK_PLACEHOLDER = '_____';
 const PREPARE_WRITING_FORMATS = [
@@ -230,6 +231,12 @@ const StoryWritingEditor = ({
         ))}
       </div>}
       {isPrepareWriting && (
+        <PrepareWritingRubricEditor
+          rubric={data.writingRubric}
+          onChange={(writingRubric) => handleFieldChange('writingRubric', writingRubric)}
+        />
+      )}
+      {isPrepareWriting && (
         <section style={styles.preview}>
           <h4 style={styles.previewTitle}>Xem trước đề học sinh:</h4>
           <div style={styles.previewFrame}>
@@ -255,7 +262,7 @@ const StoryWritingEditor = ({
                       ).map((criterion) => (
                         <tr key={criterion.criterion}>
                           <td style={styles.previewRubricCriterion}>{criterion.criterion}</td>
-                          <td style={styles.previewRubricPoints}>{criterion.points}/2.5</td>
+                          <td style={styles.previewRubricPoints}>____/{criterion.points}</td>
                         </tr>
                       ))}
                     </tbody>

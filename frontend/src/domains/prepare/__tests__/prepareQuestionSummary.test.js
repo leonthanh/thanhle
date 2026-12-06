@@ -61,6 +61,52 @@ test('marks a grouped Prepare question wrong when one blank is incorrect', () =>
   expect(statuses.get(16)).toBe(false);
 });
 
+test('uses current word-bank keys and test-derived question numbers for stale results', () => {
+  const wordBankParts = [{
+    sections: [{
+      questionType: 'word-bank-adjective-formation',
+      questions: [{
+        items: [
+          { correctAnswer: 'shoplifting' },
+          { correctAnswer: 'vandalism' },
+          { correctAnswer: 'burglary' },
+          { correctAnswer: 'hacking' },
+        ],
+      }],
+    }],
+  }];
+  const questionNumberMap = {
+    '0-0-0-0': 31,
+    '0-0-0-1': 32,
+    '0-0-0-2': 33,
+    '0-0-0-3': 34,
+  };
+  const answers = {
+    '0-0-0-0': 'shoplifting',
+    '0-0-0-1': 'vandalism',
+    '0-0-0-2': 'burglary',
+    '0-0-0-3': 'hacking',
+  };
+  const detailedResults = {
+    '0-0-0-0': { questionNumber: 26, isCorrect: false, correctAnswer: 'shoptifting' },
+    '0-0-0-1': { questionNumber: 27, isCorrect: true },
+    '0-0-0-2': { questionNumber: 28, isCorrect: false, correctAnswer: 'burglary' },
+    '0-0-0-3': { questionNumber: 29, isCorrect: true },
+  };
+
+  const statuses = getPrepareQuestionSummaryStatuses(
+    wordBankParts,
+    answers,
+    detailedResults,
+    questionNumberMap
+  );
+
+  expect(statuses.get(31)).toBe(true);
+  expect(statuses.get(33)).toBe(true);
+  expect(statuses.has(26)).toBe(false);
+  expect(statuses.has(28)).toBe(false);
+});
+
 test('scores mapped Prepare questions once and excludes pending writing from the total', () => {
   const questionResults = Array.from({ length: 50 }, (_, index) => ({
     questionNum: index + 1,

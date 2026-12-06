@@ -276,6 +276,8 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
   const [showLegacyDetails, setShowLegacyDetails] = useState(false);
   const lastFetchedTestKeyRef = useRef(null);
   const isPrepareResultPage = platform === 'prepare';
+  const isFlexiblePrepareReadingWriting =
+    isPrepareResultPage && test?.parts?.[0]?.examFormat === 'prepare-reading-writing-v2';
   const isGatewaySubmission = String(submission?.testType || '').trim().toLowerCase().startsWith('gateway-');
   const isGatewayResultPage = !isPrepareResultPage && (
     platform === 'gateway' || location.pathname.startsWith('/gateway/result/')
@@ -515,6 +517,41 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
         const sectionType = getSectionType(section);
 
         section.questions?.forEach((question, qIdx) => {
+          if (
+            isFlexiblePrepareReadingWriting
+            && ['word-bank-completion', 'conditional-sentence-completion'].includes(sectionType)
+            && Array.isArray(question.items)
+          ) {
+            question.items.forEach((item, itemIdx) => {
+              const questionNumber = questionNum + 1;
+              (item.blankAnswers || []).slice(0, 2).forEach((_, blankIdx) => {
+                map[`${partIdx}-${secIdx}-${qIdx}-${itemIdx}-${blankIdx}`] = questionNumber;
+              });
+              questionNum++;
+            });
+            return;
+          }
+
+          if (
+            isFlexiblePrepareReadingWriting
+            && [
+              'reported-command-completion',
+              'reported-speech-transformation',
+              'past-simple-passive-transformation',
+              'reported-speech-verb-choice',
+              'definition-completion',
+              'word-bank-adjective-formation',
+              'picture-vocabulary-fill',
+            ].includes(sectionType)
+            && Array.isArray(question.items)
+          ) {
+            question.items.forEach((item, itemIdx) => {
+              map[`${partIdx}-${secIdx}-${qIdx}-${itemIdx}`] = questionNum + 1;
+              questionNum++;
+            });
+            return;
+          }
+
           if (sectionType === 'notes-completion') {
             const blankCount = countNotesCompletionBlanks(question?.notesText) ||
               (question?.answers && typeof question.answers === 'object' ? Object.keys(question.answers).length : 0);
@@ -781,7 +818,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
     });
 
     return map;
-  }, [submission?.testType, test?.parts, test?.testType]);
+  }, [isFlexiblePrepareReadingWriting, submission?.testType, test?.parts, test?.testType]);
 
   const mappedQuestionResults = useMemo(() => {
     if (!submission?.detailedResults || typeof submission.detailedResults !== 'object') {
@@ -791,7 +828,12 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
     const mapped = new Map();
     const prepareWritingResults = [];
     const prepareQuestionStatuses = isPrepareResultPage
-      ? getPrepareQuestionSummaryStatuses(test?.parts, submission?.answers, submission?.detailedResults)
+      ? getPrepareQuestionSummaryStatuses(
+        test?.parts,
+        submission?.answers,
+        submission?.detailedResults,
+        questionNumberMap
+      )
       : new Map();
     Object.entries(submission?.detailedResults || {}).forEach(([key, result]) => {
       if (!result || typeof result !== 'object') return;
@@ -807,9 +849,11 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
       }
 
       const questionNum = Number(
-        isPrepareResultPage && Number.isFinite(resultQuestionNumber) && resultQuestionNumber > 0
-          ? resultQuestionNumber
-          : questionNumberMap[key] ?? result?.questionNumber
+        isFlexiblePrepareReadingWriting
+          ? questionNumberMap[key] ?? result?.questionNumber
+          : isPrepareResultPage && Number.isFinite(resultQuestionNumber) && resultQuestionNumber > 0
+            ? resultQuestionNumber
+            : questionNumberMap[key] ?? result?.questionNumber
       );
       if (!Number.isFinite(questionNum) || questionNum <= 0) return;
       if (!mapped.has(questionNum)) {
@@ -857,7 +901,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
 
     return [...mapped.values(), ...sortedWritingResults]
       .sort((left, right) => left.questionNum - right.questionNum);
-  }, [isGatewayListeningResult, isPrepareResultPage, questionNumberMap, submission?.answers, submission?.detailedResults, test?.parts]);
+  }, [isGatewayListeningResult, isFlexiblePrepareReadingWriting, isPrepareResultPage, questionNumberMap, submission?.answers, submission?.detailedResults, test?.parts]);
 
   // Calculate stats
   const stats = useMemo(() => {
@@ -1448,6 +1492,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
             <CambridgeStudentStyleReview
               test={test}
               submission={submission}
+              isPrepareResultPage={isPrepareResultPage}
             />
 
             {/* Back to Overview */}
