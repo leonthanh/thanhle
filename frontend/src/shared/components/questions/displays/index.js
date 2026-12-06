@@ -28,6 +28,7 @@ export { default as PastSimplePassiveTransformationDisplay } from './PastSimpleP
 export { default as ReportedSpeechVerbChoiceDisplay } from './ReportedSpeechVerbChoiceDisplay';
 export { default as DefinitionCompletionDisplay } from './DefinitionCompletionDisplay';
 export { default as WordBankAdjectiveFormationDisplay } from './WordBankAdjectiveFormationDisplay';
+export { default as PictureVocabularyFillDisplay } from './PictureVocabularyFillDisplay';
 export { default as StoryWritingDisplay } from './StoryWritingDisplay';
 export { default as PrepositionGapFillDisplay } from './PrepositionGapFillDisplay';
 export { default as OddOneOutDisplay } from './OddOneOutDisplay';

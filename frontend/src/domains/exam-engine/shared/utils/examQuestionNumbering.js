@@ -230,7 +230,7 @@ const getQuestionCountForSection = (section) => {
       0
     );
   }
-  if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(section.questionType)) {
+  if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(section.questionType)) {
     return (section.questions || []).reduce(
       (total, question) => total + (Array.isArray(question?.items) ? question.items.length : 0),
       0

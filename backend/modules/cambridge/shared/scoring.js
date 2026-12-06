@@ -572,7 +572,7 @@ const scoreTest = (test, answers) => {
           return;
         }
 
-        if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(sectionType) && Array.isArray(question?.items)) {
+        if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(sectionType) && Array.isArray(question?.items)) {
           question.items.forEach((item, itemIdx) => {
             const key = `${partIdx}-${secIdx}-${qIdx}-${itemIdx}`;
             const userAnswer = pickAnswer(key);

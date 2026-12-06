@@ -22,9 +22,11 @@ const FillBlankEditor = ({
   onChange,
   questionIndex = 0,
   testType = "",
+  prepareMode = false,
   styles = {},
 }) => {
-  const showGatewayMetadata = String(testType).trim().toLowerCase() === "gateway-reading-writing"
+  const showGatewayMetadata = !prepareMode &&
+    String(testType).trim().toLowerCase() === "gateway-reading-writing"
     && questionIndex === 0;
 
   // Default styles
@@ -60,9 +62,17 @@ const FillBlankEditor = ({
         type="text"
         value={question.questionText || ""}
         onChange={(e) => onChange("questionText", e.target.value)}
-        placeholder="VD: The library opens at _____ every morning."
+        placeholder={prepareMode
+          ? "VD: Emma, did you take the photo by ___?"
+          : "VD: The library opens at _____ every morning."}
         style={defaultStyles.input}
       />
+      {prepareMode && (
+        <p style={{ fontSize: "11px", color: THEME.subtext, marginTop: "-4px" }}>
+          Để hiện ô trả lời ngay trên dòng trống như đề giấy, nhập đúng một <code>___</code> trong câu.
+          Tiêu đề bài, hướng dẫn và ghi chú điểm được nhập một lần ở cấp Section.
+        </p>
+      )}
       <label style={defaultStyles.label}>Đáp án đúng</label>
       <input
         type="text"
