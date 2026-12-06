@@ -18,6 +18,7 @@ const WordBankAdjectiveFormationDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  showScoreNote = true,
 }) => {
   const question = section?.questions?.[0] || {};
   const wordBank = Array.isArray(question.wordBank) ? question.wordBank : [];
@@ -75,7 +76,7 @@ const WordBankAdjectiveFormationDisplay = ({
           );
         })}
       </div>
-      {question.scoreNote && <div style={styles.scoreNote}>{question.scoreNote}</div>}
+      {showScoreNote && question.scoreNote && <div style={styles.scoreNote}>{question.scoreNote}</div>}
     </div>
   );
 };

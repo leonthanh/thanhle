@@ -45,7 +45,7 @@ const PictureVocabularyFillDisplay = ({
         </div>
       )}
 
-      <div style={styles.grid}>
+      <div className="picture-vocabulary-fill-grid" style={styles.grid}>
         {items.map((item, index) => {
           const number = startingNumber + index;
           const answerKey = `${prefix}-${index}`;

@@ -51,7 +51,7 @@ const InlineChoiceDisplay = ({
 
     return (
       <span key={`inline-${number}`} style={styles.inlineWrapper}>
-        <span style={styles.inlineNumber}>{number}</span>
+        <span className="inline-choice-number" style={styles.inlineNumber}>{number}</span>
         <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
           <button
             id={`question-${number}`}
@@ -90,7 +90,7 @@ const InlineChoiceDisplay = ({
                     }}
                     style={styles.inlineMenuItem}
                   >
-                    <span style={styles.inlineMenuLabel}>{label}</span>
+                    <span className="inline-choice-option-badge" style={styles.inlineMenuLabel}>{label}</span>
                     <span>{cleanOpt}</span>
                   </button>
                 );

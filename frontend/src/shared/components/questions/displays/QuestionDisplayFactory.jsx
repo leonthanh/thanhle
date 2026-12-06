@@ -49,6 +49,7 @@ const QuestionDisplayFactory = ({
   gatewayQuestionNumbers = false,
   gatewayOptionBadges = false,
   inlineFillInput = false,
+  showScoreNote = true,
 }) => {
   const singleQuestion = section?.questions?.[0] || {};
   const baseKey = `${section?.id || 'section'}-${questionIndex}`;
@@ -661,6 +662,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          showScoreNote={showScoreNote}
         />
       );
 

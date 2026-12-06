@@ -67,7 +67,7 @@ const SentenceTransformationDisplay = ({
       <div style={styles.card}>
         {/* Question number + original sentence */}
         <div style={styles.header}>
-          <div style={styles.questionNumber}>{startingNumber}</div>
+          <div className="sentence-transformation-question-number" style={styles.questionNumber}>{startingNumber}</div>
           <div style={styles.headerContent}>
             {originalSentence && (
               <div style={styles.originalSentence}>{originalSentence}</div>

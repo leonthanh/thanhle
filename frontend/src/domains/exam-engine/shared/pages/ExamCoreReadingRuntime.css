@@ -2294,6 +2294,83 @@ body.dark-mode .cambridge-question-wrapper > div > div > div[style*="background"
   background-color: #c2410c !important;
 }
 
+.cambridge-test-container--prepare .inline-choice-number,
+.cambridge-test-container--prepare .sentence-transformation-question-number,
+.cambridge-test-container--prepare .inline-choice-option-badge {
+  background-color: #c2410c !important;
+}
+
+.cambridge-test-container--prepare .cambridge-prepare-inline-choice-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.cambridge-test-container--prepare .cambridge-prepare-inline-choice-content {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.cambridge-test-container--prepare .cambridge-prepare-inline-choice-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.cambridge-test-container--prepare .cambridge-prepare-centered-section-title {
+  width: calc(100% - 32px);
+  max-width: 1000px;
+  margin: 8px auto 16px;
+  text-align: center;
+}
+
+.cambridge-test-container--prepare .cambridge-main-content--prepare-centered {
+  justify-content: center;
+}
+
+.cambridge-test-container--prepare .cambridge-questions-column--prepare-centered {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cambridge-test-container--prepare .cambridge-questions-column--prepare-centered .cambridge-content-wrapper {
+  width: 100%;
+  max-width: 1000px;
+  margin: auto;
+}
+
+.cambridge-test-container--prepare .cambridge-questions-column--prepare-centered .cambridge-question-wrapper {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: 900px;
+  margin: 0 auto 5px !important;
+}
+
+.cambridge-test-container--prepare .picture-vocabulary-fill-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+@media (max-width: 700px) {
+  .cambridge-test-container--prepare .picture-vocabulary-fill-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 460px) {
+  .cambridge-test-container--prepare .picture-vocabulary-fill-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
 .cambridge-test-container--prepare .gateway-option-badge,
 .cambridge-test-container--prepare .cambridge-question-wrapper label > span[style*="background-color: rgb(47, 125, 70)"] {
   background-color: #c2410c !important;
