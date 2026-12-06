@@ -2724,7 +2724,7 @@ const ExamCoreReadingRuntimePage = ({
                                 disabled={submitted}
                                 className="mt-1 h-5 w-5 cursor-pointer"
                               />
-                              <span style={{
+                              <span className="cambridge-option-letter-badge" style={{
                                 minWidth: '22px',
                                 height: '22px',
                                 borderRadius: '4px',
@@ -4393,7 +4393,7 @@ const ExamCoreReadingRuntimePage = ({
                                         disabled={submitted}
                                         className="mt-1 h-5 w-5 cursor-pointer"
                                       />
-                                      {!isTrueFalse && <span style={{
+                                      {!isTrueFalse && <span className="cambridge-option-letter-badge" style={{
                                         minWidth: '22px',
                                         height: '22px',
                                         borderRadius: '4px',

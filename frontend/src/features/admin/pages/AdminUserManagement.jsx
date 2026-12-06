@@ -66,6 +66,7 @@ const TEST_BUCKETS = [
   { id: 'ixWriting', label: 'IX Writing' },
   { id: 'ixReading', label: 'IX Reading' },
   { id: 'ixListening', label: 'IX Listening' },
+  { id: 'prepare', label: 'Prepare' },
   { id: 'cambridge', label: 'Orange' },
   { id: 'gateway', label: 'Gateway' },
   { id: 'general', label: 'General' },
@@ -79,6 +80,9 @@ const getAdminTestBucketFromScope = (scope) => {
       return 'ixReading';
     case 'ix-listening':
       return 'ixListening';
+    case 'prepare-reading-writing':
+    case 'prepare-listening':
+      return 'prepare';
     case 'gateway-reading':
     case 'gateway-listening':
       return 'gateway';
@@ -97,6 +101,8 @@ const getAdminTestTypeLabel = (test = {}) => {
   if (test.deleteScope === 'ix-writing') return 'IX Writing';
   if (test.deleteScope === 'ix-reading') return 'IX Reading';
   if (test.deleteScope === 'ix-listening') return 'IX Listening';
+  if (test.deleteScope === 'prepare-reading-writing') return 'Prepare Reading & Writing';
+  if (test.deleteScope === 'prepare-listening') return 'Prepare Listening';
   if (test.deleteScope === 'cambridge-writing') return 'PET Writing';
   if (test.deleteScope === 'cambridge-reading') return 'Cambridge Reading';
   if (test.deleteScope === 'cambridge-listening') return 'Cambridge Listening';
@@ -115,6 +121,10 @@ const getAdminTestEditPath = (test = {}) => {
       return `/reading-tests/${test.id}/edit`;
     case 'ix-listening':
       return `/listening/${test.id}/edit`;
+    case 'prepare-reading-writing':
+      return `/admin/prepare/reading-writing/${test.id}/edit`;
+    case 'prepare-listening':
+      return `/admin/prepare/listening/${test.id}/edit`;
     case 'cambridge-writing':
       return `/admin/edit-pet-writing/${test.id}`;
     case 'cambridge-reading':
@@ -204,6 +214,9 @@ const getTestVisibilityMeta = (test = {}, isDarkMode = false) => {
     accent: '#16a34a',
   };
 };
+
+const isUnpublishedPrepareTest = (test = {}) =>
+  String(test.deleteScope || '').startsWith('prepare-') && normalizeText(test.status) === 'draft';
 
 const getTestCardTone = (test = {}) => {
   const visibility = getTestVisibilityMeta(test);
@@ -1254,6 +1267,7 @@ const TestsTab = () => {
     ixWriting: [],
     ixReading: [],
     ixListening: [],
+    prepare: [],
     cambridge: [],
     gateway: [],
     general: [],
@@ -1284,6 +1298,7 @@ const TestsTab = () => {
         ixWriting: Array.isArray(payload.ixWriting) ? payload.ixWriting : [],
         ixReading: Array.isArray(payload.ixReading) ? payload.ixReading : [],
         ixListening: Array.isArray(payload.ixListening) ? payload.ixListening : [],
+        prepare: Array.isArray(payload.prepare) ? payload.prepare : [],
         cambridge: Array.isArray(payload.cambridge) ? payload.cambridge : [],
         gateway: Array.isArray(payload.gateway) ? payload.gateway : [],
         general: Array.isArray(payload.general) ? payload.general : [],
@@ -1395,6 +1410,9 @@ const TestsTab = () => {
     [currentList]
   );
   const selectedCurrentCount = currentKeys.filter((key) => selectedTests.has(key)).length;
+  const selectedVisibilityCount = currentList.filter((test) => (
+    selectedTests.has(`${test.deleteScope}:${test.id}`) && !isUnpublishedPrepareTest(test)
+  )).length;
   const allVisibleSelected = currentList.length > 0 && currentKeys.every((key) => selectedTests.has(key));
   const someVisibleSelected = !allVisibleSelected && currentKeys.some((key) => selectedTests.has(key));
 
@@ -1462,7 +1480,9 @@ const TestsTab = () => {
   };
 
   const applyBulkVisibility = async (hidden) => {
-    const selectedItems = currentList.filter((test) => selectedTests.has(`${test.deleteScope}:${test.id}`));
+    const selectedItems = currentList.filter((test) => (
+      selectedTests.has(`${test.deleteScope}:${test.id}`) && !isUnpublishedPrepareTest(test)
+    ));
     if (!selectedItems.length) return;
 
     const actionLabel = hidden ? 'hide' : 'show';
@@ -1736,12 +1756,16 @@ const TestsTab = () => {
           {selectedCurrentCount > 0 ? (
             <div style={s.bulkBar}>
               <span style={{ fontSize: 12.5, lineHeight: 1.25 }}>Selected <strong>{selectedCurrentCount}</strong> tests</span>
-              <button style={s.btnSmAmber} onClick={() => applyBulkVisibility(true)} disabled={Boolean(bulkVisibilityAction)}>
-                {bulkVisibilityAction === 'hide' ? 'Hiding...' : `Hide Selected (${selectedCurrentCount})`}
-              </button>
-              <button style={s.btnSmGreen} onClick={() => applyBulkVisibility(false)} disabled={Boolean(bulkVisibilityAction)}>
-                {bulkVisibilityAction === 'show' ? 'Showing...' : `Show Selected (${selectedCurrentCount})`}
-              </button>
+              {selectedVisibilityCount > 0 ? (
+                <>
+                  <button style={s.btnSmAmber} onClick={() => applyBulkVisibility(true)} disabled={Boolean(bulkVisibilityAction)}>
+                    {bulkVisibilityAction === 'hide' ? 'Hiding...' : `Hide Selected (${selectedVisibilityCount})`}
+                  </button>
+                  <button style={s.btnSmGreen} onClick={() => applyBulkVisibility(false)} disabled={Boolean(bulkVisibilityAction)}>
+                    {bulkVisibilityAction === 'show' ? 'Showing...' : `Show Selected (${selectedVisibilityCount})`}
+                  </button>
+                </>
+              ) : null}
               <button style={s.btnRed} onClick={bulkDeleteTests} disabled={Boolean(bulkVisibilityAction) || bulkDeletingTests}>
                 {bulkDeletingTests ? 'Deleting...' : `Delete Selected (${selectedCurrentCount})`}
               </button>
@@ -1795,17 +1819,19 @@ const TestsTab = () => {
                         {editPath ? (
                           <button style={s.btnSmBlue} onClick={() => navigate(editPath)} disabled={isUpdating || isDeleting || Boolean(bulkVisibilityAction) || bulkDeletingTests}>Edit</button>
                         ) : null}
-                        <button
-                          style={visibility.hiddenFromStudents ? s.btnSmGreen : s.btnSmAmber}
-                          onClick={() => setTestVisibility(test, !visibility.hiddenFromStudents)}
-                          disabled={isUpdating || isDeleting || Boolean(bulkVisibilityAction) || bulkDeletingTests}
-                        >
-                          {isUpdating
-                            ? 'Saving...'
-                            : visibility.hiddenFromStudents
-                            ? 'Show to students'
-                            : 'Hide from students'}
-                        </button>
+                        {!isUnpublishedPrepareTest(test) ? (
+                          <button
+                            style={visibility.hiddenFromStudents ? s.btnSmGreen : s.btnSmAmber}
+                            onClick={() => setTestVisibility(test, !visibility.hiddenFromStudents)}
+                            disabled={isUpdating || isDeleting || Boolean(bulkVisibilityAction) || bulkDeletingTests}
+                          >
+                            {isUpdating
+                              ? 'Saving...'
+                              : visibility.hiddenFromStudents
+                              ? 'Show to students'
+                              : 'Hide from students'}
+                          </button>
+                        ) : null}
                         <button style={s.btnSmRed} onClick={() => deleteTest(test)} disabled={isUpdating || isDeleting || Boolean(bulkVisibilityAction) || bulkDeletingTests}>
                           {isDeleting ? 'Deleting...' : 'Delete'}
                         </button>

@@ -2300,6 +2300,10 @@ body.dark-mode .cambridge-question-wrapper > div > div > div[style*="background"
   background-color: #c2410c !important;
 }
 
+.cambridge-test-container--prepare .cambridge-option-letter-badge {
+  background-color: #c2410c !important;
+}
+
 .cambridge-test-container--prepare .cambridge-prepare-inline-choice-scroll {
   display: flex;
   flex-direction: column;

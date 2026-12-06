@@ -15,6 +15,9 @@ jest.mock('../models/GatewaySubmission', () => ({ findAll: jest.fn(), destroy: j
 jest.mock('../models/GeneralReading', () => ({ findAll: jest.fn(), findByPk: jest.fn() }));
 jest.mock('../models/GeneralListening', () => ({ findAll: jest.fn(), findByPk: jest.fn() }));
 jest.mock('../models/GeneralSubmission', () => ({ findAll: jest.fn(), destroy: jest.fn() }));
+jest.mock('../models/ExamLevel', () => ({ findOne: jest.fn() }));
+jest.mock('../models/ExamLevelTest', () => ({ findAll: jest.fn(), findByPk: jest.fn() }));
+jest.mock('../models/ExamLevelSubmission', () => ({ findAll: jest.fn() }));
 jest.mock('../middlewares/auth', () => ({
   requireAuth: (_req, _res, next) => next(),
   optionalAuth: (_req, _res, next) => next(),
@@ -37,6 +40,9 @@ const GatewaySubmission = require('../models/GatewaySubmission');
 const GeneralReading = require('../models/GeneralReading');
 const GeneralListening = require('../models/GeneralListening');
 const GeneralSubmission = require('../models/GeneralSubmission');
+const ExamLevel = require('../models/ExamLevel');
+const ExamLevelTest = require('../models/ExamLevelTest');
+const ExamLevelSubmission = require('../models/ExamLevelSubmission');
 const router = require('../routes/admin');
 
 const getRouteHandler = (path, method) => {
@@ -57,6 +63,9 @@ describe('GET /admin/tests payload', () => {
     GeneralReading.findAll.mockResolvedValue([]);
     GeneralListening.findAll.mockResolvedValue([]);
     GeneralSubmission.findAll.mockResolvedValue([]);
+    ExamLevel.findOne.mockResolvedValue({ id: 9 });
+    ExamLevelTest.findAll.mockResolvedValue([]);
+    ExamLevelSubmission.findAll.mockResolvedValue([]);
   });
 
   test('keeps PET Writing in the Cambridge bucket with a PET title', async () => {
@@ -218,5 +227,121 @@ describe('GET /admin/tests payload', () => {
         deleteScope: 'general-reading',
       }),
     ]);
+  });
+
+  test('returns Prepare tests and matching submission counts in their own bucket', async () => {
+    WritingTest.findAll.mockResolvedValue([]);
+    ReadingTest.findAll.mockResolvedValue([]);
+    ListeningTest.findAll.mockResolvedValue([]);
+    CambridgeReading.findAll.mockResolvedValue([]);
+    CambridgeListening.findAll.mockResolvedValue([]);
+    GatewayReading.findAll.mockResolvedValue([]);
+    GatewayListening.findAll.mockResolvedValue([]);
+    GeneralReading.findAll.mockResolvedValue([]);
+    GeneralListening.findAll.mockResolvedValue([]);
+    Submission.findAll.mockResolvedValue([]);
+    ReadingSubmission.findAll.mockResolvedValue([]);
+    ListeningSubmission.findAll.mockResolvedValue([]);
+    CambridgeSubmission.findAll.mockResolvedValue([]);
+    GatewaySubmission.findAll.mockResolvedValue([]);
+    GeneralSubmission.findAll.mockResolvedValue([]);
+    ExamLevelTest.findAll.mockResolvedValue([
+      {
+        id: 3,
+        levelId: 9,
+        skill: 'reading-writing',
+        title: 'Prepare Reading&Writing',
+        classCode: '299-PP-4A-MCT',
+        teacherName: 'Prepare Teacher',
+        testType: 'gateway-reading-writing',
+        totalQuestions: 45,
+        status: 'published',
+        createdAt: '2026-12-06T00:00:00.000Z',
+        updatedAt: '2026-12-06T00:00:00.000Z',
+      },
+    ]);
+    ExamLevelSubmission.findAll.mockResolvedValue([
+      { testId: 3, testType: 'gateway-reading-writing', count: 2 },
+    ]);
+
+    const res = {
+      json: jest.fn(),
+      status: jest.fn(function status() { return this; }),
+    };
+    await getTestsHandler({}, res);
+
+    const payload = res.json.mock.calls[0][0];
+    expect(payload.prepare).toEqual([
+      expect.objectContaining({
+        id: 3,
+        title: 'Prepare Reading&Writing',
+        skill: 'reading-writing',
+        typeLabel: 'Prepare Reading & Writing',
+        submissionCount: 2,
+        deleteScope: 'prepare-reading-writing',
+        hiddenFromStudents: false,
+      }),
+    ]);
+  });
+});
+
+describe('Prepare admin test visibility', () => {
+  const updateVisibilityHandler = getRouteHandler('/tests/:scope/:id/visibility', 'patch');
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    ExamLevel.findOne.mockResolvedValue({ id: 9 });
+  });
+
+  test('updates visibility only for tests belonging to the matching Prepare skill', async () => {
+    const test = {
+      id: 3,
+      levelId: 9,
+      skill: 'reading-writing',
+      status: 'published',
+    };
+    test.update = jest.fn(async (attributes) => Object.assign(test, attributes));
+    ExamLevelTest.findByPk.mockResolvedValue(test);
+    const res = {
+      json: jest.fn(),
+      status: jest.fn(function status() { return this; }),
+    };
+
+    await updateVisibilityHandler({
+      params: { scope: 'prepare-reading-writing', id: '3' },
+      body: { hidden: true },
+    }, res);
+
+    expect(test.update).toHaveBeenCalledWith({ status: 'archived' });
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      test: expect.objectContaining({
+        id: 3,
+        deleteScope: 'prepare-reading-writing',
+        hiddenFromStudents: true,
+        status: 'archived',
+      }),
+    }));
+  });
+
+  test('rejects Prepare visibility changes for a test owned by another level', async () => {
+    const test = {
+      id: 3,
+      levelId: 10,
+      skill: 'reading-writing',
+      update: jest.fn(),
+    };
+    ExamLevelTest.findByPk.mockResolvedValue(test);
+    const res = {
+      json: jest.fn(),
+      status: jest.fn(function status() { return this; }),
+    };
+
+    await updateVisibilityHandler({
+      params: { scope: 'prepare-reading-writing', id: '3' },
+      body: { hidden: true },
+    }, res);
+
+    expect(res.status).toHaveBeenCalledWith(404);
+    expect(test.update).not.toHaveBeenCalled();
   });
 });
