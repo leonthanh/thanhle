@@ -1,5 +1,6 @@
 import React from "react";
 import { hostPath } from "../../../utils/api";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 
 const normalize = (value) => String(value || "").normalize("NFKC").trim().toLowerCase().replace(/\s+/g, " ");
 const acceptedAnswers = (value) => (
@@ -10,7 +11,7 @@ const acceptedAnswers = (value) => (
 
 const resolveImageUrl = (value) => {
   const url = String(value || "").trim();
-  if (/^https?:\/\//i.test(url)) return url;
+  if (/^https?:\/\//i.test(url)) return resolveOneDriveImageUrl(url);
   if (url.startsWith("/")) return hostPath(url);
   return "";
 };

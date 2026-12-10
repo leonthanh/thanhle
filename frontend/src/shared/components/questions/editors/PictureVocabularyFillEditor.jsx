@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import PictureVocabularyFillDisplay from "../displays/PictureVocabularyFillDisplay";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 
 const EMPTY_EXAMPLE = { imageUrl: "", correctAnswer: "" };
 
@@ -37,7 +38,7 @@ const PictureVocabularyFillEditor = ({
         <div>
           <strong style={styles.title}>Điền từ vựng theo hình - PET-PP</strong>
           <div style={styles.help}>
-            Nhập URL ảnh/GIF truy cập công khai cho từng câu. Ví dụ minh họa không tính điểm.
+            Dùng URL ảnh công khai; với OneDrive, chọn Anyone with the link, quyền xem và không giới hạn tải xuống. Ví dụ minh họa không tính điểm.
           </div>
         </div>
         <span style={styles.count}>{items.length} câu</span>
@@ -70,7 +71,7 @@ const PictureVocabularyFillEditor = ({
         </label>
         {example.imageUrl && (
           <img
-            src={example.imageUrl}
+            src={resolveOneDriveImageUrl(example.imageUrl)}
             alt="Ảnh ví dụ"
             style={styles.exampleImage}
             onError={(event) => {
@@ -118,7 +119,7 @@ const PictureVocabularyFillEditor = ({
             </label>
             {item.imageUrl && (
               <img
-                src={item.imageUrl}
+                src={resolveOneDriveImageUrl(item.imageUrl)}
                 alt={`Ảnh câu ${startingNumber + index}`}
                 style={styles.itemImage}
                 onError={(event) => {
