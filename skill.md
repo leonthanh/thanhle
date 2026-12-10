@@ -48,7 +48,7 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 | /api/analytics | analytics.js | sự kiện thống kê |
 | /api/settings | settings.js | cấu hình app |
 | /api/ai | ai.js | tính năng AI (rate limit riêng) |
-| /api/mistakes | mistakes.js | sổ lỗi sai + ôn Leitner (POST /batch, GET /due?prefix=ix35|ix45|ix56|ix67|gwb1, GET /summary) |
+| /api/mistakes | mistakes.js | sổ lỗi sai + ôn Leitner (POST /batch, GET /due?prefix=ix35|ix45|ix56|ix67|gwb1|ms1, GET /summary) |
 | /api/progress | progress.js | XP, streak, huy hiệu, bảng xếp hạng (POST /event, POST /sync-tests, GET /me, PATCH /me/settings, GET /leaderboard) |
 | /api/upload | upload.js | upload file (static `/uploads`) |
 `GET /api/admin/usage-overview` dành cho role `admin` và `teacher`, giữ các tổng theo Cambridge và bổ sung breakdown theo Orange level: `live.cambridgeSessionsByLevel`; `today`/`month.cambridgeUsersByLevel` và `cambridgeSubmissionsByLevel`. Keys: `ket`, `pet`, `flyers`, `movers`, `starters`.
@@ -59,7 +59,7 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - Đề: ReadingTest, ListeningTest, WritingTests, KETReading, CambridgeReading/Listening, GatewayReading/Listening, GeneralReading/Listening, ExamLevel, ExamLevelTest.
 - Bài nộp: ReadingSubmission, ListeningSubmission, Submission, CambridgeSubmission, GatewaySubmission, GeneralSubmission, ExamLevelSubmission.
 - Placement: PlacementPackage, PlacementPackageItem, PlacementAttempt, PlacementAttemptItem.
-- Gamification: UserProgress (XP/level/streak/classCode), XpEvent, UserBadge. Luật XP ở `backend/utils/progressRules.js` (server tự tính XP, cap 300 XP/ngày, giảm dần khi chơi lại cùng game, ngày theo giờ VN).
+- Gamification: UserProgress (XP/level/streak/classCode), XpEvent, UserBadge. Luật XP ở `backend/utils/progressRules.js` (server tự tính XP, mỗi level 100 XP, cap 300 XP/ngày, giảm dần khi chơi lại cùng game, ngày theo giờ VN).
 - MistakeItem (sổ lỗi sai: itemKey `ix35:<từ>`, box 0-4, nextReviewDate, mastered); luật Leitner ở `backend/utils/leitner.js` (khoảng cách 1/3/7/14/30 ngày).
 - Khác: AppSetting, AnalyticsEvent. Quan hệ khai báo ở `models/index.js`.
 > TODO: thêm cột/quan hệ chi tiết khi cần.
@@ -122,3 +122,6 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-03: Thêm game Gateway B1+ (Word Match, Fill the Gap, Spelling Scramble, Mistake Review ẩn) theo 10 unit sách Gateway to the World B1+ (bản scan, đọc hộp từ vựng đầu unit). Dữ liệu `gatewayB1Data.js` (120 từ, CHƯA đối chiếu Cambridge), band `gwb1`; GAME_LEVELS gateway có con `b1-plus`; ô sổ lỗi sai thêm 'Gateway'; icon `utensils`, `bag`.
 - 2026-12-03: Thêm game ngữ pháp Gateway B1+ `gwb1-grammar` (Grammar Builder: xếp từ thành câu, 100 câu theo ngữ pháp 10 unit, giải thích tiếng Việt, gợi ý, XP). Dữ liệu `gatewayB1GrammarData.js`, logic `grammarUtils.js`; VocabGameShell nhận thêm prop `units`. Phiếu in cho giáo viên duyệt: `docs/gateway-b1-phieu-duyet.html` (tạo từ dữ liệu; sửa dữ liệu thì phải tạo lại phiếu). Khung các game thêm `overflow: clip` để không bị cuộn ngầm mất phần đầu. Chờ giáo viên duyệt.
 - 2026-12-06: Chuyển file HTML của giáo viên 'Build-a-Monster-Body-Parts' sang React (`components/BuildAMonster.jsx` + `MonsterParts.jsx`, Orange/Starters, id `monster-body-parts`): 2 chế độ Build a Monster và Challenge, 6 vòng, giọng đọc + nhạc nền (`monsterAudio.js`), logic vẽ quái vật thuần ở `monsterLogic.js` (có test), 13 hình ở `assets/monster-body-parts/` (`monsterImages.js`), XP khi kết thúc. Cỡ chữ theo khung game (container units cqmin), cần trình duyệt mới (2023+). Icon mới: music, music-off, home, expand, undo.
+- 2026-12-10: Theo giáo viên: game IX và Gateway đều 10 câu mỗi lượt (Word Match 10 cặp, Spelling 10, Grammar 10; Fill the Gap/Mistake Review/Sentence Builder vốn đã 10), Word Match thu gọn thẻ, điện thoại giữ 2 cột. Level đổi sang tuyến tính 100 XP/level (`XP_PER_LEVEL`), level hiển thị luôn tính lại từ totalXp nên không cần migration.
+- 2026-12-10: Thêm 3 mục 'Mindset for IX 1/2/3' lên đầu IX (trên Band 3.5-4.5). Mindset 1 có Word Match, Fill the Gap, Spelling, Mistake Review (ẩn) theo 8 unit; dữ liệu `mindset1Data.js` (96 từ, 81 từ xuất hiện trong đúng unit của sách, CHƯA đối chiếu từ điển), band `ms1`. Mindset 2 và 3 còn trống, chờ sách.
+- 2026-12-10: Thêm trang Shadowing cho Mindset 1, chỉ role admin (`/admin/shadowing`, link trong menu Admin của AdminNavbar). Code ở `frontend/src/domains/shadowing/`. Chỉ dùng bản thu thật (không giọng máy): admin chọn thư mục MP3 một lần, lưu IndexedDB (`audioStore.js`); tự cắt đoạn theo chỗ ngừng (`segmentAudio.js`), nghe/lặp từng đoạn, tốc độ, thu âm nghe lại; transcript dán theo từng track, lưu localStorage. Không đưa audio/transcript của sách vào repo hay máy chủ (bản quyền; route guard không giấu được nội dung trong bundle). Không đổi backend/DB.

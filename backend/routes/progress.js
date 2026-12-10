@@ -111,7 +111,7 @@ router.post(
           );
         }
 
-        const previousLevel = progress.level;
+        const previousLevel = rules.levelFromXp(progress.totalXp);
         progress.totalXp += gameXp + bonusXp;
         progress.level = rules.levelFromXp(progress.totalXp);
         progress.gamesPlayed += 1;
@@ -269,7 +269,7 @@ router.get(
         userId: m.userId,
         name: userById.get(m.userId).name,
         avatarUrl: userById.get(m.userId).avatarUrl || null,
-        level: m.level,
+        level: rules.levelFromXp(m.totalXp),
         streak: rules.effectiveStreak(m, todayKey),
         xp: xpByUser.get(m.userId) || 0,
       }))

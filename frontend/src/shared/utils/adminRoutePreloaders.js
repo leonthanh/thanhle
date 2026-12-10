@@ -28,6 +28,7 @@ const adminRoutePreloaders = {
   "/admin/display-settings": () => import("../../features/admin/pages/AdminDisplaySettingsPage"),
   "/admin/runtime-sync-metrics": () => import("../../features/admin/pages/AdminRuntimeSyncMetricsPage"),
   "/admin/teacher-permissions": () => import("../../features/admin/pages/TeacherPermissionsPage"),
+  "/admin/shadowing": () => import("../../domains/shadowing/ShadowingPage"),
   "/admin/users": () => import("../../features/admin/pages/AdminUserManagement"),
   "/admin/progress-reports": () => import("../../features/admin/pages/ProgressReportsPage"),
 };

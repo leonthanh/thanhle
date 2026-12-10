@@ -5,7 +5,7 @@ import { pickWords, speakWord } from "../vocabGameUtils";
 import { checkSentence, toWordTiles } from "../grammarUtils";
 import GameIcon from "../ui/GameIcon";
 
-const SENTENCES_PER_ROUND = 8;
+const SENTENCES_PER_ROUND = 10;
 const MISSES_BEFORE_ANSWER = 2;
 
 const BuilderRound = ({ sentences, onFinish }) => {
