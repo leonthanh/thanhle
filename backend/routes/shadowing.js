@@ -50,6 +50,21 @@ const listTrackIds = () => {
   }
 };
 
+// Bài luyện (soạn từ sách, có bản quyền) nằm trong `lessons/` cạnh dữ liệu shadowing
+const listLessons = () => {
+  const dir = path.join(dataDir(), 'lessons');
+  try {
+    return fs.readdirSync(dir)
+      .filter((name) => name.endsWith('.json'))
+      .sort()
+      .map((name) => readJson(path.join(dir, name)))
+      .map(({ id, book, unit, title, kind, pages }) => ({ id, book, unit, title, kind, pages: pages?.length }));
+  } catch (err) {
+    if (err.code === 'ENOENT') return [];
+    throw err;
+  }
+};
+
 const signTicket = (id, expires) =>
   crypto.createHmac('sha256', TICKET_KEY()).update(`${id}:${expires}`).digest('base64url');
 
@@ -61,9 +76,20 @@ const isValidTicket = (id, ticket) => {
   return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 };
 
+// Mỗi sách một file danh sách unit; track thuộc sách nào nhận theo tên file MP3 gốc.
+// Mindset 1 vẫn dùng units.json và nhận cả các track không khớp sách nào khác.
+const BOOKS = [
+  { id: 'foundation', file: 'units-foundation.json', pattern: /^MindsetIELTS_Foundation_/ },
+  { id: 'mindset1', file: 'units.json' },
+  { id: 'mindset2', file: 'units-mindset2.json', pattern: /^Mindset_L2_/ },
+  { id: 'mindset3', file: 'units-mindset3.json', pattern: /^MindsetIELTS_L3_/ },
+];
+
+const bookIdOf = (trackId) => BOOKS.find((book) => book.pattern?.test(trackId))?.id || 'mindset1';
+
 const adminOnly = [requireAuth, requireRole('admin')];
 
-router.get('/units', adminOnly, (_req, res) => {
+router.get('/books', adminOnly, (_req, res) => {
   const summaries = new Map(listTrackIds().map((id) => {
     const track = loadTrack(id);
     return [id, {
@@ -73,17 +99,44 @@ router.get('/units', adminOnly, (_req, res) => {
     }];
   }));
 
-  const manifest = readJson(path.join(dataDir(), 'units.json'));
-  const units = (manifest?.units || []).map((unit) => ({
-    number: unit.number,
-    title: unit.title,
-    tracks: unit.tracks.filter((id) => summaries.has(id)).map((id) => summaries.get(id)),
-  }));
-  const listed = new Set(units.flatMap((unit) => unit.tracks.map((track) => track.id)));
-  const others = [...summaries.values()].filter((track) => !listed.has(track.id));
-  if (others.length) units.push({ number: 0, title: 'Khác', tracks: others });
+  const lessons = listLessons();
+  const books = BOOKS.map(({ id, file }) => {
+    const manifest = readJson(path.join(dataDir(), file));
+    const units = (manifest?.units || []).map((unit) => ({
+      number: unit.number,
+      title: unit.title,
+      tracks: unit.tracks.filter((trackId) => summaries.has(trackId)).map((trackId) => summaries.get(trackId)),
+      lessons: lessons
+        .filter((lesson) => lesson.book === id && lesson.unit === unit.number)
+        .map(({ id: lessonId, title, kind, pages }) => ({ id: lessonId, title, kind, pages })),
+    }));
+    const listed = new Set(units.flatMap((unit) => unit.tracks.map((track) => track.id)));
+    const others = [...summaries.values()].filter((track) => bookIdOf(track.id) === id && !listed.has(track.id));
+    if (others.length) units.push({ number: 0, title: 'Khác', tracks: others });
+    return { id, units };
+  });
 
-  res.json({ units });
+  res.json({ books });
+});
+
+router.get('/lessons/:id', adminOnly, (req, res) => {
+  const lesson = readJson(path.join(dataDir(), 'lessons', `${requireTrackId(req.params.id)}.json`));
+  if (!lesson) throw AppError.notFound('Lesson not found');
+  res.json(lesson);
+});
+
+// Trang sách (ảnh) cho trình đọc: pages/<sách>/<số trang>.jpg
+router.get('/pages/:book/:page', adminOnly, (req, res, next) => {
+  const { book, page } = req.params;
+  if (!BOOKS.some((entry) => entry.id === book) || !/^\d{1,4}$/.test(page)) throw AppError.notFound('Page not found');
+  res.sendFile(`${page}.jpg`, {
+    root: path.join(dataDir(), 'pages', book),
+    cacheControl: false,
+    headers: { 'Cache-Control': 'private, max-age=86400' },
+  }, (err) => {
+    if (!err || res.headersSent) return;
+    next(err.statusCode === 404 || err.code === 'ENOENT' ? AppError.notFound('Page not found') : err);
+  });
 });
 
 router.get('/tracks/:id', adminOnly, (req, res) => {

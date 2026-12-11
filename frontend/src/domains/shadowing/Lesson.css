@@ -1,0 +1,145 @@
+/* Bài luyện trên điện thoại: một câu một màn hình, nút to */
+.ls-pick {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ls-link {
+  border-left: 6px solid #db2777;
+}
+
+.ls-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #6b7096;
+}
+
+.ls-progress {
+  flex: 1;
+  min-width: 0;
+  height: 10px;
+  accent-color: #db2777;
+}
+
+.ls-prompt {
+  margin: 14px 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.ls-options {
+  display: grid;
+  gap: 10px;
+}
+
+.ls-option,
+.ls-tile {
+  border: 2px solid #d9dcfb;
+  border-radius: 14px;
+  background: #fff;
+  color: #1f2340;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #d9dcfb;
+}
+
+.ls-option {
+  min-height: 52px;
+  padding: 10px 14px;
+  font-size: 1.1rem;
+}
+
+.ls-option.is-right {
+  border-color: #16a34a;
+  background: #dcfce7;
+  box-shadow: 0 4px 0 #16a34a;
+}
+
+.ls-option.is-wrong {
+  border-color: #dc2626;
+  background: #fee2e2;
+  box-shadow: 0 4px 0 #dc2626;
+}
+
+.ls-answer,
+.ls-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ls-answer {
+  min-height: 62px;
+  margin-bottom: 14px;
+  padding: 8px;
+  border: 2px dashed #c7cbf5;
+  border-radius: 14px;
+}
+
+.ls-tile {
+  min-width: 46px;
+  min-height: 46px;
+  padding: 6px 12px;
+  font-size: 1.15rem;
+}
+
+.ls-bank .ls-tile:disabled {
+  opacity: 0.25;
+  box-shadow: none;
+}
+
+.ls-feedback {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 14px;
+  animation: ls-pop 0.2s ease-out;
+}
+
+.ls-feedback p {
+  margin: 6px 0 0;
+}
+
+.ls-feedback.is-right {
+  background: #dcfce7;
+}
+
+.ls-feedback.is-wrong {
+  background: #fee2e2;
+}
+
+.ls-feedback__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ls-result {
+  text-align: center;
+}
+
+.ls-score {
+  margin: 8px 0 0;
+  font-size: 2.4rem;
+  font-weight: 800;
+}
+
+@keyframes ls-pop {
+  from {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-feedback {
+    animation: none;
+  }
+}

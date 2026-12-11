@@ -380,3 +380,31 @@
   min-width: 104px;
   justify-content: center;
 }
+
+/* Lưới card sách rộng hơn các danh sách khác: 2 cột trên máy tính, 1 cột trên điện thoại */
+.sh-book__title {
+  margin: 0;
+  color: #202b45;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.sh-book--empty {
+  filter: grayscale(0.75);
+}
+
+.sh-book--empty:hover {
+  transform: none;
+}
+
+/* Màn hình hẹp: navbar cố định đè lên đầu trang (cùng khoảng chừa với trang Games) */
+@media (max-width: 560px) {
+  .sh-page {
+    padding-top: 72px;
+  }
+}
+
+.sh-unitrow { display: flex; align-items: stretch; gap: 8px; }
+.sh-unitrow > .sh-item { flex: 1; min-width: 0; }
+.sh-unitrow__more { display: grid; place-items: center; width: 52px; flex: none; padding: 0; color: #4f46e5; }
+.sh-hero--small h1 { font-size: 1.2rem; }

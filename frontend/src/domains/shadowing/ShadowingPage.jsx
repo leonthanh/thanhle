@@ -2,10 +2,29 @@ import React, { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import AdminNavbar from "../../shared/components/AdminNavbar";
 import GameIcon from "../../shared/components/GameIcon";
+import BookReader from "./BookReader";
+import LessonPlayer from "./LessonPlayer";
+import { loadLastReading, loadReadingPage } from "./lessonStore";
 import TrackPlayer from "./TrackPlayer";
-import { fetchTrack, fetchUnits } from "./shadowingApi";
+import { fetchBooks, fetchLesson, fetchTrack } from "./shadowingApi";
 import { formatTime, trackLabel } from "./shadowingUtils";
+// Dùng lại kiểu card của trang Games
+import "../games/pages/GamesPage.css";
 import "./ShadowingPage.css";
+import "./Lesson.css";
+
+// `id` phải khớp BOOKS ở backend/routes/shadowing.js
+const BOOKS = [
+  { id: "foundation", title: "Mindset Foundation", level: "Foundation", icon: "sprout", accent: "teal" },
+  { id: "mindset1", title: "Mindset for IELTS 1", level: "Level 1", icon: "notebook", accent: "violet" },
+  { id: "mindset2", title: "Mindset for IELTS 2", level: "Level 2", icon: "rocket", accent: "amber" },
+  { id: "mindset3", title: "Mindset for IELTS 3", level: "Level 3", icon: "crown", accent: "rose" },
+];
+
+const bookPath = (bookId) => `/admin/shadowing/book/${bookId}`;
+const lessonPath = (lessonId) => `/admin/shadowing/lesson/${lessonId}`;
+const readerOf = (unit) => unit.lessons?.find((lesson) => lesson.kind === "reader");
+const countTracks = (units) => units.reduce((total, unit) => total + unit.tracks.length, 0);
 
 const STEPS = [
   "Nghe cả bài 1–2 lần, chưa nói, để hiểu nội dung.",
@@ -42,15 +61,70 @@ const BackLink = ({ to, children }) => (
   </Link>
 );
 
-const UnitList = () => {
-  const { data: units, failed } = useLoad(fetchUnits, "units");
+const BookCard = ({ book, units }) => {
+  const tracks = countTracks(units);
+  const content = (
+    <>
+      <div className={`game-card__imageWrap game-card__imageWrap--${book.accent}`}>
+        <div className="game-card__placeholder">
+          <span className="game-card__shape game-card__shape--a" aria-hidden="true" />
+          <span className="game-card__shape game-card__shape--b" aria-hidden="true" />
+          <span className="game-card__shape game-card__shape--c" aria-hidden="true" />
+          <span className="game-card__badge" aria-hidden="true"><GameIcon name={book.icon} size={40} /></span>
+          <span className="game-card__caption">{book.level}</span>
+        </div>
+      </div>
+      <div className="game-card__content">
+        <div className="game-card__titleRow">
+          <h2 className="sh-book__title">{book.title}</h2>
+          {tracks > 0 && (
+            <span className="game-card__arrow" aria-hidden="true"><GameIcon name="arrow-up-right" size={18} /></span>
+          )}
+        </div>
+        <div className="game-card__meta">
+          <span className="game-card__metaItem">
+            {tracks > 0 ? `${units.filter((unit) => unit.number).length} unit · ${tracks} track` : "Sắp có"}
+          </span>
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <article className={`game-card${tracks > 0 ? "" : " sh-book--empty"}`}>
+      {tracks > 0
+        ? <Link className="game-card__link" to={bookPath(book.id)}>{content}</Link>
+        : <div className="game-card__link">{content}</div>}
+    </article>
+  );
+};
+
+// Mở thẳng trang sách đang đọc dở
+const ContinueReading = () => {
+  const last = loadLastReading();
+  if (!last) return null;
+  return (
+    <Link className="sh-card sh-item ls-link" to={lessonPath(last.id)}>
+      <span className="sh-badge"><GameIcon name="book" size={20} /></span>
+      <span className="sh-item__text">
+        <strong>Học tiếp</strong>
+        <small>{BOOKS.find((book) => book.id === last.book)?.title} · Unit {last.unit} · trang {last.index + 1}</small>
+      </span>
+      <GameIcon name="arrow-right" size={20} />
+    </Link>
+  );
+};
+
+const BookList = () => {
+  const { data: books, failed } = useLoad(fetchBooks, "books");
 
   return (
     <>
       <header className="sh-hero">
         <h1>Shadowing</h1>
-        <p>Mindset for IELTS 1 · chỉ admin</p>
+        <p>Chọn sách · chỉ admin</p>
       </header>
+      <ContinueReading />
       <details className="sh-card sh-steps">
         <summary>Cách luyện (5 bước)</summary>
         <ol>
@@ -58,43 +132,95 @@ const UnitList = () => {
         </ol>
         <p className="sh-hint">Nên đeo tai nghe để bản thu không lẫn tiếng bài nghe.</p>
       </details>
-      <Status data={units} failed={failed} />
+      <Status data={books} failed={failed} />
+      {books && (
+        <div className="games-grid sh-books">
+          {BOOKS.map((book) => (
+            <BookCard key={book.id} book={book} units={books.find((item) => item.id === book.id)?.units || []} />
+          ))}
+        </div>
+      )}
+    </>
+  );
+};
+
+// Unit có sách: bấm là đọc tiếp, nút bên cạnh mở bài nghe và bài luyện
+const UnitRow = ({ bookId, unit }) => {
+  const reader = readerOf(unit);
+  const unitPath = `${bookPath(bookId)}/unit/${unit.number}`;
+  const exercises = (unit.lessons?.length || 0) - (reader ? 1 : 0);
+
+  return (
+    <li className={reader ? "sh-unitrow" : undefined}>
+      <Link className="sh-card sh-item" to={reader ? lessonPath(reader.id) : unitPath}>
+        <span className="sh-badge">{unit.number || <GameIcon name="book" size={20} />}</span>
+        <span className="sh-item__text">
+          <strong>{unit.title}</strong>
+          <small>
+            {reader && `Trang ${Math.min(loadReadingPage(reader.id) + 1, reader.pages)}/${reader.pages} · `}
+            {unit.tracks.length} track
+            {exercises > 0 && ` · ${exercises} bài luyện`}
+          </small>
+        </span>
+        {!reader && <GameIcon name="arrow-right" size={20} />}
+      </Link>
+      {reader && (
+        <Link className="sh-card sh-unitrow__more" to={unitPath} aria-label={`Bài nghe và bài luyện: ${unit.title}`}>
+          <GameIcon name="play" size={18} />
+        </Link>
+      )}
+    </li>
+  );
+};
+
+const UnitList = ({ bookId }) => {
+  const { data: books, failed } = useLoad(fetchBooks, "books");
+  const units = books && (books.find((item) => item.id === bookId)?.units || []);
+
+  return (
+    <>
+      <BackLink to="/admin/shadowing">Chọn sách</BackLink>
+      <header className="sh-hero">
+        <h1>{BOOKS.find((book) => book.id === bookId)?.title || "Sách"}</h1>
+      </header>
+      <Status data={books} failed={failed} />
       {units?.length === 0 && (
-        <p className="sh-card sh-hint">Chưa có dữ liệu trong thư mục shadowing-data trên máy chủ.</p>
+        <p className="sh-card sh-hint">Chưa có dữ liệu cho sách này trong thư mục shadowing-data trên máy chủ.</p>
       )}
       <ul className="sh-list">
-        {units?.map((unit) => (
-          <li key={unit.number}>
-            <Link className="sh-card sh-item" to={`/admin/shadowing/unit/${unit.number}`}>
-              <span className="sh-badge">{unit.number || <GameIcon name="book" size={20} />}</span>
-              <span className="sh-item__text">
-                <strong>{unit.title}</strong>
-                <small>{unit.tracks.length} track</small>
-              </span>
-              <GameIcon name="arrow-right" size={20} />
-            </Link>
-          </li>
-        ))}
+        {units?.map((unit) => <UnitRow key={unit.number} bookId={bookId} unit={unit} />)}
       </ul>
     </>
   );
 };
 
-const UnitTracks = ({ number }) => {
-  const { data: units, failed } = useLoad(fetchUnits, "units");
-  const unit = units?.find((item) => String(item.number) === number);
+const UnitTracks = ({ bookId, number }) => {
+  const { data: books, failed } = useLoad(fetchBooks, "books");
+  const unit = books?.find((item) => item.id === bookId)?.units.find((item) => String(item.number) === number);
 
   return (
     <>
-      <BackLink to="/admin/shadowing">Các unit</BackLink>
+      <BackLink to={bookPath(bookId)}>Các unit</BackLink>
       <header className="sh-hero">
         <h1>{unit ? unit.title : "Unit"}</h1>
       </header>
-      <Status data={units} failed={failed} />
+      <Status data={books} failed={failed} />
       <ul className="sh-list">
+        {unit?.lessons?.map((lesson) => (
+          <li key={lesson.id}>
+            <Link className="sh-card sh-item ls-link" to={lessonPath(lesson.id)}>
+              <span className="sh-badge"><GameIcon name={lesson.kind === "reader" ? "book" : "pencil"} size={18} /></span>
+              <span className="sh-item__text">
+                <strong>{lesson.title}</strong>
+                <small>{lesson.kind === "reader" ? `${lesson.pages} trang` : "Bài luyện"}</small>
+              </span>
+              <GameIcon name="arrow-right" size={20} />
+            </Link>
+          </li>
+        ))}
         {unit?.tracks.map((track) => (
           <li key={track.id}>
-            <Link className="sh-card sh-item" to={`/admin/shadowing/track/${track.id}`} state={{ unit: number }}>
+            <Link className="sh-card sh-item" to={`/admin/shadowing/track/${track.id}`}>
               <span className="sh-badge"><GameIcon name="play" size={18} /></span>
               <span className="sh-item__text">
                 <strong>{trackLabel(track.id)} · {formatTime(track.duration)}</strong>
@@ -110,16 +236,18 @@ const UnitTracks = ({ number }) => {
 
 const TrackView = ({ id }) => {
   const { data: track, failed } = useLoad(() => fetchTrack(id), id);
-  const { data: units } = useLoad(fetchUnits, "units");
-  const unit = units?.find((item) => item.tracks.some((entry) => entry.id === id));
+  const { data: books } = useLoad(fetchBooks, "books");
+  const hasTrack = (unit) => unit.tracks.some((entry) => entry.id === id);
+  const book = books?.find((item) => item.units.some(hasTrack));
+  const unit = book?.units.find(hasTrack);
   const index = unit?.tracks.findIndex((entry) => entry.id === id) ?? -1;
   const previous = unit?.tracks[index - 1];
   const next = unit?.tracks[index + 1];
 
   return (
     <>
-      <BackLink to={unit ? `/admin/shadowing/unit/${unit.number}` : "/admin/shadowing"}>
-        {unit ? unit.title : "Các unit"}
+      <BackLink to={unit ? `${bookPath(book.id)}/unit/${unit.number}` : "/admin/shadowing"}>
+        {unit ? unit.title : "Chọn sách"}
       </BackLink>
       <div className="sh-trackhead">
         {previous && <Link className="sh-chip" to={`/admin/shadowing/track/${previous.id}`} aria-label="Track trước">‹</Link>}
@@ -132,17 +260,39 @@ const TrackView = ({ id }) => {
   );
 };
 
-// Một trang cho cả ba đường dẫn: danh sách unit → track của unit → trang nghe
+const LessonView = ({ id }) => {
+  const { data: lesson, failed } = useLoad(() => fetchLesson(id), id);
+  const isReader = lesson?.kind === "reader";
+  const unitPath = lesson ? `${bookPath(lesson.book)}/unit/${lesson.unit}` : "/admin/shadowing";
+
+  return (
+    <>
+      <BackLink to={isReader ? bookPath(lesson.book) : unitPath}>
+        {!lesson ? "Chọn sách" : isReader ? "Các unit" : `Unit ${lesson.unit}`}
+      </BackLink>
+      <header className={`sh-hero${isReader ? " sh-hero--small" : ""}`}>
+        <h1>{isReader ? `Unit ${lesson.unit} · ${lesson.unitTitle}` : lesson?.title || "Bài luyện"}</h1>
+      </header>
+      <Status data={lesson} failed={failed} />
+      {isReader && <BookReader key={lesson.id} lesson={lesson} unitPath={unitPath} />}
+      {lesson && !isReader && <LessonPlayer key={lesson.id} lesson={lesson} />}
+    </>
+  );
+};
+
+// Một trang cho mọi đường dẫn: sách → unit → track hoặc bài luyện
 const ShadowingPage = () => {
-  const { unit, trackId } = useParams();
+  const { book, unit, trackId, lessonId } = useParams();
 
   useEffect(() => {
-    document.title = "Shadowing | Mindset 1";
+    document.title = "Shadowing | Mindset";
   }, []);
 
-  let content = <UnitList />;
+  let content = <BookList />;
   if (trackId) content = <TrackView id={trackId} />;
-  else if (unit) content = <UnitTracks number={unit} />;
+  else if (unit) content = <UnitTracks bookId={book} number={unit} />;
+  else if (book) content = <UnitList bookId={book} />;
+  else if (lessonId) content = <LessonView id={lessonId} />;
 
   return (
     <>

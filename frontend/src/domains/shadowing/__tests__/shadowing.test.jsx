@@ -2,12 +2,14 @@ import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Routes } from "react-router-dom";
 import { buildAdminRoutes } from "../../../app/routes/adminRoutes";
-import { fetchAudioUrl, fetchTrack, fetchUnits } from "../shadowingApi";
+import { fetchAudioUrl, fetchBooks, fetchLesson, fetchPageBlob, fetchTrack } from "../shadowingApi";
 import { findActive, sentenceRange, trackLabel } from "../shadowingUtils";
 
 jest.mock("../../../shared/components/AdminNavbar", () => () => null);
 jest.mock("../shadowingApi", () => ({
-  fetchUnits: jest.fn(),
+  fetchBooks: jest.fn(),
+  fetchLesson: jest.fn(),
+  fetchPageBlob: jest.fn(),
   fetchTrack: jest.fn(),
   fetchAudioUrl: jest.fn(),
 }));
@@ -34,7 +36,8 @@ const open = (path) => render(
 
 beforeEach(() => {
   localStorage.clear();
-  fetchUnits.mockResolvedValue([{ number: 1, title: "Unit thử", tracks: [{ id: "T_02", duration: 3, preview: "Hello there." }] }]);
+  const unit = { number: 1, title: "Unit thử", tracks: [{ id: "T_02", duration: 3, preview: "Hello there." }] };
+  fetchBooks.mockResolvedValue([{ id: "mindset1", units: [unit] }, { id: "mindset2", units: [] }]);
   fetchTrack.mockResolvedValue({ id: "T_02", duration: 3, sentences });
   fetchAudioUrl.mockResolvedValue("/audio-test");
   jest.spyOn(window.HTMLMediaElement.prototype, "play").mockResolvedValue();
@@ -58,9 +61,12 @@ describe("hàm thuần", () => {
 });
 
 describe("điều hướng", () => {
-  test("unit → track → trang nghe", async () => {
+  test("sách → unit → track → trang nghe", async () => {
     signIn("admin");
     open("/admin/shadowing");
+    expect(await screen.findByRole("link", { name: /Mindset for IELTS 1/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Mindset for IELTS 2/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: /Mindset for IELTS 1/ }));
     fireEvent.click(await screen.findByRole("link", { name: /Unit thử/ }));
     fireEvent.click(await screen.findByRole("link", { name: /Track 2/ }));
     expect(await screen.findByRole("button", { name: "Nghe câu 2" })).toBeInTheDocument();
@@ -124,5 +130,94 @@ describe("thu âm", () => {
     expect(screen.queryByLabelText("Bản thu của mình")).not.toBeInTheDocument();
     delete window.MediaRecorder;
     delete navigator.mediaDevices;
+  });
+});
+
+describe("bài luyện", () => {
+  const lesson = {
+    id: "L_1",
+    book: "mindset1",
+    unit: 1,
+    title: "Bài thử",
+    exercises: [{
+      title: "Thử",
+      instruction: "Chọn",
+      tip: "Mẹo",
+      items: [
+        { type: "choice", prompt: "A ___ B", options: ["đúng", "sai"], answer: "đúng", vi: "nghĩa" },
+        { type: "order", prompt: "Xếp", tiles: ["b", "a"], answers: ["a b"], join: " ", vi: "" },
+      ],
+    }],
+  };
+
+  test("trả lời sai thì cho làm lại đúng câu đó và lưu điểm", async () => {
+    fetchLesson.mockResolvedValue(lesson);
+    signIn("admin");
+    open("/admin/shadowing/lesson/L_1");
+
+    fireEvent.click(await screen.findByRole("button", { name: /Thử/ }));
+    fireEvent.click(screen.getByRole("button", { name: "sai" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Đáp án: đúng");
+    fireEvent.click(screen.getByRole("button", { name: "Nghi đáp án sai" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "a" }));
+    fireEvent.click(screen.getByRole("button", { name: "b" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp" }));
+    expect(screen.getByText("1/2")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Làm lại câu sai" }));
+    fireEvent.click(screen.getByRole("button", { name: "đúng" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp" }));
+    fireEvent.click(screen.getByRole("button", { name: "Chọn bài khác" }));
+
+    expect(screen.getByText("Cao nhất 1/2")).toBeInTheDocument();
+    expect(screen.getByText(/Câu nghi sai/)).toHaveTextContent("1.1");
+  });
+});
+
+describe("đọc sách", () => {
+  const reader = {
+    id: "R_1",
+    kind: "reader",
+    book: "mindset1",
+    unit: 1,
+    unitTitle: "Unit thử",
+    title: "Đọc sách",
+    pages: [
+      { page: 11, title: "Mở đầu", notes: ["Ghi chú thử"] },
+      { page: 12, title: "Nghe", tracks: ["T_02"] },
+    ],
+    answers: [20],
+  };
+
+  beforeEach(() => {
+    const unit = { number: 1, title: "Unit thử", tracks: [], lessons: [{ id: "R_1", title: "Đọc sách", kind: "reader", pages: 2 }] };
+    fetchBooks.mockResolvedValue([{ id: "mindset1", units: [unit] }]);
+    fetchLesson.mockResolvedValue(reader);
+    fetchPageBlob.mockResolvedValue(new Blob());
+    URL.createObjectURL = jest.fn(() => "blob:page");
+    URL.revokeObjectURL = jest.fn();
+  });
+
+  test("bấm unit là mở sách, lần sau mở đúng trang đang đọc", async () => {
+    signIn("admin");
+    const first = open("/admin/shadowing/book/mindset1");
+    fireEvent.click(await screen.findByRole("link", { name: /Trang 1\/2/ }));
+    expect(await screen.findByRole("img", { name: "Trang 1: Mở đầu" })).toBeInTheDocument();
+    expect(screen.getByText("Ghi chú thử")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Sau ›" }));
+    expect(await screen.findByRole("img", { name: "Trang 2: Nghe" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Nghe Track 2/ }));
+    expect(await screen.findByLabelText("Track 2")).toHaveAttribute("src", "/audio-test");
+    first.unmount();
+
+    open("/admin/shadowing");
+    fireEvent.click(await screen.findByRole("link", { name: /Học tiếp.*trang 2/ }));
+    expect(await screen.findByRole("img", { name: "Trang 2: Nghe" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Đáp án" }));
+    expect(await screen.findByRole("img", { name: "Trang đáp án" })).toBeInTheDocument();
+    expect(fetchPageBlob).toHaveBeenLastCalledWith("mindset1", 20);
   });
 });
