@@ -48,9 +48,10 @@ const weekStartKey = (dateKey) => {
   return d.toISOString().slice(0, 10);
 };
 
-// level 1 từ 0 XP; level n cần 50*(n-1)^2 XP.
-const xpForLevel = (level) => 50 * (Math.max(1, level) - 1) ** 2;
-const levelFromXp = (xp) => Math.floor(Math.sqrt(Math.max(0, xp) / 50)) + 1;
+// level 1 từ 0 XP; cứ thêm XP_PER_LEVEL thì lên một level.
+const XP_PER_LEVEL = 100;
+const xpForLevel = (level) => XP_PER_LEVEL * (Math.max(1, level) - 1);
+const levelFromXp = (xp) => Math.floor(Math.max(0, xp) / XP_PER_LEVEL) + 1;
 
 const levelProgress = (xp) => {
   const level = levelFromXp(xp);

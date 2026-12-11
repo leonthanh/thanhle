@@ -47,6 +47,7 @@ test('Prepare story-writing editor updates the builder fields and hides auto-sco
   expect(screen.getByText('Prepare Writing Task (W)')).toBeInTheDocument();
   expect(screen.getByText('Xem trước đề học sinh:')).toBeInTheDocument();
   expect(screen.getByText('Prepare Writing rubric: 10 points')).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Chỉnh sửa Prepare Writing rubric' })).toBeInTheDocument();
   expect(screen.getByText('Write your response:')).toBeInTheDocument();
   expect(screen.getByText('Write about 80 words')).toBeInTheDocument();
   expect(screen.getByTestId('prepare-writing-preview-columns')).toHaveStyle({ display: 'grid' });
@@ -75,4 +76,26 @@ test('Prepare story-writing editor updates the builder fields and hides auto-sco
     fontWeight: 700,
   });
   expect(screen.getByText("I don't know what to do this weekend.").tagName).toBe('STRONG');
+});
+
+test('Prepare writing rubric criteria and point allocations are editable per test', () => {
+  const onChange = jest.fn();
+
+  render(<Harness onChange={onChange} />);
+
+  fireEvent.change(screen.getByLabelText('Tên tiêu chí 1'), {
+    target: { value: 'Task Achievement' },
+  });
+  expect(onChange).toHaveBeenCalledWith(
+    'writingRubric',
+    expect.arrayContaining([expect.objectContaining({ criterion: 'Task Achievement' })])
+  );
+
+  fireEvent.change(screen.getByLabelText('Điểm tiêu chí 1'), {
+    target: { value: '4' },
+  });
+  expect(onChange).toHaveBeenLastCalledWith(
+    'writingRubric',
+    expect.arrayContaining([expect.objectContaining({ criterion: 'Task Achievement', points: 4 })])
+  );
 });

@@ -37,7 +37,17 @@ const GatewayGapFill = forBand(() => import("../components/GapFillQuiz"), "gwb1"
 const GatewaySpelling = forBand(() => import("../components/SpellingScramble"), "gwb1");
 const GatewayMistakeReview = forBand(() => import("../components/MistakeReview"), "gwb1");
 const GrammarBuilder = lazy(() => import("../components/GrammarBuilder"));
+const BuildAMonster = lazy(() => import("../components/BuildAMonster"));
+const Ms1Match = forBand(() => import("../components/VocabMatch"), "ms1");
+const Ms1GapFill = forBand(() => import("../components/GapFillQuiz"), "ms1");
+const Ms1Spelling = forBand(() => import("../components/SpellingScramble"), "ms1");
+const Ms1MistakeReview = forBand(() => import("../components/MistakeReview"), "ms1");
 const GAME_COMPONENTS = {
+  "ms1-vocab-match": Ms1Match,
+  "ms1-gap-fill": Ms1GapFill,
+  "ms1-spelling": Ms1Spelling,
+  "ms1-mistake-review": Ms1MistakeReview,
+  "monster-body-parts": BuildAMonster,
   "gwb1-grammar": GrammarBuilder,
   "gwb1-vocab-match": GatewayMatch,
   "gwb1-gap-fill": GatewayGapFill,

@@ -31,15 +31,39 @@ const QUESTION_TYPE_IDS = new Set([
   "reported-speech-verb-choice",
   "definition-completion",
   "word-bank-adjective-formation",
+  "picture-vocabulary-fill",
 ]);
 
 const isLegacyPrepareFormat = (parts) => Array.isArray(parts) && parts[0]?.examFormat === LEGACY_FORMAT;
 const isFlexiblePrepareFormat = (parts) => Array.isArray(parts) && parts[0]?.examFormat === FLEXIBLE_FORMAT;
 const isPrepareFormat = (parts) => isLegacyPrepareFormat(parts) || isFlexiblePrepareFormat(parts);
 const hasText = (value) => Boolean(String(value || "").replace(/<[^>]*>/g, "").trim());
+const isValidWritingRubric = (rubric) =>
+  Array.isArray(rubric) &&
+  rubric.length > 0 &&
+  rubric.every((item) => item && hasText(item.criterion) && Number.isFinite(Number(item.points)) && Number(item.points) > 0) &&
+  Math.abs(rubric.reduce((sum, item) => sum + Number(item.points), 0) - 10) < 0.001;
 const hasTwoBlankMarkers = (value) =>
   (String(value || "").match(/\{1\}/g) || []).length === 1 &&
   (String(value || "").match(/\{2\}/g) || []).length === 1;
+const isValidSentenceTransformation = (question) => {
+  const wordLimit = String(question?.wordLimit || "1-3");
+  const wordRanges = { "1": [1, 1], "1-2": [1, 2], "1-3": [1, 3] };
+  const wordRange = wordRanges[wordLimit];
+  const answers = Array.isArray(question?.correctAnswer)
+    ? question.correctAnswer
+    : String(question?.correctAnswer || "").split(/[|/]/);
+  if (!wordRange) return false;
+  const [minWords, maxWords] = wordRange;
+
+  return hasText(question?.originalSentence) &&
+    (String(question?.targetSentence || "").match(/[_…]+/g) || []).length === 1 &&
+    answers.some(hasText) &&
+    answers.every((answer) => {
+      const answerWords = String(answer || "").trim().split(/\s+/).length;
+      return hasText(answer) && answerWords >= minWords && answerWords <= maxWords;
+    });
+};
 
 const validateLegacyPrepareParts = (parts) => {
   const sections = parts?.[0]?.sections;
@@ -112,6 +136,26 @@ const validateFlexiblePrepareParts = (
         !hasText(question?.instructions) &&
         !hasText(question?.story)
       ))) return false;
+      if (["short-message", "story-writing"].includes(section.questionType) && !allowIncompleteContent &&
+          section.questions.some((question) => !isValidWritingRubric(
+            Array.isArray(question?.writingRubric) && question.writingRubric.length
+              ? question.writingRubric
+              : WRITING_RUBRIC.map((criterion) => ({ criterion, points: 2.5 }))
+          ))) return false;
+      if (section.questionType === "picture-vocabulary-fill" && !allowIncompleteContent &&
+          section.questions.some((question) => (
+            !hasText(question?.instruction) ||
+            !/^https?:\/\/\S+$/i.test(String(question?.example?.imageUrl || "").trim()) ||
+            !hasText(question?.example?.correctAnswer) ||
+            !Array.isArray(question?.items) ||
+            !question.items.length ||
+            question.items.some((item) => (
+              !/^https?:\/\/\S+$/i.test(String(item?.imageUrl || "").trim()) ||
+              !hasText(item?.correctAnswer)
+            ))
+          ))) return false;
+      if (section.questionType === "sentence-transformation" && !allowIncompleteContent &&
+          section.questions.some((question) => !isValidSentenceTransformation(question))) return false;
       if (section.questionType === "word-bank-completion" && section.questions.some((question) => (
         !Array.isArray(question?.wordBanks) ||
         question.wordBanks.length !== 2 ||
@@ -220,7 +264,7 @@ const validateFlexiblePrepareParts = (
         !Array.isArray(question?.wordBank) ||
         !Array.isArray(question?.items) ||
         !question.items.length ||
-        question.wordBank.length !== question.items.length + 1 ||
+        question.wordBank.length <= question.items.length ||
         question.wordBank.some((word) => !hasText(word)) ||
         question.items.some((item) => (
           (String(item?.questionText || "").match(/\{1\}/g) || []).length !== 1 ||

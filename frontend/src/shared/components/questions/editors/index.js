@@ -28,6 +28,7 @@ export { default as PastSimplePassiveTransformationEditor } from './PastSimplePa
 export { default as ReportedSpeechVerbChoiceEditor } from './ReportedSpeechVerbChoiceEditor';
 export { default as DefinitionCompletionEditor } from './DefinitionCompletionEditor';
 export { default as WordBankAdjectiveFormationEditor } from './WordBankAdjectiveFormationEditor';
+export { default as PictureVocabularyFillEditor } from './PictureVocabularyFillEditor';
 export { default as ShortMessageEditor } from './ShortMessageEditor';
 
 // KET Part-specific editors

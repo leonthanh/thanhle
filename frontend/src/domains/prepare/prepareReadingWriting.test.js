@@ -2,6 +2,7 @@ import {
   buildPrepareReadingWritingParts,
   countPrepareScoringUnitsForSection,
   createFlexiblePrepareParts,
+  createPrepareSentenceTransformationQuestionData,
   createPrepareWritingQuestionData,
   getFlexiblePrepareDraftParts,
   getPrepareQuestionResultCounts,
@@ -82,6 +83,76 @@ test("Prepare story-writing accepts the title, instructions, and source text fro
     .toMatch(/hướng dẫn hoặc nội dung/i);
 });
 
+test("Prepare sentence transformation requires one blank and answers within its word limit", () => {
+  expect(createPrepareSentenceTransformationQuestionData().targetSentence).toBe("⇨ ");
+
+  const parts = createFlexiblePrepareParts();
+  parts[0].sections[0] = {
+    sectionTitle: "Sentence transformation",
+    questionType: "sentence-transformation",
+    preparePointsPerAnswer: 1,
+    questions: [{
+      originalSentence: "Harry's bicycle is faster than mine.",
+      targetSentence: "My bike ___ Harry's.",
+      correctAnswer: "is slower than",
+      wordLimit: "1-3",
+    }],
+  };
+  expect(markFlexiblePrepareParts(parts)[0].sections[0].questions[0].targetSentence)
+    .toBe("⇨ My bike ___ Harry's.");
+
+  parts[0].sections.push({
+    sectionTitle: "Other questions",
+    questionType: "fill",
+    preparePointsPerAnswer: 1,
+    questions: Array.from({ length: 49 }, () => ({ questionText: "Question", correctAnswer: "yes" })),
+  });
+
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toBe("");
+  parts[0].sections[0].questions[0].correctAnswer = "is much slower than";
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toMatch(/tối đa 3 từ/i);
+  expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteContent: true })).toBe("");
+
+  parts[0].sections[0].questions[0].correctAnswer = "is slower than";
+  parts[0].sections[0].questions[0].targetSentence = "My bike is Harry's.";
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toMatch(/đúng một chỗ trống/i);
+});
+
+test("Prepare picture vocabulary counts each image and requires public image URLs", () => {
+  const parts = createFlexiblePrepareParts();
+  parts[0].sections[0] = {
+    sectionTitle: "Exercise 5. Write the correct sports, use do/go/play.",
+    questionType: "picture-vocabulary-fill",
+    preparePointsPerAnswer: 1,
+    questions: [{
+      instruction: 'Write the correct sports, use "do/go/play".',
+      example: {
+        imageUrl: "https://example.com/badminton.gif",
+        correctAnswer: "play badminton",
+      },
+      items: Array.from({ length: 6 }, (_, index) => ({
+        imageUrl: `https://example.com/sport-${index + 1}.jpg`,
+        correctAnswer: ["go snowboarding", "play ice hockey", "do boxing", "do gymnastics", "go windsurfing", "go cycling"][index],
+      })),
+    }],
+  };
+  parts[0].sections.push({
+    sectionTitle: "Other questions",
+    questionType: "fill",
+    preparePointsPerAnswer: 1,
+    questions: Array.from({ length: 44 }, () => ({ questionText: "Question", correctAnswer: "yes" })),
+  });
+
+  expect(getPrepareReadingWritingQuestionTypes().map((type) => type.id))
+    .toContain("picture-vocabulary-fill");
+  expect(countPrepareScoringUnitsForSection(parts[0].sections[0])).toBe(6);
+  expect(getPrepareTotalPoints(parts)).toBe(50);
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toBe("");
+
+  parts[0].sections[0].questions[0].items[0].imageUrl = "ftp://example.com/image.jpg";
+  expect(validateFlexiblePrepareReadingWritingParts(parts)).toMatch(/ảnh URL\/GIF/i);
+});
+
 test("flexible Prepare weights answer units to 50 and keeps writing separate", () => {
   const parts = createFlexiblePrepareParts();
   parts[0].sections[0].questions = Array.from({ length: 50 }, () => ({
@@ -122,6 +193,27 @@ test("Prepare Writing starts with the editable letter prompt and its separate 10
     { criterion: "Organisation", points: 2.5 },
     { criterion: "Language", points: 2.5 },
   ]);
+});
+
+test("Prepare Writing accepts custom rubric criteria totaling ten points and rejects other totals", () => {
+  const parts = createFlexiblePrepareParts();
+  const writingSection = {
+    sectionTitle: "Writing",
+    questionType: "short-message",
+    questions: [{
+      situation: "Write a response",
+      writingRubric: [
+        { criterion: "Task Achievement", points: 4 },
+        { criterion: "Grammar", points: 3 },
+        { criterion: "Vocabulary", points: 3 },
+      ],
+    }],
+  };
+  parts[0].sections.push(writingSection);
+
+  expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toBe("");
+  writingSection.questions[0].writingRubric[0].points = 5;
+  expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toMatch(/rubric Writing/i);
 });
 
 test("two-word-bank completion is reusable and counts each blank as a scoring unit", () => {
@@ -188,7 +280,7 @@ test("definition completion counts each given-first-letter word as one scoring u
   expect(validateFlexiblePrepareReadingWritingParts(parts)).toBe("");
 });
 
-test("adjective formation uses one extra word and scores each item once", () => {
+test("word-bank completion allows multiple extra words and scores each item once", () => {
   const adjectiveType = getPrepareReadingWritingQuestionTypes().find(
     (type) => type.id === "word-bank-adjective-formation"
   );
@@ -200,12 +292,12 @@ test("adjective formation uses one extra word and scores each item once", () => 
   section.preparePointsPerAnswer = 1;
   section.questions = [JSON.parse(JSON.stringify(adjectiveType.defaultData))];
 
-  expect(getQuestionCountForSection(section)).toBe(5);
-  expect(countPrepareScoringUnitsForSection(section)).toBe(5);
-  expect(getPrepareTotalPoints(parts)).toBe(5);
+  expect(getQuestionCountForSection(section)).toBe(4);
+  expect(countPrepareScoringUnitsForSection(section)).toBe(4);
+  expect(getPrepareTotalPoints(parts)).toBe(4);
   expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toBe("");
 
-  section.questions[0].wordBank.pop();
+  section.questions[0].wordBank = section.questions[0].wordBank.slice(0, section.questions[0].items.length);
   expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toMatch(/từ thừa/i);
 });
 

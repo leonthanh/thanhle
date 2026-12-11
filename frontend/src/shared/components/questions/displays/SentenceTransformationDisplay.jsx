@@ -11,6 +11,7 @@ const SentenceTransformationDisplay = ({
   answers,
   submitted,
   answerKeyPrefix,
+  answerKey,
 }) => {
   const questionData = section?.questions?.[0] || section || {};
   const originalSentence = questionData.originalSentence || '';
@@ -20,7 +21,7 @@ const SentenceTransformationDisplay = ({
   const hint = questionData.hint || '';
   const correctAnswer = questionData.correctAnswer || '';
   const resolvedKeyPrefix = answerKeyPrefix || section?.id || 'sentence-transform';
-  const questionKey = `${resolvedKeyPrefix}-0`;
+  const questionKey = answerKey || `${resolvedKeyPrefix}-0`;
   const userAnswer = answers[questionKey] || '';
 
   const normalize = (value) => String(value || '').trim().toLowerCase();
@@ -67,7 +68,7 @@ const SentenceTransformationDisplay = ({
       <div style={styles.card}>
         {/* Question number + original sentence */}
         <div style={styles.header}>
-          <div style={styles.questionNumber}>{startingNumber}</div>
+          <div className="sentence-transformation-question-number" style={styles.questionNumber}>{startingNumber}</div>
           <div style={styles.headerContent}>
             {originalSentence && (
               <div style={styles.originalSentence}>{originalSentence}</div>

@@ -1,0 +1,218 @@
+.sh-page {
+  min-height: 100vh;
+  padding: 20px 14px 40px;
+  background: linear-gradient(135deg, #4f46e5 0%, #db2777 100%);
+}
+
+.sh-page *,
+.sh-page *::before,
+.sh-page *::after {
+  box-sizing: border-box;
+}
+
+.sh-page > * {
+  max-width: 720px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.sh-hero {
+  color: #fff;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.sh-hero h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.sh-hero p {
+  margin: 4px 0 0;
+  opacity: 0.9;
+}
+
+.sh-card {
+  background: #fff;
+  color: #1f2340;
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 26px rgba(30, 20, 80, 0.25);
+}
+
+.sh-steps summary,
+.sh-add summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.sh-steps ol {
+  margin: 10px 0 0;
+  padding-left: 20px;
+}
+
+.sh-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.sh-row {
+  margin-top: 12px;
+}
+
+.sh-row--end {
+  align-items: flex-end;
+  margin-top: 0;
+}
+
+.sh-chip,
+.sh-btn {
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.sh-chip {
+  border-radius: 999px;
+  padding: 7px 13px;
+  background: #eef0ff;
+  color: #3730a3;
+}
+
+.sh-chip.is-active {
+  background: #4f46e5;
+  color: #fff;
+}
+
+.sh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 14px;
+  padding: 11px 18px;
+  background: #eef0ff;
+  color: #3730a3;
+  box-shadow: 0 4px 0 #c7cbf5;
+  transition: transform 0.1s ease;
+}
+
+.sh-btn:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.sh-btn--primary {
+  background: #4f46e5;
+  color: #fff;
+  box-shadow: 0 4px 0 #3126a8;
+}
+
+.sh-btn--record {
+  background: #ffe4ef;
+  color: #be185d;
+  box-shadow: 0 4px 0 #f6b8d1;
+}
+
+.sh-chip:disabled,
+.sh-btn:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.sh-flip {
+  transform: scaleX(-1);
+}
+
+.sh-count {
+  margin: 12px 0 4px;
+  text-align: center;
+  color: #6b7096;
+  font-weight: 700;
+}
+
+.sh-hint {
+  margin: 6px 0 0;
+  color: #6b7096;
+  text-align: center;
+}
+
+.sh-recorder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.sh-recorder__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.sh-btn--record.is-recording .sh-recorder__dot {
+  animation: sh-pulse 1s ease-in-out infinite;
+}
+
+@keyframes sh-pulse {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.sh-page audio {
+  width: 100%;
+}
+
+.sh-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 10px;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.sh-field--grow {
+  flex: 1;
+  margin: 0;
+}
+
+.sh-field input,
+.sh-field select,
+.sh-field textarea {
+  width: 100%;
+  border: 2px solid #dfe2fb;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-weight: 400;
+}
+
+.sh-add .sh-field {
+  margin-top: 10px;
+}
+
+.sh-transcript {
+  margin-top: 10px;
+}
+
+.sh-error {
+  margin: 8px 0 0;
+  color: #b91c1c;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-btn {
+    transition: none;
+  }
+
+  .sh-btn--record.is-recording .sh-recorder__dot {
+    animation: none;
+  }
+}

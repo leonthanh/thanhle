@@ -6,6 +6,7 @@ import { IX_BAND_45_UNITS } from "../ixBand45Data";
 import { IX_BAND_56_UNITS } from "../ixBand56Data";
 import { IX_BAND_67_UNITS } from "../ixBand67Data";
 import { GATEWAY_B1_UNITS } from "../gatewayB1Data";
+import { MINDSET1_UNITS } from "../mindset1Data";
 import {
   buildGapQuestion,
   buildGapRound,
@@ -18,7 +19,7 @@ import GapFillQuiz from "../components/GapFillQuiz";
 import SpellingScramble from "../components/SpellingScramble";
 import MistakeReview from "../components/MistakeReview";
 import { canEarnXp, fetchDueMistakes, logMistakes } from "../rewards/progressApi";
-import { GAMES, getGamesForLevel } from "../gameCatalog";
+import { GAME_LEVELS, GAMES, getGamesForLevel } from "../gameCatalog";
 
 jest.mock("../rewards/progressApi", () => ({
   canEarnXp: jest.fn(() => false),
@@ -34,6 +35,7 @@ describe.each([
   ["IX Band 5-6.5", IX_BAND_56_UNITS, 8],
   ["IX Band 6.5-7.5", IX_BAND_67_UNITS, 8],
   ["Gateway B1+", GATEWAY_B1_UNITS, 10],
+  ["Mindset 1", MINDSET1_UNITS, 8],
 ])("%s vocabulary data", (_label, units, unitCount) => {
   test("has the expected units with usable examples", () => {
     expect(units).toHaveLength(unitCount);
@@ -53,7 +55,7 @@ describe.each([
 });
 
 describe("global vocabulary uniqueness", () => {
-  test.each([["ix35", IX_BAND_35_UNITS], ["ix45", IX_BAND_45_UNITS], ["ix56", IX_BAND_56_UNITS], ["ix67", IX_BAND_67_UNITS], ["gwb1", GATEWAY_B1_UNITS]])(
+  test.each([["ix35", IX_BAND_35_UNITS], ["ix45", IX_BAND_45_UNITS], ["ix56", IX_BAND_56_UNITS], ["ix67", IX_BAND_67_UNITS], ["gwb1", GATEWAY_B1_UNITS], ["ms1", MINDSET1_UNITS]])(
     "no word appears in two units of %s (mistake keys must be unique)",
     (_band, units) => {
       const all = units.flatMap((unit) => unit.words.map((w) => w.word.toLowerCase()));
@@ -97,8 +99,8 @@ describe("vocab games", () => {
   test("Word Match: choose a unit and see the cards", () => {
     render(<VocabMatch />);
     fireEvent.click(screen.getByRole("button", { name: /^Unit 1 / }));
-    expect(within(screen.getByLabelText("English words")).getAllByRole("button")).toHaveLength(6);
-    expect(screen.getByText(/0\/6 matched/)).toBeInTheDocument();
+    expect(within(screen.getByLabelText("English words")).getAllByRole("button")).toHaveLength(10);
+    expect(screen.getByText(/0\/10 matched/)).toBeInTheDocument();
   });
 
   test("Band 4-5 games use the Band 4-5 units", () => {
@@ -137,6 +139,16 @@ describe("vocab games", () => {
     });
   });
 
+  test("Mindset 1 sits above Band 3.5-4.5 under IX and lists its games", () => {
+    const ix = GAME_LEVELS.find((level) => level.id === "ix");
+    const children = ix["children"].map((item) => item.id);
+    expect(children.slice(0, 4)).toEqual(["ix-mindset-1", "ix-mindset-2", "ix-mindset-3", "ix-band-3-5-4-5"]);
+    expect(getGamesForLevel(GAMES, "ix-mindset-1").map((g) => g.id)).toEqual(["ms1-vocab-match", "ms1-gap-fill", "ms1-spelling"]);
+    render(<VocabMatch band="ms1" />);
+    expect(screen.getByRole("button", { name: /^Unit 1 Relationships/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Unit 8 Natural world/ })).toBeInTheDocument();
+  });
+
   test("Fill the Gap: answering shows feedback and next", () => {
     render(<GapFillQuiz />);
     fireEvent.click(screen.getByRole("button", { name: /^Unit 2 / }));
@@ -150,7 +162,7 @@ describe("vocab games", () => {
   test("Spelling Scramble: shows clue and letter tiles", () => {
     render(<SpellingScramble />);
     fireEvent.click(screen.getByRole("button", { name: /^Unit 3 / }));
-    expect(screen.getByText(/Word 1\/8/)).toBeInTheDocument();
+    expect(screen.getByText(/Word 1\/10/)).toBeInTheDocument();
     expect(within(screen.getByLabelText("Letters")).getAllByRole("button").length).toBeGreaterThan(2);
   });
 });

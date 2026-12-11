@@ -2,7 +2,7 @@ import React from "react";
 
 const SCORE_NOTE_PLACEHOLDER = "____/5 (1 mark per answer)";
 
-export const PrepareListeningSectionScoreNoteFooter = ({
+export const PrepareSectionScoreNoteFooter = ({
   scoreNote,
   isDarkMode = false,
 }) => {
@@ -20,6 +20,31 @@ export const PrepareListeningSectionScoreNoteFooter = ({
       }}
     >
       {value}
+    </div>
+  );
+};
+
+export const PrepareListeningSectionScoreNoteFooter = PrepareSectionScoreNoteFooter;
+
+export const PrepareSectionScoreNotePreview = ({ scoreNote }) => {
+  const value = String(scoreNote || "").trim();
+  if (!value) return null;
+
+  return (
+    <div
+      aria-label="Preview ghi chú điểm"
+      style={{
+        marginTop: "12px",
+        padding: "12px 16px",
+        backgroundColor: "#fffbeb",
+        border: "1px solid #fcd34d",
+        borderRadius: "8px",
+      }}
+    >
+      <h4 style={{ margin: "0 0 8px", color: "#92400e", fontSize: "13px" }}>
+        Preview dòng điểm (như học sinh nhìn thấy)
+      </h4>
+      <PrepareSectionScoreNoteFooter scoreNote={value} />
     </div>
   );
 };
@@ -111,18 +136,20 @@ export const PrepareListeningSectionScoreNotePreview = ({
       ) : (
         <p style={{ margin: 0, color: "#6b7280" }}>Chưa có câu hỏi để xem trước.</p>
       )}
-      <PrepareListeningSectionScoreNoteFooter scoreNote={section.scoreNote} />
+      <PrepareSectionScoreNoteFooter scoreNote={section.scoreNote} />
     </div>
   );
 };
 
-export const PrepareListeningSectionScoreNoteInput = ({
+export const PrepareSectionScoreNoteInput = ({
   scoreNote,
   onChange,
+  placeholder = SCORE_NOTE_PLACEHOLDER,
+  id = "prepare-listening-section-score-note",
 }) => (
   <div style={{ marginTop: "16px" }}>
     <label
-      htmlFor="prepare-listening-section-score-note"
+      htmlFor={id}
       style={{
         display: "block",
         marginBottom: "6px",
@@ -134,11 +161,11 @@ export const PrepareListeningSectionScoreNoteInput = ({
       Ghi chú điểm (footer)
     </label>
     <input
-      id="prepare-listening-section-score-note"
+      id={id}
       type="text"
       value={scoreNote || ""}
       onChange={(event) => onChange(event.target.value)}
-      placeholder={SCORE_NOTE_PLACEHOLDER}
+      placeholder={placeholder}
       style={{
         width: "100%",
         padding: "8px 12px",
@@ -150,3 +177,5 @@ export const PrepareListeningSectionScoreNoteInput = ({
     />
   </div>
 );
+
+export const PrepareListeningSectionScoreNoteInput = PrepareSectionScoreNoteInput;

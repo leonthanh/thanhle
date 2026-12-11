@@ -21,6 +21,7 @@ const GeneralListening = require('../models/GeneralListening');
 const GeneralReading = require('../models/GeneralReading');
 const GeneralSubmission = require('../models/GeneralSubmission');
 const ExamLevel = require('../models/ExamLevel');
+const ExamLevelTest = require('../models/ExamLevelTest');
 const ExamLevelSubmission = require('../models/ExamLevelSubmission');
 const AnalyticsEvent = require('../models/AnalyticsEvent');
 const { requireAuth, requireRole } = require('../middlewares/auth');
@@ -207,6 +208,23 @@ const resolveAdminTestScope = (scope) => {
         label: 'đề General Listening',
         visibilityField: 'status',
       };
+    case 'prepare-reading-writing':
+    case 'prepare-listening': {
+      const skill = String(scope).toLowerCase() === 'prepare-listening' ? 'listening' : 'reading-writing';
+      return {
+        Model: ExamLevelTest,
+        label: skill === 'listening' ? 'đề Prepare Listening' : 'đề Prepare Reading & Writing',
+        extraGuard: async (test) => {
+          const prepareLevel = await ExamLevel.findOne({
+            where: { code: 'prepare' },
+            attributes: ['id'],
+            raw: true,
+          });
+          return Number(prepareLevel?.id) === Number(test.levelId) && test.skill === skill;
+        },
+        visibilityField: 'status',
+      };
+    }
     default:
       return null;
   }
@@ -1260,6 +1278,7 @@ router.get('/tests', requireAuth, requireRole('admin'), async (_req, res) => {
       gatewayListeningTests,
       generalReadingTests,
       generalListeningTests,
+      prepareTests,
       writingSubmissionCounts,
       readingSubmissionCounts,
       listeningSubmissionCounts,
@@ -1303,6 +1322,17 @@ router.get('/tests', requireAuth, requireRole('admin'), async (_req, res) => {
         order: [['createdAt', 'DESC']],
         attributes: ['id', 'title', 'classCode', 'teacherName', 'testType', 'totalQuestions', 'status', 'createdAt', 'updatedAt'],
       }),
+      ExamLevel.findOne({
+        where: { code: 'prepare' },
+        attributes: ['id'],
+        raw: true,
+      }).then((level) => level
+        ? ExamLevelTest.findAll({
+            where: { levelId: level.id },
+            order: [['createdAt', 'DESC']],
+            attributes: ['id', 'levelId', 'skill', 'title', 'classCode', 'teacherName', 'testType', 'totalQuestions', 'status', 'createdAt', 'updatedAt'],
+          })
+        : []),
       Submission.findAll({
         attributes: ['testId', [fn('COUNT', col('id')), 'count']],
         where: {
@@ -1352,6 +1382,19 @@ router.get('/tests', requireAuth, requireRole('admin'), async (_req, res) => {
     );
     const generalCountMap = buildCountMap(
       generalSubmissionCounts,
+      (row) => `${String(row.testType || '').toLowerCase()}:${row.testId}`
+    );
+    const prepareLevelId = Number(prepareTests[0]?.levelId);
+    const prepareSubmissionCounts = prepareLevelId
+      ? await ExamLevelSubmission.findAll({
+          attributes: ['testId', 'testType', [fn('COUNT', col('id')), 'count']],
+          where: { levelId: prepareLevelId },
+          group: ['testId', 'testType'],
+          raw: true,
+        })
+      : [];
+    const prepareCountMap = buildCountMap(
+      prepareSubmissionCounts,
       (row) => `${String(row.testType || '').toLowerCase()}:${row.testId}`
     );
 
@@ -1430,7 +1473,28 @@ router.get('/tests', requireAuth, requireRole('admin'), async (_req, res) => {
       ),
     ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
-    res.json({ ixWriting, ixReading, ixListening, cambridge, gateway, general });
+    const prepare = prepareTests
+      .map(toPlain)
+      .filter((test) => ['reading-writing', 'listening'].includes(String(test.skill || '').toLowerCase()))
+      .map((test) => ({
+        id: test.id,
+        title: test.title,
+        classCode: test.classCode || '',
+        teacherName: test.teacherName || '',
+        testType: test.testType || '',
+        skill: test.skill,
+        totalQuestions: test.totalQuestions || 0,
+        status: getCambridgeStatus(test),
+        createdAt: test.createdAt,
+        updatedAt: test.updatedAt,
+        submissionCount: prepareCountMap.get(`${String(test.testType || '').toLowerCase()}:${test.id}`) || 0,
+        hiddenFromStudents: getCambridgeStatus(test) !== 'published',
+        deleteScope: `prepare-${test.skill}`,
+        typeLabel: `Prepare ${test.skill === 'listening' ? 'Listening' : 'Reading & Writing'}`,
+      }))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    res.json({ ixWriting, ixReading, ixListening, cambridge, gateway, general, prepare });
   } catch (err) {
     logError('Lỗi lấy danh sách đề thi admin', err);
     res.status(500).json({ message: 'Lỗi server.' });
@@ -1458,7 +1522,7 @@ router.patch('/tests/:scope/:id/visibility', requireAuth, requireRole('admin'), 
     }
 
     const test = await target.Model.findByPk(testId);
-    if (!test || (typeof target.extraGuard === 'function' && !target.extraGuard(test))) {
+    if (!test || (typeof target.extraGuard === 'function' && !(await target.extraGuard(test)))) {
       return res.status(404).json({ message: 'Không tìm thấy đề thi.' });
     }
 
@@ -1504,7 +1568,7 @@ router.delete('/tests/:scope/:id', requireAuth, requireRole('admin'), async (req
     }
 
     const test = await target.Model.findByPk(testId);
-    if (!test || (typeof target.extraGuard === 'function' && !target.extraGuard(test))) {
+    if (!test || (typeof target.extraGuard === 'function' && !(await target.extraGuard(test)))) {
       return res.status(404).json({ message: 'Không tìm thấy đề thi.' });
     }
 

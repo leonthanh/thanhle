@@ -29,6 +29,7 @@ import ClozeMCDisplay from "../../../../shared/components/questions/displays/Clo
 
 import InlineChoiceDisplay from "../../../../shared/components/questions/displays/InlineChoiceDisplay";
 import ExamCoreResultsModal from "../components/ExamCoreResultsModal";
+import { PrepareSectionScoreNoteFooter } from "../components/PrepareListeningSectionScoreNote";
 import PrepareQuestionsDisplay from "../../../prepare/PrepareQuestionsDisplay";
 import { getPrepareQuestionResultCounts } from "../../../prepare/prepareReadingWriting";
 import {
@@ -94,6 +95,7 @@ const PREPARE_GROUPED_QUESTION_TYPES = new Set([
   'reported-speech-verb-choice',
   'definition-completion',
   'word-bank-adjective-formation',
+  'picture-vocabulary-fill',
 ]);
 const getPrepareSectionTitle = (group) => (
   group.section.sectionTitle || group.section.title || ''
@@ -125,8 +127,8 @@ const getPrepareFooterSectionLabel = (group, groupIndex, groups) => {
     )).length;
   return `Exercise ${exerciseNumber || precedingExercises + 1}`;
 };
-const requestSubmissionApi = (submissionBasePath, url, options, isPlacementRuntime = false) =>
-  !isPlacementRuntime && String(submissionBasePath || "").startsWith("exam-levels/")
+const requestRuntimeApi = (basePath, url, options, isPlacementRuntime = false) =>
+  !isPlacementRuntime && String(basePath || "").startsWith("exam-levels/")
     ? authFetch(url, options)
     : fetch(url, options);
 
@@ -485,7 +487,12 @@ const ExamCoreReadingRuntimePage = ({
         if (savedSubmissionId) {
           submissionIdRef.current = savedSubmissionId;
         }
-        const res = await fetch(apiPath(`${fetchBasePath}/${id}`));
+        const res = await requestRuntimeApi(
+          fetchBasePath,
+          apiPath(`${fetchBasePath}/${id}`),
+          undefined,
+          placementContext.isPlacementRuntime
+        );
         if (!res.ok) throw new Error("Không tìm thấy đề thi");
         const data = await res.json();
 
@@ -527,7 +534,7 @@ const ExamCoreReadingRuntimePage = ({
 
         if (query) {
           try {
-            const activeRes = await requestSubmissionApi(
+            const activeRes = await requestRuntimeApi(
               submissionBasePath,
               apiPath(
                 `${submissionBasePath}/active${query}&testId=${id}&testType=${encodeURIComponent(data.testType)}`
@@ -739,7 +746,7 @@ const ExamCoreReadingRuntimePage = ({
             currentQuestionIndex,
           },
         };
-        const res = await requestSubmissionApi(
+        const res = await requestRuntimeApi(
           submissionBasePath,
           apiPath(`${submissionBasePath}/autosave`),
           {
@@ -843,7 +850,7 @@ const ExamCoreReadingRuntimePage = ({
 
     try {
       timingSyncInFlightRef.current = true;
-      const res = await requestSubmissionApi(
+      const res = await requestRuntimeApi(
         submissionBasePath,
         apiPath(`${submissionBasePath}/active${query}&testId=${id}&testType=${encodeURIComponent(test.testType)}`),
         undefined,
@@ -932,7 +939,7 @@ const ExamCoreReadingRuntimePage = ({
       const localResults = calculateLocalResults();
 
       // Submit to backend
-      const res = await requestSubmissionApi(submissionBasePath, apiPath(`${submitBasePath}/${id}/submit`), {
+      const res = await requestRuntimeApi(submissionBasePath, apiPath(`${submitBasePath}/${id}/submit`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
@@ -1136,7 +1143,7 @@ const ExamCoreReadingRuntimePage = ({
         return;
       }
       if (isFlexiblePrepareReadingWriting &&
-          ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(questionType)) {
+          ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)) {
         (q.question.items || []).forEach((item, itemIndex) => {
           const answer = answers[`${q.partIndex}-${q.sectionIndex}-${q.questionIndex}-${itemIndex}`];
           scorableCount++;
@@ -1813,7 +1820,7 @@ const ExamCoreReadingRuntimePage = ({
             (section.questionType === 'reading-open-questions' ||
               section.questionType === 'true-false-not-given' ||
             (isFlexiblePrepareReadingWriting &&
-              ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(section.questionType)))
+              ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(section.questionType)))
           ) {
             questions.push({
               partIndex: pIdx,
@@ -1981,7 +1988,7 @@ const ExamCoreReadingRuntimePage = ({
         ).trim())
       ));
     }
-    if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(q.section?.questionType)) {
+    if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(q.section?.questionType)) {
       return (q.question?.items || []).every((_, itemIndex) => (
         String(answers[`${q.partIndex}-${q.sectionIndex}-${q.questionIndex}-${itemIndex}`] || '').trim()
       ));
@@ -2012,7 +2019,7 @@ const ExamCoreReadingRuntimePage = ({
             ).trim())
           )).length;
         }
-        if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(questionType)) {
+        if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)) {
           const items = Array.isArray(question.question?.items) ? question.question.items : [];
           return count + items.filter((_, itemIndex) => (
             String(answers[`${question.partIndex}-${question.sectionIndex}-${question.questionIndex}-${itemIndex}`] || '').trim()
@@ -2063,10 +2070,20 @@ const ExamCoreReadingRuntimePage = ({
   const currentQuestionSectionIndex = currentQuestion?.sectionIndex;
   const isGatewayOpenQuestionSection = isGatewayReadingWriting
     && currentQuestion?.section?.questionType === 'reading-open-questions';
+  const isPrepareSentenceTransformationSection = isFlexiblePrepareReadingWriting
+    && currentQuestion?.section?.questionType === 'sentence-transformation';
+  const isPrepareCenteredFillSection = isFlexiblePrepareReadingWriting
+    && currentQuestion?.section?.questionType === 'fill'
+    && /\bExercise\s*[34]\b/i.test(String(
+      currentQuestion?.section?.sectionTitle || currentQuestion?.section?.title || ''
+    ));
+  const isPrepareCenteredSinglePanelSection = isPrepareSentenceTransformationSection
+    || isPrepareCenteredFillSection;
   const isGatewaySinglePanelSection = isGatewayReadingWriting
-    && ((isLegacyPrepareReadingWriting && isGatewayOpenQuestionSection) ||
+    && (isPrepareCenteredSinglePanelSection ||
+      (isLegacyPrepareReadingWriting && isGatewayOpenQuestionSection) ||
       (isFlexiblePrepareReadingWriting &&
-        ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(currentQuestion?.section?.questionType)) ||
+        ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(currentQuestion?.section?.questionType)) ||
       ['grammar-a', 'vocabulary-b', 'useofenglish-a'].includes(
       String(currentQuestion?.section?.sectionTitle || '').trim().toLowerCase().replace(/\s+/g, '')
     ));
@@ -2707,7 +2724,7 @@ const ExamCoreReadingRuntimePage = ({
                                 disabled={submitted}
                                 className="mt-1 h-5 w-5 cursor-pointer"
                               />
-                              <span style={{
+                              <span className="cambridge-option-letter-badge" style={{
                                 minWidth: '22px',
                                 height: '22px',
                                 borderRadius: '4px',
@@ -3091,6 +3108,11 @@ const ExamCoreReadingRuntimePage = ({
       ) : currentQuestion && currentQuestion.section.questionType === 'inline-choice' ? (
         /* Part 5 (Inline Choice): Single column with inline dropdowns */
         <>
+          {isPrepareReadingWriting && (currentQuestion.section.sectionTitle || currentQuestion.section.title) && (
+            <h3 className="cambridge-section-title">
+              {currentQuestion.section.sectionTitle || currentQuestion.section.title}
+            </h3>
+          )}
           {currentQuestion.part.instruction && (
             <div 
               className="cambridge-part-instruction px-4 py-2 text-[13px] leading-relaxed sm:text-sm"
@@ -3098,8 +3120,8 @@ const ExamCoreReadingRuntimePage = ({
             />
           )}
 
-          <div className="flex-1 overflow-y-auto px-3 py-3 sm:px-4 sm:py-3">
-            <div style={{ maxWidth: '100%', width: '100%', margin: '0 auto' }}>
+          <div className={`flex-1 overflow-y-auto px-3 py-3 sm:px-4 sm:py-3${isPrepareReadingWriting ? ' cambridge-prepare-inline-choice-scroll' : ''}`}>
+            <div className={isPrepareReadingWriting ? 'cambridge-prepare-inline-choice-content' : ''} style={isPrepareReadingWriting ? undefined : { maxWidth: '100%', width: '100%', margin: '0 auto' }}>
               {(() => {
                 const questionData = currentQuestion.question || getStructuredSectionPrimaryQuestion(currentQuestion.section) || {};
                 const { passageTitle = '' } = questionData;
@@ -3107,8 +3129,8 @@ const ExamCoreReadingRuntimePage = ({
 
                 return (
                   <div
-                    className={`cambridge-question-wrapper ${flaggedQuestions.has(currentQuestion.key) ? 'flagged-section' : ''} !w-full sm:!w-[80%] p-3 sm:p-4`}
-                    style={{ position: 'relative', width: '100%' }}
+                    className={`cambridge-question-wrapper ${flaggedQuestions.has(currentQuestion.key) ? 'flagged-section' : ''} ${isPrepareReadingWriting ? 'cambridge-prepare-inline-choice-card' : '!w-full sm:!w-[80%] p-3 sm:p-4'}`}
+                    style={{ position: 'relative', width: '100%', ...(isPrepareReadingWriting ? { boxSizing: 'border-box' } : {}) }}
                   >
                     <button
                       className={`cambridge-flag-button ${flaggedQuestions.has(currentQuestion.key) ? 'flagged' : ''}`}
@@ -3427,7 +3449,7 @@ const ExamCoreReadingRuntimePage = ({
                                     ).map((criterion) => (
                                       <tr key={criterion.criterion}>
                                         <td style={{ padding: '4px 6px', borderBottom: '1px solid #e2e8f0' }}>{criterion.criterion}</td>
-                                        <td style={{ padding: '4px 6px', borderBottom: '1px solid #e2e8f0', textAlign: 'right' }}>{criterion.points}/2.5</td>
+                                        <td style={{ padding: '4px 6px', borderBottom: '1px solid #e2e8f0', textAlign: 'right' }}>____/{criterion.points}</td>
                                       </tr>
                                     ))}
                                   </tbody>
@@ -4018,7 +4040,7 @@ const ExamCoreReadingRuntimePage = ({
         <>
           {isGatewaySinglePanelSection
             && (currentQuestion?.section?.sectionTitle || currentQuestion?.section?.title) && (
-              <h3 className="cambridge-section-title">
+              <h3 className={`cambridge-section-title${isPrepareCenteredSinglePanelSection ? ' cambridge-prepare-centered-section-title' : ''}`}>
                 {currentQuestion.section.sectionTitle || currentQuestion.section.title}
               </h3>
           )}
@@ -4036,7 +4058,7 @@ const ExamCoreReadingRuntimePage = ({
             />
           )}
 
-          <div className="cambridge-main-content" ref={containerRef} style={{ position: 'relative' }}>
+          <div className={`cambridge-main-content${isPrepareCenteredSinglePanelSection ? ' cambridge-main-content--prepare-centered' : ''}`} ref={containerRef} style={{ position: 'relative' }}>
             {!isGatewaySinglePanelSection && (
               <>
                 {/* Left Column - Passage */}
@@ -4264,7 +4286,7 @@ const ExamCoreReadingRuntimePage = ({
 
             {/* Right Column - Questions */}
             <div
-              className={`cambridge-questions-column${isGatewaySinglePanelSection ? ' cambridge-questions-column--gateway-single-panel' : ''}`}
+              className={`cambridge-questions-column${isGatewaySinglePanelSection ? ' cambridge-questions-column--gateway-single-panel' : ''}${isPrepareCenteredSinglePanelSection ? ' cambridge-questions-column--prepare-centered' : ''}`}
               style={{ width: isGatewaySinglePanelSection ? '100%' : `${100 - leftWidth}%` }}
             >
               {currentQuestion && (
@@ -4371,7 +4393,7 @@ const ExamCoreReadingRuntimePage = ({
                                         disabled={submitted}
                                         className="mt-1 h-5 w-5 cursor-pointer"
                                       />
-                                      {!isTrueFalse && <span style={{
+                                      {!isTrueFalse && <span className="cambridge-option-letter-badge" style={{
                                         minWidth: '22px',
                                         height: '22px',
                                         borderRadius: '4px',
@@ -4669,6 +4691,52 @@ const ExamCoreReadingRuntimePage = ({
                       );
                     })}
                 </div>
+              ) : isPrepareCenteredFillSection ? (
+                <div className="cambridge-prepare-multi-question-list">
+                  {allQuestions
+                    .filter((question) => (
+                      question.partIndex === currentQuestion.partIndex
+                      && question.sectionIndex === currentQuestion.sectionIndex
+                    ))
+                    .map((question) => (
+                      <div
+                        key={question.key}
+                        id={`question-${question.questionNumber}`}
+                        className={`cambridge-question-wrapper ${isQuestionAnswered(question) ? 'answered' : ''} ${question.key === currentQuestion.key ? 'active-question' : ''} !w-full sm:!w-[80%] p-3 sm:p-4`}
+                      >
+                        <button
+                          className={`cambridge-flag-button ${flaggedQuestions.has(question.key) ? 'flagged' : ''}`}
+                          onClick={() => toggleFlag(question.key)}
+                          aria-label={`Flag question ${question.questionNumber}`}
+                        >
+                          <InlineIcon name="flag" size={14} />
+                        </button>
+                        <div className="pr-4 sm:pr-12">
+                          <span className="cambridge-question-number">{question.questionNumber}</span>
+                          <QuestionDisplayFactory
+                            section={{
+                              ...question.section,
+                              id: `${question.partIndex}-${question.sectionIndex}`,
+                              questions: [question.question],
+                            }}
+                            questionType={question.section.questionType}
+                            startingNumber={question.questionNumber}
+                            onAnswerChange={handleAnswerChange}
+                            answers={answers}
+                            submitted={submitted}
+                            singleQuestionMode={true}
+                            questionIndex={question.questionIndex}
+                            examType={examType}
+                            testType={routeTestType}
+                            gatewayQuestionNumbers={isGatewayReadingWriting}
+                            gatewayMetadata={question.section.questions?.[0] || {}}
+                            sectionQuestionCount={question.section.questions?.length || 1}
+                            inlineFillInput
+                          />
+                        </div>
+                      </div>
+                    ))}
+                </div>
               ) : (
                 /* Other question types: Show single question */
                 <div className={`cambridge-question-wrapper ${answers[currentQuestion.key] ? 'answered' : ''} !w-full sm:!w-[80%] p-3 sm:p-4`}>
@@ -4683,7 +4751,14 @@ const ExamCoreReadingRuntimePage = ({
 
                   {/* Question Content */}
                   <div className="pr-4 sm:pr-12">
-                    {!isGatewayOpenQuestionSection && (
+                    {!isGatewayOpenQuestionSection
+                      && !isPrepareSentenceTransformationSection
+                      && !(
+                        isFlexiblePrepareReadingWriting
+                        && ['picture-vocabulary-fill', 'word-bank-adjective-formation'].includes(
+                          currentQuestion.section.questionType
+                        )
+                      ) && (
                       <span className="cambridge-question-number">
                         {currentQuestion.questionNumber}
                       </span>
@@ -4699,7 +4774,7 @@ const ExamCoreReadingRuntimePage = ({
                     />) : <QuestionDisplayFactory
                       section={{
                         ...currentQuestion.section,
-                        id: ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(currentQuestion.section.questionType)
+                        id: ['word-bank-completion', 'conditional-sentence-completion', 'reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(currentQuestion.section.questionType)
                           ? `${currentQuestion.partIndex}-${currentQuestion.sectionIndex}-${currentQuestion.questionIndex}`
                           : `${currentQuestion.partIndex}-${currentQuestion.sectionIndex}`,
                         questions: [currentQuestion.question],
@@ -4709,6 +4784,7 @@ const ExamCoreReadingRuntimePage = ({
                       onAnswerChange={handleAnswerChange}
                       answers={answers}
                       submitted={submitted}
+                      answerKey={isPrepareSentenceTransformationSection ? currentQuestion.key : undefined}
                       singleQuestionMode={true}
                       questionIndex={currentQuestion.questionIndex}
                       examType={examType}
@@ -4716,9 +4792,14 @@ const ExamCoreReadingRuntimePage = ({
                       gatewayQuestionNumbers={isGatewayReadingWriting}
                       gatewayMetadata={currentQuestion.section.questions?.[0] || {}}
                       sectionQuestionCount={currentQuestion.section.questions?.length || 1}
+                      isPrepare={isFlexiblePrepareReadingWriting}
                       inlineFillInput={
                         isFlexiblePrepareReadingWriting
                         && currentQuestion.section.questionType === 'fill'
+                      }
+                      showScoreNote={
+                        !isFlexiblePrepareReadingWriting
+                        || currentQuestion.section.questionType !== 'word-bank-adjective-formation'
                       }
                     />}
                   </div>
@@ -4731,6 +4812,19 @@ const ExamCoreReadingRuntimePage = ({
         </>
       )}
       </div>
+
+      {isFlexiblePrepareReadingWriting &&
+        (
+        <div style={{ width: "100%", maxWidth: 960, margin: "0 auto", padding: "0 16px" }}>
+          <PrepareSectionScoreNoteFooter
+            scoreNote={
+              currentQuestion?.section?.questionType === 'word-bank-adjective-formation'
+                ? currentQuestion?.question?.scoreNote
+                : currentQuestion?.section?.scoreNote
+            }
+          />
+        </div>
+      )}
 
       {/* Footer Navigation */}
       <footer className={`cambridge-footer${isGatewayReadingWriting ? ' cambridge-footer--gateway' : ''}${isPrepareReadingWriting ? ' cambridge-footer--prepare' : ''}`}>
@@ -4775,7 +4869,7 @@ const ExamCoreReadingRuntimePage = ({
                 ));
                 const getGroupAnsweredCount = (group) => {
                   const questionType = group.section.questionType;
-                  if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(questionType)) {
+                  if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)) {
                     return group.entries.reduce((count, entry) => (
                       count + (entry.question?.items || []).filter((_, itemIndex) => (
                         Boolean(String(
@@ -4851,7 +4945,7 @@ const ExamCoreReadingRuntimePage = ({
                           const groupedType = questionType === 'reading-open-questions' || questionType === 'true-false-not-given';
                           const groupedCount = groupedType ? getQuestionCountForSection(activeGroup.section) : 0;
                           const hasIndividualGroupedItems = groupedCount > 1 && activeGroup.entries.length === 1;
-                          const questionButtons = ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(questionType)
+                          const questionButtons = ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)
                             ? activeGroup.entries.flatMap((entry) => (
                               (entry.question?.items || []).map((_, itemIndex) => {
                                 const questionNumber = entry.questionNumber + itemIndex;

@@ -18,6 +18,11 @@ export const createPrepareWritingQuestionData = () => ({
   writingRubric: PREPARE_WRITING_RUBRIC,
 });
 
+export const createPrepareSentenceTransformationQuestionData = () => ({
+  ...getDefaultQuestionData("sentence-transformation"),
+  targetSentence: "⇨ ",
+});
+
 const EXERCISES = [
   { title: "Vocabulary - Exercise 1", mode: "two-blanks", banks: 2 },
   { title: "Vocabulary - Exercise 2", mode: "single" },
@@ -39,6 +44,31 @@ export const isFlexiblePrepareReadingWriting = (parts) =>
 export const isAnyPrepareReadingWritingFormat = (parts) =>
   isPrepareReadingWriting(parts) || isFlexiblePrepareReadingWriting(parts);
 
+const isValidPrepareSentenceTransformation = (question) => {
+  const wordLimit = String(question?.wordLimit || "1-3");
+  const wordRanges = { "1": [1, 1], "1-2": [1, 2], "1-3": [1, 3] };
+  const wordRange = wordRanges[wordLimit];
+  const answers = Array.isArray(question?.correctAnswer)
+    ? question.correctAnswer
+    : String(question?.correctAnswer || "").split(/[|/]/);
+  if (!wordRange) return false;
+  const [minWords, maxWords] = wordRange;
+
+  return String(question?.originalSentence || "").replace(/<[^>]*>/g, "").trim() &&
+    (String(question?.targetSentence || "").match(/[_…]+/g) || []).length === 1 &&
+    answers.some((answer) => String(answer || "").trim()) &&
+    answers.every((answer) => {
+      const answerWords = String(answer || "").trim().split(/\s+/).length;
+      return String(answer || "").trim() && answerWords >= minWords && answerWords <= maxWords;
+    });
+};
+
+const isValidPrepareWritingRubric = (rubric) =>
+  Array.isArray(rubric) &&
+  rubric.length > 0 &&
+  rubric.every((item) => String(item?.criterion || "").trim() && Number.isFinite(Number(item?.points)) && Number(item.points) > 0) &&
+  Math.abs(rubric.reduce((sum, item) => sum + Number(item.points), 0) - 10) < 0.001;
+
 export const countPrepareScoringUnitsForSection = (section) =>
   (section?.questions || []).reduce((total, question) => {
     const singleQuestionSection = { ...section, questions: [question] };
@@ -46,7 +76,7 @@ export const countPrepareScoringUnitsForSection = (section) =>
     if (["word-bank-completion", "conditional-sentence-completion"].includes(section.questionType)) {
       return total + count * 2;
     }
-    if (["reported-command-completion", "reported-speech-transformation", "past-simple-passive-transformation", "reported-speech-verb-choice", "definition-completion", "word-bank-adjective-formation"].includes(section.questionType)) {
+    if (["reported-command-completion", "reported-speech-transformation", "past-simple-passive-transformation", "reported-speech-verb-choice", "definition-completion", "word-bank-adjective-formation", "picture-vocabulary-fill"].includes(section.questionType)) {
       return total + count;
     }
     return total + (section.questionType === "reading-open-questions" && question?.exerciseMode === "two-blanks"
@@ -120,6 +150,13 @@ export const markFlexiblePrepareParts = (parts) => {
         ? Number(section.preparePointsPerAnswer)
         : 1,
       questions: (section.questions || []).map((question) => {
+        if (section.questionType === "sentence-transformation") {
+          const targetSentence = String(question?.targetSentence || "").trimStart();
+          return {
+            ...question,
+            targetSentence: targetSentence.startsWith("⇨") ? targetSentence : `⇨ ${targetSentence}`,
+          };
+        }
         if (!["short-message", "story-writing"].includes(section.questionType)) return question;
         const defaultWordLimit = Number(question?.wordLimit?.min) === 25 &&
           Number(question?.wordLimit?.max) === 35;
@@ -282,6 +319,28 @@ export const validateFlexiblePrepareReadingWritingParts = (
         String(question?.instructions || "").replace(/<[^>]*>/g, "").trim() ||
         String(question?.story || "").replace(/<[^>]*>/g, "").trim()
       ))) return `${label}: nhập hướng dẫn hoặc nội dung cho đề Writing.`;
+      if (["short-message", "story-writing"].includes(section.questionType) && !allowIncompleteContent &&
+          section.questions.some((question) => !isValidPrepareWritingRubric(
+            Array.isArray(question?.writingRubric) && question.writingRubric.length
+              ? question.writingRubric
+              : PREPARE_WRITING_RUBRIC
+          ))) return `${label}: rubric Writing cần có tên cho từng tiêu chí và tổng điểm bằng 10.`;
+      if (section.questionType === "picture-vocabulary-fill" && !allowIncompleteContent &&
+          section.questions.some((question) => (
+            !String(question?.instruction || "").trim() ||
+            !/^https?:\/\/\S+$/i.test(String(question?.example?.imageUrl || "").trim()) ||
+            !String(question?.example?.correctAnswer || "").trim() ||
+            !Array.isArray(question?.items) ||
+            !question.items.length ||
+            question.items.some((item) => (
+              !/^https?:\/\/\S+$/i.test(String(item?.imageUrl || "").trim()) ||
+              !String(item?.correctAnswer || "").trim()
+            ))
+          ))) return `${label}: nhập hướng dẫn, ảnh URL/GIF và đáp án cho ví dụ cùng tất cả câu hỏi.`;
+      if (section.questionType === "sentence-transformation" && !allowIncompleteContent &&
+          section.questions.some((question) => !isValidPrepareSentenceTransformation(question))) {
+        return `${label}: mỗi câu cần câu gốc, đúng một chỗ trống và đáp án phù hợp giới hạn tối đa 3 từ.`;
+      }
       if (section.questionType === "word-bank-completion" && section.questions.some((question) => (
         !Array.isArray(question?.wordBanks) ||
         question.wordBanks.length !== 2 ||
@@ -390,14 +449,14 @@ export const validateFlexiblePrepareReadingWritingParts = (
         !Array.isArray(question?.wordBank) ||
         !Array.isArray(question?.items) ||
         !question.items.length ||
-        question.wordBank.length !== question.items.length + 1 ||
+        question.wordBank.length <= question.items.length ||
         question.wordBank.some((word) => !String(word || "").trim()) ||
         question.items.some((item) => (
           (String(item?.questionText || "").match(/\{1\}/g) || []).length !== 1 ||
           !String(item?.questionText || "").replace(/<[^>]*>/g, "").trim() ||
           !String(item?.correctAnswer || "").split(/[|/]/).some((answer) => answer.trim())
         ))
-      ))) return `${label}: cần word bank có một từ thừa và mỗi câu có đúng một {1} cùng đáp án.`;
+      ))) return `${label}: cần word bank có ít nhất một từ thừa và mỗi câu có đúng một {1} cùng đáp án.`;
       if (["short-message", "story-writing"].includes(section.questionType)) continue;
       const pointsPerAnswer = Number(section.preparePointsPerAnswer);
       if (!Number.isFinite(pointsPerAnswer) || pointsPerAnswer <= 0) {

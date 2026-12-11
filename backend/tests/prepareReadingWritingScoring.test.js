@@ -56,6 +56,55 @@ test("Prepare scores 50 questions and leaves W for manual grading", () => {
   expect(result.detailedResults["0-9-0-4"].questionNumber).toBe(50);
 });
 
+test("flexible Prepare keeps question numbers unique after picture vocabulary items", () => {
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    sections: [
+      {
+        questionType: "inline-choice",
+        questions: [{ blanks: Array.from({ length: 5 }, () => ({ correctAnswer: "A" })) }],
+      },
+      {
+        questionType: "sentence-transformation",
+        questions: Array.from({ length: 10 }, () => ({ correctAnswer: "answer" })),
+      },
+      {
+        questionType: "fill",
+        questions: Array.from({ length: 4 }, () => ({ correctAnswer: "answer" })),
+      },
+      {
+        questionType: "fill",
+        questions: Array.from({ length: 5 }, () => ({ correctAnswer: "answer" })),
+      },
+      {
+        questionType: "picture-vocabulary-fill",
+        questions: [{ items: Array.from({ length: 6 }, () => ({ correctAnswer: "answer" })) }],
+      },
+      {
+        questionType: "word-bank-adjective-formation",
+        questions: [{ items: Array.from({ length: 4 }, () => ({ correctAnswer: "answer" })) }],
+      },
+      {
+        questionType: "inline-choice",
+        questions: [{ blanks: Array.from({ length: 6 }, () => ({ correctAnswer: "A" })) }],
+      },
+      {
+        questionType: "long-text-mc",
+        questions: [{ questions: Array.from({ length: 5 }, () => ({ correctAnswer: "A" })) }],
+      },
+    ],
+  }];
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, {});
+
+  expect(result.detailedResults["0-0-0-0"].questionNumber).toBeUndefined();
+  expect(result.detailedResults["0-4-0-0"].questionNumber).toBe(25);
+  expect(result.detailedResults["0-4-0-5"].questionNumber).toBe(30);
+  expect(result.detailedResults["0-5-0-0"].questionNumber).toBe(31);
+  expect(result.detailedResults["0-5-0-3"].questionNumber).toBe(34);
+  expect(result.detailedResults["0-7-0-0"].questionNumber).toBe(41);
+  expect(result.detailedResults["0-7-0-4"].questionNumber).toBe(45);
+});
+
 test.each([
   [null, null, 0],
   ["one", null, 0.5],
@@ -75,6 +124,164 @@ test("legacy gateway format remains scored using legacy answers", () => {
   const result = scoreTest(makeTest(false), { "0-0-0": "yes" });
   expect(result.total).toBe(50);
   expect(result.score).toBe(1);
+});
+
+test("flexible Prepare supports and scores inline-choice blanks", () => {
+  const choices = [
+    ["wears", "wore"],
+    ["went", "didn't go"],
+    ["didn't buy", "bought"],
+    ["never wear", "is never wearing"],
+    ["am putting", "put"],
+  ];
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    title: "Part 1",
+    sections: [
+      {
+        questionType: "inline-choice",
+        preparePointsPerAnswer: 1,
+        questions: [{
+          passage: "Samantha usually (1) her sandals at the beach.",
+          blanks: choices.map(([correctAnswer, alternative], index) => ({
+            number: index + 1,
+            options: [correctAnswer, alternative, "", ""],
+            correctAnswer,
+          })),
+        }],
+      },
+      {
+        questionType: "fill",
+        preparePointsPerAnswer: 1,
+        questions: Array.from({ length: 45 }, () => ({
+          questionText: "Question",
+          correctAnswer: "yes",
+        })),
+      },
+    ],
+  }];
+  const answers = {};
+  choices.forEach(([correctAnswer], index) => {
+    answers[`0-0-0-${index}`] = correctAnswer;
+  });
+  answers["0-0-0-2"] = "wrong";
+  for (let index = 0; index < 45; index += 1) answers[`0-1-${index}`] = "yes";
+
+  expect(validatePrepareParts(parts)).toBe(true);
+  expect(countTotalQuestionsFromParts(parts)).toBe(50);
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, answers);
+  expect(result.total).toBe(50);
+  expect(result.score).toBe(49);
+  expect(result.detailedResults["0-0-0-2"]).toMatchObject({
+    questionType: "inline-choice",
+    correctAnswer: "didn't buy",
+    isCorrect: false,
+  });
+});
+
+test("flexible Prepare validates and scores sentence-transformation answers", () => {
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    title: "Grammar",
+    sections: [
+      {
+        questionType: "sentence-transformation",
+        preparePointsPerAnswer: 1,
+        questions: [{
+          originalSentence: "Harry's bicycle is faster than mine.",
+          targetSentence: "My bike ___ as Harry's.",
+          correctAnswer: "is slower than/isn't as fast",
+          wordLimit: "1-3",
+        }],
+      },
+      {
+        questionType: "fill",
+        preparePointsPerAnswer: 1,
+        questions: Array.from({ length: 49 }, () => ({
+          questionText: "Question",
+          correctAnswer: "yes",
+        })),
+      },
+    ],
+  }];
+  const answers = { "0-0-0": "isn't as fast" };
+  for (let index = 0; index < 49; index += 1) answers[`0-1-${index}`] = "yes";
+
+  expect(validatePrepareParts(parts)).toBe(true);
+  expect(countTotalQuestionsFromParts(parts)).toBe(50);
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, answers);
+  expect(result.total).toBe(50);
+  expect(result.score).toBe(50);
+  expect(result.detailedResults["0-0-0"]).toMatchObject({
+    isCorrect: true,
+    correctAnswer: "is slower than/isn't as fast",
+  });
+
+  parts[0].sections[0].questions[0].correctAnswer = "is much slower than";
+  expect(validatePrepareParts(parts)).toBe(false);
+  expect(validatePrepareParts(parts, { allowIncompleteContent: true })).toBe(true);
+});
+
+test("flexible Prepare validates and scores picture vocabulary items individually", () => {
+  const correctAnswers = [
+    "go snowboarding",
+    "play ice hockey",
+    "do boxing",
+    "do gymnastics",
+    "go windsurfing",
+    "go cycling",
+  ];
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    title: "Vocabulary",
+    sections: [
+      {
+        questionType: "picture-vocabulary-fill",
+        preparePointsPerAnswer: 1,
+        questions: [{
+          instruction: 'Write the correct sports, use "do/go/play".',
+          example: {
+            imageUrl: "https://example.com/badminton.gif",
+            correctAnswer: "play badminton",
+          },
+          items: correctAnswers.map((correctAnswer, index) => ({
+            imageUrl: `https://example.com/sport-${index + 1}.jpg`,
+            correctAnswer,
+          })),
+        }],
+      },
+      {
+        questionType: "fill",
+        preparePointsPerAnswer: 1,
+        questions: Array.from({ length: 44 }, () => ({
+          questionText: "Question",
+          correctAnswer: "yes",
+        })),
+      },
+    ],
+  }];
+  const answers = {};
+  correctAnswers.forEach((answer, index) => {
+    answers[`0-0-0-${index}`] = answer;
+  });
+  answers["0-0-0-2"] = "boxing";
+  for (let index = 0; index < 44; index += 1) answers[`0-1-${index}`] = "yes";
+
+  expect(validatePrepareParts(parts)).toBe(true);
+  expect(countTotalQuestionsFromParts(parts)).toBe(50);
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, answers);
+  expect(result.total).toBe(50);
+  expect(result.score).toBe(49);
+  expect(result.detailedResults["0-0-0-0"]).toMatchObject({
+    questionNumber: 1,
+    questionType: "fill",
+    isCorrect: true,
+  });
+  expect(result.detailedResults["0-0-0-2"].isCorrect).toBe(false);
+
+  parts[0].sections[0].questions[0].example.imageUrl = "data:image/gif;base64,abc";
+  expect(validatePrepareParts(parts)).toBe(false);
+  expect(validatePrepareParts(parts, { allowIncompleteContent: true })).toBe(true);
 });
 
 test("flexible Prepare applies section weights and partial blank points", () => {
@@ -222,7 +429,7 @@ test("flexible Prepare scores first-letter definition answers individually", () 
   expect(validatePrepareParts(parts)).toBe(false);
 });
 
-test("flexible Prepare scores adjective formation and requires one extra word", () => {
+test("flexible Prepare scores word-bank completion with multiple extra words", () => {
   const adjectiveItems = [
     { questionText: "Doing exams every day for a month is very {1}.", correctAnswer: "stressful" },
     { questionText: "I like finding out about {1} events.", correctAnswer: "historical" },
@@ -238,8 +445,8 @@ test("flexible Prepare scores adjective formation and requires one extra word", 
         questionType: "word-bank-adjective-formation",
         preparePointsPerAnswer: 1,
         questions: [{
-          instruction: "Complete each sentence with the correct adjective form. There is one extra word.",
-          wordBank: ["history", "stress", "colour", "pain", "origin", "nature"],
+          instruction: "Complete each sentence with the correct form of a word in the bank. There are two extra words.",
+          wordBank: ["history", "stress", "colour", "pain", "origin", "nature", "music"],
           items: adjectiveItems,
         }],
       },
@@ -266,6 +473,8 @@ test("flexible Prepare scores adjective formation and requires one extra word", 
   expect(result.detailedResults["0-0-0-0"].questionNumber).toBe(1);
   expect(result.detailedResults["0-0-0-4"].questionNumber).toBe(5);
 
+  parts[0].sections[0].questions[0].wordBank.pop();
+  expect(validatePrepareParts(parts)).toBe(true);
   parts[0].sections[0].questions[0].wordBank.pop();
   expect(validatePrepareParts(parts)).toBe(false);
 });
@@ -757,4 +966,32 @@ test("Prepare story-writing validates editor prompt fields", () => {
   parts[0].sections[0].questions[0].instructions = "";
   parts[0].sections[0].questions[0].story = "";
   expect(validatePrepareParts(parts, { allowIncompleteScoring: true })).toBe(false);
+});
+
+test("Prepare writing accepts custom rubric criteria totaling ten points", () => {
+  const parts = [{
+    examFormat: "prepare-reading-writing-v2",
+    title: "Part 4",
+    sections: [{
+      sectionTitle: "Writing",
+      questionType: "short-message",
+      preparePointsPerAnswer: 1,
+      questions: [{
+        situation: "Write a response",
+        writingRubric: [
+          { criterion: "Task Achievement", points: 4 },
+          { criterion: "Grammar", points: 3 },
+          { criterion: "Vocabulary", points: 3 },
+        ],
+      }],
+    }],
+  }];
+
+  expect(validatePrepareParts(parts, { allowIncompleteScoring: true })).toBe(true);
+  parts[0].sections[0].questions[0].writingRubric[0].points = 5;
+  expect(validatePrepareParts(parts, { allowIncompleteScoring: true })).toBe(false);
+  expect(validatePrepareParts(parts, {
+    allowIncompleteScoring: true,
+    allowIncompleteContent: true,
+  })).toBe(true);
 });

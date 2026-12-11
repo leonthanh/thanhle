@@ -868,7 +868,8 @@ const AdminNavbar = () => {
       pathname.startsWith("/profile") ||
       pathname.startsWith("/admin/users") ||
       pathname.startsWith("/admin/teacher-permissions") ||
-      pathname.startsWith("/admin/runtime-sync-metrics")
+      pathname.startsWith("/admin/runtime-sync-metrics") ||
+      pathname.startsWith("/admin/shadowing")
     ) return "account";
     return "tests";
   };
@@ -1516,6 +1517,7 @@ const AdminNavbar = () => {
           "permissions"
         ),
         buildAdminLinkItem("users", "/admin/users", "User Management", true, "users"),
+        buildAdminLinkItem("shadowing", "/admin/shadowing", "Shadowing", true, "tests"),
       ].filter(Boolean),
     []
   );
@@ -1875,7 +1877,8 @@ const AdminNavbar = () => {
   const isAdminCurrent =
     pathname.startsWith("/admin/users") ||
     pathname.startsWith("/admin/teacher-permissions") ||
-    pathname.startsWith("/admin/runtime-sync-metrics");
+    pathname.startsWith("/admin/runtime-sync-metrics") ||
+    pathname.startsWith("/admin/shadowing");
   const testPlatformTabs = [
     { key: "all", label: "All" },
     { key: "ix", label: "IX" },

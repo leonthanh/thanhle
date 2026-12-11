@@ -90,7 +90,7 @@ const countTotalQuestionsFromParts = (rawParts = []) => {
           return;
         }
 
-        if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation'].includes(sectionType) && Array.isArray(question.items)) {
+        if (['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(sectionType) && Array.isArray(question.items)) {
           total += question.items.length > 0 ? question.items.length : 1;
           return;
         }

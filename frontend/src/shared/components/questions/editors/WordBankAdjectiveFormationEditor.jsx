@@ -37,9 +37,9 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
     <div>
       <div style={styles.header}>
         <div>
-          <div style={styles.headerTitle}>Tạo tính từ từ word bank</div>
+          <div style={styles.headerTitle}>Điền từ từ word bank</div>
           <div style={styles.headerMeta}>
-            Questions {startingNumber}-{startingNumber + items.length - 1} · 1 từ thừa · 1 điểm/câu
+            Questions {startingNumber}-{startingNumber + items.length - 1} · {Math.max(wordBank.length - items.length, 0)} từ thừa · 1 điểm/câu
           </div>
         </div>
         <span style={styles.countBadge}>{wordBank.length} từ · {items.length} câu</span>
@@ -53,17 +53,17 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
         style={styles.textarea}
       />
 
-      <label style={{ ...styles.label, marginTop: 16 }}>Word bank — các từ gốc</label>
+      <label style={{ ...styles.label, marginTop: 16 }}>Word bank — các từ cho sẵn</label>
       <textarea
         aria-label="Word bank"
         value={wordBank.join(', ')}
         onChange={(event) => updateWordBank(event.target.value)}
-        placeholder="history, stress, colour, pain, origin, nature"
+        placeholder="burglary, hacking, pickpocketing, shoplifting, theft, vandalism"
         rows={2}
         style={styles.textarea}
       />
       <p style={styles.helpText}>
-        Nhập các từ, ngăn cách bằng dấu phẩy hoặc xuống dòng. Số từ cần nhiều hơn số câu đúng một từ.
+        Nhập các từ, ngăn cách bằng dấu phẩy hoặc xuống dòng. Word bank cần có ít nhất một từ thừa so với số câu.
       </p>
 
       <div style={styles.itemsList}>
@@ -89,18 +89,18 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
             <textarea
               value={item.questionText || ''}
               onChange={(event) => updateItem(index, 'questionText', event.target.value)}
-              placeholder="Doing exams every day for a month is very {1}."
+              placeholder="The correct word is {1}."
               rows={2}
               style={styles.textarea}
             />
 
-            <label style={{ ...styles.label, marginTop: 12 }}>Tính từ đúng</label>
+            <label style={{ ...styles.label, marginTop: 12 }}>Đáp án đúng</label>
             <input
               type="text"
-              aria-label={`Tính từ đúng câu ${startingNumber + index}`}
+              aria-label={`Đáp án đúng câu ${startingNumber + index}`}
               value={item.correctAnswer || ''}
               onChange={(event) => updateItem(index, 'correctAnswer', event.target.value)}
-              placeholder="stressful"
+              placeholder="shoplifting"
               style={styles.input}
             />
             <span style={styles.helpText}>Có thể nhập đáp án tương đương, ngăn cách bằng |</span>
@@ -117,7 +117,7 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
         type="text"
         value={scoreNote}
         onChange={(event) => onChange('scoreNote', event.target.value)}
-        placeholder="____/5 (1 mark per answer)"
+        placeholder={`____/${items.length} (1 mark per answer)`}
         style={styles.input}
       />
 

@@ -24,6 +24,7 @@ import LookReadWriteDisplay from '../../../../shared/components/questions/displa
 import { ExamCoreQuestionDisplay } from '../../../exam-engine/shared/components/ExamCoreQuestionCards';
 import { ColourWriteStudentSection, DrawLinesQuestion, ImageTickSlideSection, LetterMatchingStudentSection } from '../../../exam-engine/shared/components/ExamCoreListeningRuntimeSections';
 import AnchoredImageStage from '../../../exam-engine/shared/components/AnchoredImageStage';
+import { PrepareSectionScoreNoteFooter } from '../../../exam-engine/shared/components/PrepareListeningSectionScoreNote';
 import '../../../exam-engine/shared/pages/ExamCoreReadingRuntime.css';
 
 const noop = () => {};
@@ -32,6 +33,8 @@ const NO_ANSWER_TEXT = '(No answer)';
 const STUDENT_ANSWER_LABEL = 'Student answer';
 const CORRECT_ANSWER_LABEL = 'Correct answer';
 const PREPARE_REVIEW_QUESTION_TYPES = new Set([
+  'picture-vocabulary-fill',
+  'sentence-transformation',
   'word-bank-completion',
   'conditional-sentence-completion',
   'reported-command-completion',
@@ -270,7 +273,7 @@ const styles = {
     width: '34px',
     height: '34px',
     borderRadius: '50%',
-    background: '#0e276f',
+    background: 'var(--review-question-badge-background, #0e276f)',
     color: '#ffffff',
     fontSize: '14px',
     fontWeight: 800,
@@ -345,7 +348,7 @@ const styles = {
     height: '26px',
     padding: '0 8px',
     borderRadius: '999px',
-    background: '#0e276f',
+    background: 'var(--review-question-badge-background, #0e276f)',
     color: '#ffffff',
     fontSize: '12px',
     fontWeight: 800,
@@ -378,7 +381,7 @@ const styles = {
     width: '32px',
     height: '32px',
     borderRadius: '50%',
-    background: '#0e276f',
+    background: 'var(--review-question-badge-background, #0e276f)',
     color: '#ffffff',
     fontSize: '13px',
     fontWeight: 800,
@@ -575,7 +578,7 @@ const styles = {
     width: '30px',
     height: '30px',
     borderRadius: '50%',
-    background: '#0e276f',
+    background: 'var(--review-question-badge-background, #0e276f)',
     color: '#ffffff',
     fontSize: '13px',
     fontWeight: 800,
@@ -1158,7 +1161,7 @@ function hasIntegratedLookReadWriteWriting(part) {
   });
 }
 
-function SectionShell({ title, typeLabel, rangeLabel, headerActions = null, children, gatewayTheme = false }) {
+function SectionShell({ title, typeLabel, rangeLabel, headerActions = null, children, gatewayTheme = false, scoreNote = '' }) {
   return (
     <div
       style={{
@@ -1190,6 +1193,7 @@ function SectionShell({ title, typeLabel, rangeLabel, headerActions = null, chil
         ) : null}
       </div>
       <div style={styles.sectionContent}>{children}</div>
+      <PrepareSectionScoreNoteFooter scoreNote={scoreNote} />
     </div>
   );
 }
@@ -2291,7 +2295,7 @@ function WritingTaskReview({ sectionType, question, userAnswer, detailedResult, 
   );
 }
 
-export default function CambridgeStudentStyleReview({ test, submission }) {
+export default function CambridgeStudentStyleReview({ test, submission, isPrepareResultPage = false }) {
   const testType = submission?.testType || test?.testType || '';
   const examType = getExamType(testType);
   const isListeningTest = /listening/i.test(testType);
@@ -2359,7 +2363,10 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
   return (
     <div
       className={isGatewayListeningTest ? 'cambridge-test-container--gateway-listening' : undefined}
-      style={styles.wrapper}
+      style={{
+        ...styles.wrapper,
+        '--review-question-badge-background': isPrepareResultPage ? '#ea580c' : '#0e276f',
+      }}
     >
       <div style={styles.introCard}>
         <h3 style={styles.introTitle}>Original student layout</h3>
@@ -2453,7 +2460,11 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
                     {isGatewayListeningTest ? gatewayPartLabel.toUpperCase() : `Part ${partIdx + 1}`}
                   </p>
                   <h3 style={{ ...styles.partTitle, ...(isGatewayListeningTest ? { color: '#1b5e20' } : {}) }}>
-                    {isGatewayListeningTest ? gatewayPartLabel : part.partTitle || `Part ${partIdx + 1}`}
+                    {isGatewayListeningTest
+                      ? gatewayPartLabel
+                      : isFlexiblePrepareReadingWriting
+                        ? part.title || `Part ${partIdx + 1}`
+                        : part.partTitle || `Part ${partIdx + 1}`}
                   </h3>
                 </div>
                 <div style={styles.partActions}>
@@ -2570,6 +2581,7 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
                       onAnswerChange={noop}
                       answers={answers}
                       submitted
+                        isPrepare={isFlexiblePrepareReadingWriting}
                     />
                   );
                 }
@@ -2583,6 +2595,7 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
                       onAnswerChange={noop}
                       answers={answers}
                       submitted
+                      isPrepare={isFlexiblePrepareReadingWriting}
                     />
                   );
                 }
@@ -2602,11 +2615,17 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
                       answers={answers}
                       submitted
                       questionIndex={qIdx}
+                      answerKey={sectionType === 'sentence-transformation' ? `${partIdx}-${secIdx}-${qIdx}` : undefined}
                       examType={examType}
                       testType={testType}
                       gatewayQuestionNumbers={isGatewayReadingWritingReview}
                       gatewayMetadata={section.questions?.[0] || {}}
                       sectionQuestionCount={section.questions?.length || 1}
+                      isPrepare={isFlexiblePrepareReadingWriting}
+                      showScoreNote={!(
+                        isFlexiblePrepareReadingWriting
+                        && sectionType === 'word-bank-adjective-formation'
+                      )}
                     />
                   );
                 }
@@ -2747,6 +2766,7 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
                       answers={answers}
                       submitted
                       answerKeyPrefix={`${partIdx}-${secIdx}-${qIdx}`}
+                      isPrepare={isFlexiblePrepareReadingWriting}
                     />
                   );
                 }
@@ -3070,6 +3090,13 @@ export default function CambridgeStudentStyleReview({ test, submission }) {
                   rangeLabel={rangeLabel}
                   headerActions={sectionHeaderActions}
                   gatewayTheme={isGatewayListeningTest}
+                  scoreNote={isFlexiblePrepareReadingWriting
+                    ? section.scoreNote || (
+                      sectionType === 'word-bank-adjective-formation'
+                        ? section.questions?.[0]?.scoreNote
+                        : ''
+                    )
+                    : ''}
                 >
                   {isGatewayReadingWritingReview && !isSectionExpanded ? (
                     <div style={styles.collapsedNote}>

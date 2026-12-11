@@ -169,6 +169,70 @@ describe('AdminUserManagement admin tabs', () => {
     });
   });
 
+  test('shows Prepare tests in their own tab and opens the correct editor', async () => {
+    authFetch.mockImplementation((url) => {
+      if (url.startsWith('admin/users?')) {
+        return Promise.resolve({ ok: true, json: async () => [] });
+      }
+
+      if (url === 'admin/tests') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            ixWriting: [],
+            ixReading: [],
+            ixListening: [],
+            prepare: [
+              {
+                id: 3,
+                title: 'Prepare Reading&Writing',
+                classCode: '299-PP-4A-MCT',
+                teacherName: 'Prepare Teacher',
+                testType: 'gateway-reading-writing',
+                typeLabel: 'Prepare Reading & Writing',
+                status: 'draft',
+                hiddenFromStudents: true,
+                totalQuestions: 45,
+                submissionCount: 0,
+                deleteScope: 'prepare-reading-writing',
+              },
+            ],
+            cambridge: [],
+            gateway: [],
+            general: [],
+          }),
+        });
+      }
+
+      return Promise.resolve({ ok: true, json: async () => ({}) });
+    });
+
+    render(
+      <MemoryRouter initialEntries={['/admin/users']}>
+        <Routes>
+          <Route path="/admin/users" element={<AdminUserManagement />} />
+          <Route
+            path="/admin/prepare/reading-writing/:id/edit"
+            element={<LocationDisplay />}
+          />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /^Tests\b/i }));
+    await waitFor(() => expect(authFetch).toHaveBeenCalledWith('admin/tests'));
+    fireEvent.click(screen.getByRole('button', { name: /^Prepare \(/i }));
+
+    expect(await screen.findByText('Prepare Reading&Writing')).toBeInTheDocument();
+    expect(screen.getByText('Prepare Reading & Writing')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show to students' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }));
+
+    expect(await screen.findByTestId('location')).toHaveTextContent(
+      '/admin/prepare/reading-writing/3/edit'
+    );
+  });
+
   test('opens a selected user profile from the users tab', async () => {
     authFetch.mockImplementation((url) => {
       if (url.startsWith('admin/users?')) {

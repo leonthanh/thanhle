@@ -1,12 +1,13 @@
 const rules = require("../utils/progressRules");
 
 describe("progress rules", () => {
-  test("level curve", () => {
+  test("every level needs 100 XP", () => {
     expect(rules.levelFromXp(0)).toBe(1);
-    expect(rules.levelFromXp(49)).toBe(1);
-    expect(rules.levelFromXp(50)).toBe(2);
-    expect(rules.levelFromXp(200)).toBe(3);
-    expect(rules.levelProgress(75)).toEqual({ level: 2, xpIntoLevel: 25, xpForNextLevel: 150 });
+    expect(rules.levelFromXp(99)).toBe(1);
+    expect(rules.levelFromXp(100)).toBe(2);
+    expect(rules.levelFromXp(250)).toBe(3);
+    expect(rules.levelProgress(30)).toEqual({ level: 1, xpIntoLevel: 30, xpForNextLevel: 100 });
+    expect(rules.levelProgress(175)).toEqual({ level: 2, xpIntoLevel: 75, xpForNextLevel: 100 });
   });
 
   test("game xp rewards accuracy and decays on repeats", () => {

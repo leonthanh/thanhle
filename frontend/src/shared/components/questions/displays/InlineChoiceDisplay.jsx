@@ -10,10 +10,14 @@ const InlineChoiceDisplay = ({
   answers,
   submitted,
   answerKeyPrefix,
+  isPrepare = false,
 }) => {
   const { passage, blanks = [] } = section;
   const resolvedKeyPrefix = answerKeyPrefix || section?.id || 'inline-choice';
   const [openKey, setOpenKey] = React.useState(null);
+  const inlineNumberStyle = isPrepare
+    ? { ...styles.inlineNumber, backgroundColor: '#ea580c' }
+    : styles.inlineNumber;
 
   const blankIndexByNumber = useMemo(() => {
     const map = new Map();
@@ -51,7 +55,7 @@ const InlineChoiceDisplay = ({
 
     return (
       <span key={`inline-${number}`} style={styles.inlineWrapper}>
-        <span style={styles.inlineNumber}>{number}</span>
+        <span className="inline-choice-number" style={inlineNumberStyle}>{number}</span>
         <span style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
           <button
             id={`question-${number}`}
@@ -90,7 +94,7 @@ const InlineChoiceDisplay = ({
                     }}
                     style={styles.inlineMenuItem}
                   >
-                    <span style={styles.inlineMenuLabel}>{label}</span>
+                    <span className="inline-choice-option-badge" style={styles.inlineMenuLabel}>{label}</span>
                     <span>{cleanOpt}</span>
                   </button>
                 );

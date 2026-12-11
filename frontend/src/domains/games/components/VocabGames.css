@@ -650,3 +650,18 @@
 
 /* overflow: clip để khung không bị cuộn ngầm (mất phần đầu) khi trình duyệt đưa nút vào tầm nhìn. */
 .vocab-game { overflow: clip; }
+
+/* Word Match 10 cặp: thẻ gọn để thấy hết trên một màn hình. */
+.vocab-match { gap: 12px; }
+.vocab-match__col { gap: 8px; align-content: start; }
+.vocab-match .vocab-card { min-height: 40px; height: 100%; padding: 5px 10px; font-size: 16px; line-height: 1.2; border-radius: 13px; }
+.vocab-match__col li:nth-child(7) { animation-delay: 420ms; }
+.vocab-match__col li:nth-child(8) { animation-delay: 490ms; }
+.vocab-match__col li:nth-child(9) { animation-delay: 560ms; }
+.vocab-match__col li:nth-child(10) { animation-delay: 630ms; }
+@media (max-width: 560px) {
+  /* Giữ hai cột trên điện thoại để từ và nghĩa luôn nằm cạnh nhau. */
+  .vocab-match { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .vocab-match .vocab-card { font-size: 13px; padding: 4px 6px; }
+}
+
