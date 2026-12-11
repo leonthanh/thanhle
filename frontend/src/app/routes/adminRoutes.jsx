@@ -34,5 +34,7 @@ export const buildAdminRoutes = () => [
   <Route key="admin-teacher-permissions" path="/admin/teacher-permissions" element={renderProtected('admin', <TeacherPermissionsPage />)} />,
   <Route key="admin-user-profile" path="/admin/users/:userId/profile" element={renderProtected('admin', <UserProfilePage />)} />,
   <Route key="admin-shadowing" path="/admin/shadowing" element={renderProtected('admin', <ShadowingPage />)} />,
+  <Route key="admin-shadowing-unit" path="/admin/shadowing/unit/:unit" element={renderProtected('admin', <ShadowingPage />)} />,
+  <Route key="admin-shadowing-track" path="/admin/shadowing/track/:trackId" element={renderProtected('admin', <ShadowingPage />)} />,
   <Route key="admin-users" path="/admin/users" element={renderProtected('admin', <AdminUserManagement />)} />,
 ];

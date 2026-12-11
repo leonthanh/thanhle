@@ -1,0 +1,3 @@
+faster-whisper>=1.1,<2
+# av ban moi bo tham so ma faster-whisper dang goi
+av>=12,<17

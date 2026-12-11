@@ -404,6 +404,7 @@ const examLevelRoutes = require("./routes/examLevels");
 const taAssessmentRoutes = require("./routes/taAssessments");
 const progressRoutes = require("./routes/progress");
 const mistakesRoutes = require("./routes/mistakes");
+const shadowingRoutes = require("./routes/shadowing");
 
 // Middleware
 const shouldLogHttp = String(process.env.SHOW_HTTP_LOG || '').toLowerCase() === 'true';
@@ -520,6 +521,7 @@ app.use('/api/exam-levels', examLevelRoutes);
 app.use('/api/ta-assessments', taAssessmentRoutes);
 app.use('/api/progress', progressRoutes); // XP / streak / huy hiệu / bảng xếp hạng
 app.use('/api/mistakes', mistakesRoutes); // Sổ lỗi sai + ôn lặp lại ngắt quãng
+app.use('/api/shadowing', shadowingRoutes); // Luyện nghe shadowing (chỉ admin)
 
 // Debug route: verify FRONTEND_URL (development only)
 if (process.env.NODE_ENV !== 'production') {

@@ -1,192 +1,153 @@
 import React, { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import AdminNavbar from "../../shared/components/AdminNavbar";
-import { clearTracks, loadTracks, replaceTracks } from "./audioStore";
+import GameIcon from "../../shared/components/GameIcon";
 import TrackPlayer from "./TrackPlayer";
-import {
-  loadTranscripts,
-  saveTranscripts,
-  sortTracks,
-  toTracks,
-  transcriptNumber,
-} from "./shadowingUtils";
+import { fetchTrack, fetchUnits } from "./shadowingApi";
+import { formatTime, trackLabel } from "./shadowingUtils";
 import "./ShadowingPage.css";
 
 const STEPS = [
   "Nghe cả bài 1–2 lần, chưa nói, để hiểu nội dung.",
-  "Mở transcript, nghe từng đoạn và để ý chỗ nhấn, chỗ nối âm.",
+  "Mở transcript, nghe từng câu và để ý chỗ nhấn, chỗ nối âm.",
   "Đọc đuổi: nói theo, chậm hơn người đọc khoảng nửa giây.",
-  "Đóng transcript và đọc đuổi lại.",
-  "Thu giọng của mình, so với bản gốc, lặp lại đoạn còn khác.",
+  "Ẩn transcript và đọc đuổi lại.",
+  "Thu giọng của mình, nghe xen kẽ với bản gốc, lặp lại câu còn khác.",
 ];
 
-const Transcript = ({ track }) => {
-  const [transcripts, setTranscripts] = useState(loadTranscripts);
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState("");
-  const text = transcripts[track.name] || "";
-  const number = transcriptNumber(track.name);
-
-  const update = (value) => {
-    const next = { ...transcripts, [track.name]: value };
-    setTranscripts(next);
-    setError(saveTranscripts(next) ? "" : "Không lưu được vào trình duyệt, tải lại trang sẽ mất.");
-  };
-
-  return (
-    <section className="sh-card">
-      <button type="button" className="sh-chip" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? "Đóng transcript" : "Mở transcript"}
-      </button>
-      {open && (
-        <label className="sh-field sh-transcript">
-          <span>Transcript{number ? ` ${number} (sách giáo viên)` : ""}</span>
-          <textarea
-            rows={10}
-            value={text}
-            onChange={(event) => update(event.target.value)}
-            placeholder="Dán lời bài nghe vào đây. Bài tự lưu trong trình duyệt này."
-          />
-        </label>
-      )}
-      {error && <p className="sh-error" role="alert">{error}</p>}
-    </section>
-  );
+// Tải dữ liệu theo `key`, trả về { data, failed }
+const useLoad = (load, key) => {
+  const [state, setState] = useState({ key: null });
+  useEffect(() => {
+    let alive = true;
+    load().then(
+      (data) => alive && setState({ key, data }),
+      () => alive && setState({ key, failed: true }),
+    );
+    return () => { alive = false; };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return state.key === key ? state : {};
 };
 
-const Picker = ({ onPick }) => {
-  const handle = (event) => {
-    onPick(event.target.files);
-    event.target.value = "";
-  };
+const Status = ({ data, failed }) => {
+  if (failed) {
+    return <p className="sh-card sh-error" role="alert">Không tải được dữ liệu. Kiểm tra máy chủ rồi tải lại trang.</p>;
+  }
+  return data ? null : <p className="sh-card sh-hint" role="status">Đang tải…</p>;
+};
+
+const BackLink = ({ to, children }) => (
+  <Link className="sh-back" to={to}>
+    <GameIcon name="arrow-right" size={16} className="sh-flip" /> {children}
+  </Link>
+);
+
+const UnitList = () => {
+  const { data: units, failed } = useLoad(fetchUnits, "units");
+
   return (
     <>
-      <label className="sh-field">
-        <span>Chọn thư mục file nghe</span>
-        <input type="file" webkitdirectory="" multiple onChange={handle} />
-      </label>
-      <label className="sh-field">
-        <span>Hoặc chọn từng file (điện thoại)</span>
-        <input type="file" accept="audio/*" multiple onChange={handle} />
-      </label>
+      <header className="sh-hero">
+        <h1>Shadowing</h1>
+        <p>Mindset for IELTS 1 · chỉ admin</p>
+      </header>
+      <details className="sh-card sh-steps">
+        <summary>Cách luyện (5 bước)</summary>
+        <ol>
+          {STEPS.map((step) => <li key={step}>{step}</li>)}
+        </ol>
+        <p className="sh-hint">Nên đeo tai nghe để bản thu không lẫn tiếng bài nghe.</p>
+      </details>
+      <Status data={units} failed={failed} />
+      {units?.length === 0 && (
+        <p className="sh-card sh-hint">Chưa có dữ liệu trong thư mục shadowing-data trên máy chủ.</p>
+      )}
+      <ul className="sh-list">
+        {units?.map((unit) => (
+          <li key={unit.number}>
+            <Link className="sh-card sh-item" to={`/admin/shadowing/unit/${unit.number}`}>
+              <span className="sh-badge">{unit.number || <GameIcon name="book" size={20} />}</span>
+              <span className="sh-item__text">
+                <strong>{unit.title}</strong>
+                <small>{unit.tracks.length} track</small>
+              </span>
+              <GameIcon name="arrow-right" size={20} />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </>
   );
 };
 
+const UnitTracks = ({ number }) => {
+  const { data: units, failed } = useLoad(fetchUnits, "units");
+  const unit = units?.find((item) => String(item.number) === number);
+
+  return (
+    <>
+      <BackLink to="/admin/shadowing">Các unit</BackLink>
+      <header className="sh-hero">
+        <h1>{unit ? unit.title : "Unit"}</h1>
+      </header>
+      <Status data={units} failed={failed} />
+      <ul className="sh-list">
+        {unit?.tracks.map((track) => (
+          <li key={track.id}>
+            <Link className="sh-card sh-item" to={`/admin/shadowing/track/${track.id}`} state={{ unit: number }}>
+              <span className="sh-badge"><GameIcon name="play" size={18} /></span>
+              <span className="sh-item__text">
+                <strong>{trackLabel(track.id)} · {formatTime(track.duration)}</strong>
+                <small className="sh-item__preview">{track.preview}</small>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+};
+
+const TrackView = ({ id }) => {
+  const { data: track, failed } = useLoad(() => fetchTrack(id), id);
+  const { data: units } = useLoad(fetchUnits, "units");
+  const unit = units?.find((item) => item.tracks.some((entry) => entry.id === id));
+  const index = unit?.tracks.findIndex((entry) => entry.id === id) ?? -1;
+  const previous = unit?.tracks[index - 1];
+  const next = unit?.tracks[index + 1];
+
+  return (
+    <>
+      <BackLink to={unit ? `/admin/shadowing/unit/${unit.number}` : "/admin/shadowing"}>
+        {unit ? unit.title : "Các unit"}
+      </BackLink>
+      <div className="sh-trackhead">
+        {previous && <Link className="sh-chip" to={`/admin/shadowing/track/${previous.id}`} aria-label="Track trước">‹</Link>}
+        <h1>{trackLabel(id)}</h1>
+        {next && <Link className="sh-chip" to={`/admin/shadowing/track/${next.id}`} aria-label="Track sau">›</Link>}
+      </div>
+      <Status data={track} failed={failed} />
+      {track && <TrackPlayer key={track.id} track={track} />}
+    </>
+  );
+};
+
+// Một trang cho cả ba đường dẫn: danh sách unit → track của unit → trang nghe
 const ShadowingPage = () => {
-  const [tracks, setTracks] = useState(null);
-  const [activeId, setActiveId] = useState("");
-  const [message, setMessage] = useState("");
+  const { unit, trackId } = useParams();
 
   useEffect(() => {
     document.title = "Shadowing | Mindset 1";
-    let alive = true;
-    loadTracks()
-      .then((saved) => sortTracks(saved))
-      .catch(() => [])
-      .then((saved) => {
-        if (!alive) return;
-        setTracks(saved);
-        setActiveId(saved[0]?.id || "");
-      });
-    return () => { alive = false; };
   }, []);
 
-  const pick = async (files) => {
-    const next = toTracks(files);
-    if (!next.length) {
-      setMessage("Không thấy file âm thanh nào.");
-      return;
-    }
-    setTracks(next);
-    setActiveId(next[0].id);
-    setMessage("");
-    try {
-      await replaceTracks(next);
-    } catch {
-      setMessage("Không lưu được file vào trình duyệt, lần sau cần chọn lại.");
-    }
-  };
-
-  const forget = async () => {
-    if (!window.confirm("Xóa các file nghe đã lưu trong trình duyệt? File trên máy không bị xóa.")) return;
-    await clearTracks().catch(() => {});
-    setTracks([]);
-    setActiveId("");
-  };
-
-  const index = tracks?.findIndex((track) => track.id === activeId) ?? -1;
-  const active = index >= 0 ? tracks[index] : null;
+  let content = <UnitList />;
+  if (trackId) content = <TrackView id={trackId} />;
+  else if (unit) content = <UnitTracks number={unit} />;
 
   return (
     <>
       <AdminNavbar />
-      <main className="sh-page">
-        <header className="sh-hero">
-          <h1>Shadowing</h1>
-          <p>Mindset for IELTS 1 · chỉ admin</p>
-        </header>
-
-        <details className="sh-card sh-steps">
-          <summary>Cách luyện (5 bước)</summary>
-          <ol>
-            {STEPS.map((step) => <li key={step}>{step}</li>)}
-          </ol>
-          <p className="sh-hint">Nên đeo tai nghe để bản thu không lẫn tiếng bài nghe.</p>
-        </details>
-
-        {message && <p className="sh-card sh-error" role="alert">{message}</p>}
-
-        {tracks?.length === 0 && (
-          <section className="sh-card">
-            <Picker onPick={pick} />
-            <p className="sh-hint">File chỉ lưu trong trình duyệt này, không tải lên máy chủ.</p>
-          </section>
-        )}
-
-        {active && (
-          <>
-            <section className="sh-card">
-              <div className="sh-row sh-row--end">
-                <button
-                  type="button"
-                  className="sh-chip"
-                  aria-label="Track trước"
-                  disabled={index === 0}
-                  onClick={() => setActiveId(tracks[index - 1].id)}
-                >
-                  ‹
-                </button>
-                <label className="sh-field sh-field--grow">
-                  <span>Track ({tracks.length})</span>
-                  <select value={activeId} onChange={(event) => setActiveId(event.target.value)}>
-                    {tracks.map((track) => (
-                      <option key={track.id} value={track.id}>{track.name}</option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  className="sh-chip"
-                  aria-label="Track sau"
-                  disabled={index === tracks.length - 1}
-                  onClick={() => setActiveId(tracks[index + 1].id)}
-                >
-                  ›
-                </button>
-              </div>
-              <TrackPlayer key={active.id} track={active} />
-            </section>
-
-            <Transcript key={active.name} track={active} />
-
-            <details className="sh-card sh-add">
-              <summary>Đổi file nghe</summary>
-              <Picker onPick={pick} />
-              <button type="button" className="sh-chip" onClick={forget}>Xóa file đã lưu</button>
-            </details>
-          </>
-        )}
-      </main>
+      <main className="sh-page">{content}</main>
     </>
   );
 };

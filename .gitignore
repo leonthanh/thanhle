@@ -30,3 +30,6 @@ coverage/
 Thumbs.db
 # Windows reserved names
 [nN][uU][lL]
+# Shadowing (audio va transcript co ban quyen, khong commit)
+shadowing-data/
+__pycache__/
