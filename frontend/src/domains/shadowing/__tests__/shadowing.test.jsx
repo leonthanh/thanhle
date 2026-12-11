@@ -144,7 +144,7 @@ describe("bài luyện", () => {
       instruction: "Chọn",
       tip: "Mẹo",
       items: [
-        { type: "choice", prompt: "A ___ B", options: ["đúng", "sai"], answer: "đúng", vi: "nghĩa" },
+        { type: "choice", prompt: "A ___ B", image: "data:image/png;base64,AA==", options: ["đúng", "sai"], answer: "đúng", vi: "nghĩa" },
         { type: "order", prompt: "Xếp", tiles: ["b", "a"], answers: ["a b"], join: " ", vi: "" },
       ],
     }],
@@ -156,6 +156,7 @@ describe("bài luyện", () => {
     open("/admin/shadowing/lesson/L_1");
 
     fireEvent.click(await screen.findByRole("button", { name: /Thử/ }));
+    expect(screen.getByRole("img", { name: "Hình của câu hỏi" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "sai" }));
     expect(screen.getByRole("status")).toHaveTextContent("Đáp án: đúng");
     fireEvent.click(screen.getByRole("button", { name: "Nghi đáp án sai" }));
@@ -173,6 +174,70 @@ describe("bài luyện", () => {
 
     expect(screen.getByText("Cao nhất 1/2")).toBeInTheDocument();
     expect(screen.getByText(/Câu nghi sai/)).toHaveTextContent("1.1");
+  });
+
+  test("bài đọc giữ thứ tự lựa chọn; bài viết lưu nháp và mở bài mẫu", async () => {
+    fetchLesson.mockResolvedValue({
+      ...lesson,
+      exercises: [
+        {
+          title: "Đọc",
+          instruction: "Chọn đoạn",
+          passage: "A Head\nSome made-up text.",
+          items: [{ type: "choice", prompt: "Which?", options: ["A", "B", "C"], answer: "B", keepOrder: true }],
+        },
+        { title: "Viết", type: "write", instruction: "Write", notes: ["Say hello"], model: "Hello there.", items: [] },
+      ],
+    });
+    signIn("admin");
+    open("/admin/shadowing/lesson/L_1");
+
+    fireEvent.click(await screen.findByRole("button", { name: /Đọc/ }));
+    expect(screen.getByText("Some made-up text.")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /^[ABC]$/ }).map((button) => button.textContent)).toEqual(["A", "B", "C"]);
+    fireEvent.click(screen.getByRole("button", { name: "Thoát" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Viết/ }));
+    expect(screen.queryByText("Hello there.")).not.toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "Bài viết của bạn" }), { target: { value: "Hi my friend" } });
+    fireEvent.click(screen.getByRole("button", { name: "Xem bài mẫu" }));
+    expect(screen.getByText("Hello there.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Thoát" }));
+
+    expect(screen.getByText("Đã viết 3 từ")).toBeInTheDocument();
+  });
+
+  test("bài nghe: mở audio, chọn đủ hai đáp án; bài nói có nút thu", async () => {
+    fetchAudioUrl.mockResolvedValue("/fake.mp3");
+    fetchLesson.mockResolvedValue({
+      ...lesson,
+      exercises: [
+        {
+          title: "Nghe",
+          instruction: "Chọn hai",
+          audio: [{ id: "x_1", label: "Nghe đoạn 1" }],
+          script: "Made-up script.",
+          items: [{ type: "multi", prompt: "Two?", options: ["một", "hai", "ba"], answer: ["một", "ba"] }],
+        },
+        { title: "Nói", type: "speak", instruction: "Speak", notes: ["Who"], items: [] },
+      ],
+    });
+    signIn("admin");
+    open("/admin/shadowing/lesson/L_1");
+
+    expect(await screen.findByText("Có audio · 1 câu")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^1 Nghe/ }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Nghe đoạn 1" })); });
+    expect(fetchAudioUrl).toHaveBeenCalledWith("x_1");
+    expect(screen.getByLabelText("Nghe đoạn 1")).toHaveAttribute("src", "/fake.mp3");
+    fireEvent.click(screen.getByRole("button", { name: "ba" }));
+    fireEvent.click(screen.getByRole("button", { name: "một" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kiểm tra" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Đúng");
+    fireEvent.click(screen.getByRole("button", { name: "Thoát" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /Bài nói/ }));
+    expect(screen.getByRole("button", { name: "Thu bài nói" })).toBeInTheDocument();
   });
 });
 

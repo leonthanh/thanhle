@@ -187,7 +187,7 @@ const UnitList = ({ bookId }) => {
       {units?.length === 0 && (
         <p className="sh-card sh-hint">Chưa có dữ liệu cho sách này trong thư mục shadowing-data trên máy chủ.</p>
       )}
-      <ul className="sh-list">
+      <ul className="sh-list sh-units">
         {units?.map((unit) => <UnitRow key={unit.number} bookId={bookId} unit={unit} />)}
       </ul>
     </>

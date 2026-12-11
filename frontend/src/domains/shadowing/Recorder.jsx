@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 // Thu âm giọng đọc của mình để nghe lại. Bản thu chỉ nằm trong bộ nhớ trình duyệt.
 const BAD_RECORDING = "Không thu được tiếng. Kiểm tra micro, và mở trang bằng Chrome, Edge hoặc Safari (không dùng trình duyệt trong VS Code).";
 
-const Recorder = ({ sentenceNumber, onStart, onPlayOriginal }) => {
+const Recorder = ({ sentenceNumber, label, onStart, onPlayOriginal }) => {
   const [recording, setRecording] = useState(false);
   const [url, setUrl] = useState("");
   const [error, setError] = useState("");
@@ -96,12 +96,14 @@ const Recorder = ({ sentenceNumber, onStart, onPlayOriginal }) => {
         onClick={recording ? () => recorderRef.current?.stop() : start}
       >
         <span className="sh-recorder__dot" aria-hidden="true" />
-        {recording ? "Dừng thu" : `Thu câu ${sentenceNumber}`}
+        {recording ? "Dừng thu" : label || `Thu câu ${sentenceNumber}`}
       </button>
       {url && (
         <>
           <audio ref={playbackRef} controls src={url} onError={() => setError(BAD_RECORDING)} aria-label="Bản thu của mình" />
-          <button type="button" className="sh-chip" onClick={compare}>Nghe gốc rồi nghe mình</button>
+          {onPlayOriginal && (
+            <button type="button" className="sh-chip" onClick={compare}>Nghe gốc rồi nghe mình</button>
+          )}
         </>
       )}
       {error && <p className="sh-error" role="alert">{error}</p>}

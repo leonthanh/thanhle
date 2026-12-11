@@ -408,3 +408,21 @@
 .sh-unitrow > .sh-item { flex: 1; min-width: 0; }
 .sh-unitrow__more { display: grid; place-items: center; width: 52px; flex: none; padding: 0; color: #4f46e5; }
 .sh-hero--small h1 { font-size: 1.2rem; }
+
+.sh-units .sh-item,
+.sh-unitrow__more { transition: transform 0.15s, box-shadow 0.15s; }
+.sh-units .sh-item:hover,
+.sh-unitrow__more:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(30, 20, 80, 0.35); }
+
+/* Máy tính: danh sách unit hai cột */
+@media (min-width: 900px) {
+  .sh-page:has(.sh-units) > * { max-width: 1040px; }
+  .sh-units { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-units .sh-item,
+  .sh-unitrow__more { transition: none; }
+  .sh-units .sh-item:hover,
+  .sh-unitrow__more:hover { transform: none; }
+}

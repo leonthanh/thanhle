@@ -1,5 +1,11 @@
-export const checkAnswer = (item, value) =>
-  item.type === "order" ? item.answers.includes(value) : value === item.answer;
+export const checkAnswer = (item, value) => {
+  if (item.type === "order") return item.answers.includes(value);
+  // multi: chọn đúng và đủ, không kể thứ tự
+  if (item.type === "multi") return value.length === item.answer.length && value.every((v) => item.answer.includes(v));
+  return value === item.answer;
+};
+
+export const countWords = (text) => (text.trim() ? text.trim().split(/\s+/).length : 0);
 
 /** Xáo trộn Fisher-Yates, không sửa mảng gốc. */
 export const shuffle = (list, random = Math.random) => {

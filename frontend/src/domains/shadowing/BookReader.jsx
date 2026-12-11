@@ -96,18 +96,48 @@ const BookReader = ({ lesson, unitPath }) => {
 
   const toggle = (name) => setPanel(panel === name ? null : name);
 
+  // Trên máy tính: lật trang bằng phím mũi tên
+  useEffect(() => {
+    const flip = (event) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target.closest?.("audio, input, textarea, .rd-sheet--zoom")) return;
+      go(index + step);
+    };
+    window.addEventListener("keydown", flip);
+    return () => window.removeEventListener("keydown", flip);
+  });
+
+  const reading = panel !== "answers";
+
+  // Điện thoại: một cột, thanh nút ở đáy. Máy tính: trang sách bên trái, bảng điều khiển bên phải.
   return (
     <div className="rd" ref={top}>
-      <div className="rd-head">
-        <strong>{current.title}</strong>
-        <span>Trang {index + 1}/{pages.length}</span>
-        <div className="rd-progress" aria-hidden="true">
-          <span style={{ width: `${((index + 1) / pages.length) * 100}%` }} />
+      <aside className="rd-side">
+        <div className="rd-head">
+          <strong>{current.title}</strong>
+          <span>Trang {index + 1}/{pages.length}</span>
+          <div className="rd-progress" aria-hidden="true">
+            <span style={{ width: `${((index + 1) / pages.length) * 100}%` }} />
+          </div>
         </div>
-      </div>
 
-      {panel === "toc" && (
-        <ol className="sh-card rd-toc">
+        <nav className="rd-bar" aria-label="Lật trang">
+          <button type="button" className="rd-btn rd-btn--prev" onClick={() => go(index - 1)} disabled={index === 0}>‹ Trước</button>
+          <button type="button" className="rd-btn rd-btn--light rd-btn--toc" aria-pressed={panel === "toc"} onClick={() => toggle("toc")}>Mục lục</button>
+          {answers.length > 0 && (
+            <button type="button" className="rd-btn rd-btn--light rd-btn--answers" aria-pressed={panel === "answers"} onClick={() => toggle("answers")}>Đáp án</button>
+          )}
+          <button type="button" className="rd-btn rd-btn--next" onClick={() => go(index + 1)} disabled={index === pages.length - 1}>Sau ›</button>
+        </nav>
+
+        {reading && current.tracks && (
+          <div className="rd-tracks">
+            {current.tracks.map((id) => <TrackAudio key={`${current.page}-${id}`} id={id} />)}
+          </div>
+        )}
+
+        <ol className={`sh-card rd-toc${panel === "toc" ? " rd-toc--open" : ""}`} aria-label="Mục lục">
           {pages.map((page, i) => (
             <li key={page.page}>
               <button type="button" aria-current={i === index ? "page" : undefined} onClick={() => go(i)}>
@@ -116,39 +146,32 @@ const BookReader = ({ lesson, unitPath }) => {
             </li>
           ))}
         </ol>
-      )}
 
-      {panel === "answers" ? (
-        <div className="rd-answers">
-          <p className="sh-hint">Đáp án trong sách. Tìm mục Unit {lesson.unit}.</p>
-          {answers.map((page) => <PageImage key={page} book={book} page={page} alt="Trang đáp án" />)}
-        </div>
-      ) : (
-        <div onTouchStart={startSwipe} onTouchEnd={endSwipe}>
-          {current.tracks?.map((id) => <TrackAudio key={`${current.page}-${id}`} id={id} />)}
-          <PageImage key={current.page} book={book} page={current.page} alt={`Trang ${index + 1}: ${current.title}`} />
-          {current.notes && (
-            <details className="sh-card rd-notes" open>
-              <summary>Ghi chú tiếng Việt</summary>
-              <ul>
-                {current.notes.map((note) => <li key={note}>{note}</li>)}
-              </ul>
-              <small>Ghi chú do AI soạn, chưa kiểm tra.</small>
-            </details>
-          )}
-        </div>
-      )}
-
-      <Link className="rd-more rd-unitlink" to={unitPath}>Bài nghe và bài luyện của unit</Link>
-
-      <nav className="rd-bar" aria-label="Lật trang">
-        <button type="button" className="rd-btn" onClick={() => go(index - 1)} disabled={index === 0}>‹ Trước</button>
-        <button type="button" className="rd-btn rd-btn--light" aria-pressed={panel === "toc"} onClick={() => toggle("toc")}>Mục lục</button>
-        {answers.length > 0 && (
-          <button type="button" className="rd-btn rd-btn--light" aria-pressed={panel === "answers"} onClick={() => toggle("answers")}>Đáp án</button>
+        {reading && current.notes && (
+          <details className="sh-card rd-notes" open>
+            <summary>Ghi chú tiếng Việt</summary>
+            <ul>
+              {current.notes.map((note) => <li key={note}>{note}</li>)}
+            </ul>
+            <small>Ghi chú do AI soạn, chưa kiểm tra.</small>
+          </details>
         )}
-        <button type="button" className="rd-btn" onClick={() => go(index + 1)} disabled={index === pages.length - 1}>Sau ›</button>
-      </nav>
+
+        <Link className="rd-unitlink" to={unitPath}>
+          <GameIcon name="play" size={16} /> Bài nghe và bài luyện của unit
+        </Link>
+      </aside>
+
+      <div className="rd-main" onTouchStart={startSwipe} onTouchEnd={endSwipe}>
+        {reading ? (
+          <PageImage key={current.page} book={book} page={current.page} alt={`Trang ${index + 1}: ${current.title}`} />
+        ) : (
+          <>
+            <p className="rd-hint">Đáp án trong sách. Tìm mục Unit {lesson.unit}.</p>
+            {answers.map((page) => <PageImage key={page} book={book} page={page} alt="Trang đáp án" />)}
+          </>
+        )}
+      </div>
     </div>
   );
 };

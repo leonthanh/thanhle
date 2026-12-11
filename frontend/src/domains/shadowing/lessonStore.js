@@ -19,6 +19,22 @@ export const saveLessonState = (lessonId, state) => {
 };
 
 
+export const loadDraft = (key) => {
+  try {
+    return localStorage.getItem(key) || "";
+  } catch {
+    return "";
+  }
+};
+
+export const saveDraft = (key, text) => {
+  try {
+    localStorage.setItem(key, text);
+  } catch {
+    // bộ nhớ trình duyệt đầy hoặc bị chặn: bỏ qua, vẫn viết được
+  }
+};
+
 // Trang đang đọc dở của mỗi unit, và unit đọc gần nhất để "Học tiếp"
 const LAST_READING = "reader:last";
 
