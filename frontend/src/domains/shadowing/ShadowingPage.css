@@ -414,15 +414,94 @@
 .sh-units .sh-item:hover,
 .sh-unitrow__more:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(30, 20, 80, 0.35); }
 
-/* Máy tính: danh sách unit hai cột */
+/* Máy tính: unit thành card vuông, lưới 4 cột.
+   Card = số unit to + tên + thống kê, nút "Nghe & luyện" nằm dưới đáy card. */
 @media (min-width: 900px) {
   .sh-page:has(.sh-units) > * { max-width: 1040px; }
-  .sh-units { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  .sh-units { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .sh-units > li {
+    display: flex; flex-direction: column; min-height: 176px; overflow: hidden;
+    border-radius: 20px; background: var(--tint, #fff); border: 1.5px solid var(--edge, #c9d4f2); box-shadow: 0 8px 22px rgba(14, 39, 111, 0.22);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .sh-units > li:hover { transform: translateY(-3px); box-shadow: 0 16px 30px rgba(14, 39, 111, 0.35); }
+  .sh-units .sh-item, .sh-unitrow__more { margin: 0; box-shadow: none; background: none; }
+  .sh-units .sh-item:hover, .sh-unitrow__more:hover { transform: none; box-shadow: none; }
+  .sh-units .sh-item { flex: 1; flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px 16px 8px; }
+  .sh-units .sh-badge { flex: none; width: 52px; height: 52px; border-radius: 16px; }
+  .sh-units .sh-badge svg { width: 28px; height: 28px; }
+  .sh-units .sh-item__text strong { font-size: 1.05rem; line-height: 1.25; }
+  .sh-units .sh-item > svg:last-child { align-self: flex-end; margin-top: auto; }
+  .sh-unitrow__more {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; height: 40px;
+    margin: 0 12px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.7); color: var(--ink, #4f46e5); border: 0; text-decoration: none; font-weight: 700; font-size: 0.9rem;
+  }
+  .sh-unitrow__more::after { content: "Nghe & luyện"; }
+  .sh-unitrow__more:hover { background: #fff; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sh-units .sh-item,
+  .sh-units > li,
   .sh-unitrow__more { transition: none; }
   .sh-units .sh-item:hover,
+  .sh-units > li:hover,
   .sh-unitrow__more:hover { transform: none; }
+}
+
+/* ===== Chọn sách: card nhỏ gọn =====
+   Điện thoại: mỗi sách một hàng (ô icon gradient + tên + số unit), không còn ảnh bìa to.
+   Máy tính: lưới 4 card nhỏ, bìa thấp. */
+.sh-books { gap: 10px; grid-template-columns: 1fr; }
+.sh-books .game-card { border-radius: 18px; }
+.sh-books .game-card:hover,
+.sh-books .game-card:focus-within { transform: translateY(-3px); }
+.sh-books .game-card__link { flex-direction: row; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; }
+.sh-books .game-card__imageWrap { flex: 0 0 56px; width: 56px; height: 56px; aspect-ratio: auto; border-radius: 16px; }
+.sh-books .game-card__shape,
+.sh-books .game-card__caption { display: none; }
+.sh-books .game-card__placeholder { gap: 0; }
+.sh-books .game-card__badge { width: 100%; height: 100%; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; animation: none; }
+.sh-books .game-card__badge svg { width: 28px; height: 28px; }
+.sh-books .game-card__content { padding: 0; min-width: 0; }
+.sh-books .game-card__titleRow { align-items: center; }
+.sh-books .sh-book__title { font-size: 1rem; line-height: 1.25; }
+.sh-books .game-card__meta { margin-top: 2px; }
+
+@media (min-width: 700px) {
+  .sh-page:has(.sh-books) > * { max-width: 960px; }
+  .sh-books { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .sh-books .game-card__link { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  .sh-books .game-card__imageWrap { flex: none; width: 100%; height: 84px; border-radius: 0; }
+  .sh-books .game-card__badge { width: 52px; height: 52px; border: 2px solid rgba(255, 255, 255, 0.55); border-radius: 16px; background: rgba(255, 255, 255, 0.2); box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14); }
+  .sh-books .game-card__shape--a { display: block; width: 80px; height: 80px; border-width: 12px; top: -26px; left: -20px; }
+  .sh-books .game-card__caption { display: block; position: absolute; right: 8px; bottom: 6px; max-width: none; font-size: 10px; }
+  .sh-books .game-card__content { padding: 10px 12px 12px; }
+  .sh-books .sh-book__title { font-size: 0.95rem; }
+}
+
+.sh-unitno { color: #4f46e5; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ===== Nền trắng – xanh #0e276f; thẻ màu pastel (4 màu xoay vòng theo thứ tự) ===== */
+.sh-page { background: linear-gradient(180deg, #fff 0%, #fff 22%, #0e276f 100%); }
+.sh-hero, .sh-hero h1, .sh-trackhead h1 { color: #0e276f; }
+.sh-hero p { color: #3b4f8a; opacity: 1; }
+.sh-back { color: #0e276f; }
+
+.sh-card { border: 1.5px solid #c9d4f2; box-shadow: 0 8px 22px rgba(14, 39, 111, 0.22); }
+.sh-bar { box-shadow: 0 10px 30px rgba(14, 39, 111, 0.4); }
+
+.sh-list > li { --tint: #ede9fe; --edge: #c4b5fd; --ink: #6d28d9; }
+.sh-list > li:nth-child(4n + 2) { --tint: #d1fae5; --edge: #6ee7b7; --ink: #047857; }
+.sh-list > li:nth-child(4n + 3) { --tint: #e0f2fe; --edge: #7dd3fc; --ink: #0369a1; }
+.sh-list > li:nth-child(4n + 4) { --tint: #ffedd5; --edge: #fdba74; --ink: #c2410c; }
+.sh-list > li .sh-card { background: var(--tint); border-color: var(--edge); }
+.sh-list > li .sh-badge { background: var(--ink); }
+.sh-list > li .sh-unitno { color: var(--ink); }
+.sh-list > li .sh-unitrow__more { color: var(--ink); }
+.sh-list > li .sh-item__text small { color: #5b5f82; }
+.sh-steps { background: #eef2ff; }
+@media (min-width: 900px) {
+  .sh-units > li .sh-item { background: none; border: 0; box-shadow: none; }
+  .sh-units > li .sh-unitrow__more { background: rgba(255, 255, 255, 0.7); border: 0; box-shadow: none; }
 }

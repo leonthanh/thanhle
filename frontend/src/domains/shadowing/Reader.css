@@ -21,7 +21,7 @@
   justify-content: space-between;
   gap: 6px 12px;
   margin-bottom: 10px;
-  color: #fff;
+  color: #0e276f;
 }
 
 .rd-head strong { font-size: 1.05rem; }
@@ -29,7 +29,7 @@
 .rd-head span {
   padding: 2px 10px;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(14, 39, 111, 0.1);
   font-size: 0.82rem;
   font-weight: 700;
 }
@@ -39,7 +39,7 @@
   height: 8px;
   overflow: hidden;
   border-radius: 99px;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(14, 39, 111, 0.15);
 }
 
 .rd-head .rd-progress span {
@@ -47,7 +47,7 @@
   height: 100%;
   padding: 0;
   border-radius: 99px;
-  background: linear-gradient(90deg, #fde68a, #fff);
+  background: linear-gradient(90deg, #4f46e5, #0e276f);
   transition: width 0.25s;
 }
 
@@ -86,7 +86,7 @@
   color: #4338ca;
 }
 
-.rd-hint { color: #fff; text-align: center; }
+.rd-hint { color: #0e276f; text-align: center; }
 
 .rd-audio {
   display: flex;
@@ -131,7 +131,7 @@
 .rd-btn--light[aria-pressed="true"] { background: #fde68a; box-shadow: 0 4px 0 #f59e0b; }
 
 .rd-more { color: #fff; font-size: 0.9rem; font-weight: 600; text-decoration: underline; }
-.rd-more:hover { color: #fde68a; }
+.rd-more:hover { color: #0e276f; }
 
 .rd-unitlink {
   display: flex;
@@ -140,10 +140,10 @@
   gap: 8px;
   min-height: 46px;
   margin: 4px 0 10px;
-  border: 2px solid rgba(255, 255, 255, 0.55);
+  border: 2px solid #c9d4f2;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.7);
+  color: #0e276f;
   font-weight: 700;
   text-decoration: none;
 }

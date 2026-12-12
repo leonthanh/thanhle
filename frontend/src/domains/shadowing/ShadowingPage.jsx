@@ -21,6 +21,17 @@ const BOOKS = [
   { id: "mindset3", title: "Mindset for IELTS 3", level: "Level 3", icon: "crown", accent: "rose" },
 ];
 
+// Icon line theo chủ đề unit (đoán từ tên unit, không khớp thì dùng icon sách)
+const UNIT_ICONS = [
+  [/leisure|hobb/i, "ball"], [/transport/i, "train"], [/relationship/i, "users"], [/place|building/i, "building"],
+  [/education|employment/i, "graduation"], [/job|work/i, "briefcase"], [/food/i, "utensils"],
+  [/consumer|shop/i, "bag"], [/fame|media/i, "film"], [/natur|animal/i, "paw"],
+  [/daily/i, "clock"], [/house|home/i, "home"], [/travel|holiday/i, "plane"],
+  [/health|medic/i, "heart"], [/language/i, "globe"],
+  [/science|techno/i, "bulb"],
+];
+const unitIcon = (title = "") => UNIT_ICONS.find(([pattern]) => pattern.test(title))?.[1] || "book";
+
 const bookPath = (bookId) => `/admin/shadowing/book/${bookId}`;
 const lessonPath = (lessonId) => `/admin/shadowing/lesson/${lessonId}`;
 const readerOf = (unit) => unit.lessons?.find((lesson) => lesson.kind === "reader");
@@ -153,8 +164,9 @@ const UnitRow = ({ bookId, unit }) => {
   return (
     <li className={reader ? "sh-unitrow" : undefined}>
       <Link className="sh-card sh-item" to={reader ? lessonPath(reader.id) : unitPath}>
-        <span className="sh-badge">{unit.number || <GameIcon name="book" size={20} />}</span>
+        <span className="sh-badge" aria-hidden="true"><GameIcon name={unit.number ? unitIcon(unit.title) : "book"} size={24} /></span>
         <span className="sh-item__text">
+          {unit.number > 0 && <span className="sh-unitno">Unit {unit.number}</span>}
           <strong>{unit.title}</strong>
           <small>
             {reader && `Trang ${Math.min(loadReadingPage(reader.id) + 1, reader.pages)}/${reader.pages} · `}
