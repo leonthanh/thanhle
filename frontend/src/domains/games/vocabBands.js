@@ -3,9 +3,11 @@ import { IX_BAND_45_UNITS } from "./ixBand45Data";
 import { IX_BAND_56_UNITS } from "./ixBand56Data";
 import { IX_BAND_67_UNITS } from "./ixBand67Data";
 import { GATEWAY_B1_UNITS } from "./gatewayB1Data";
+import { MINDSET1_UNITS } from "./mindset1Data";
 
 // Mỗi band có bộ unit riêng. id cũng là tiền tố khóa trong sổ lỗi sai ("ix35:word").
 export const VOCAB_BANDS = Object.freeze({
+  ms1: { id: "ms1", label: "Mindset for IX 1", units: MINDSET1_UNITS },
   ix35: { id: "ix35", label: "IX Band 3.5-4.5", units: IX_BAND_35_UNITS },
   ix45: { id: "ix45", label: "IX Band 4-5", units: IX_BAND_45_UNITS },
   ix56: { id: "ix56", label: "IX Band 5-6.5", units: IX_BAND_56_UNITS },

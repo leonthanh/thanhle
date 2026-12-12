@@ -2,6 +2,12 @@
 
 Kiểm tra `git status --short --branch` trước khi đổi nhánh, pull, merge hoặc commit. Nếu repo đang `MERGING`, hãy hoàn tất merge hoặc hủy bằng `git merge --abort` trước; không checkout/pull tiếp. Xử lý các thay đổi local có chủ đích trước khi sync; không xóa chúng bằng reset/checkout để vượt qua cảnh báo.
 
+Khi PR chưa được merge và cần lấy commit đã push từ máy khác, chuyển sang nhánh feature rồi fast-forward từ remote:
+```bash
+git switch feature/thanh
+git pull --ff-only origin feature/thanh
+```
+
 Sau khi PR được squash-merge:
 
 - Với task mới, tạo branch mới từ `origin/main`:

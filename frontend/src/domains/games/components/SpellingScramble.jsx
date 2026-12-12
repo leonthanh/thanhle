@@ -3,7 +3,7 @@ import VocabGameShell from "./VocabGameShell";
 import GameIcon from "../ui/GameIcon";
 import { isSpellingCorrect, pickWords, speakWord, toLetterTiles } from "../vocabGameUtils";
 
-const WORDS_PER_ROUND = 8;
+const WORDS_PER_ROUND = 10;
 
 const ScrambleRound = ({ words, onFinish }) => {
   const round = useMemo(

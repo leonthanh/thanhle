@@ -12,6 +12,7 @@ import "./Rewards.css";
 
 // Các band có sổ lỗi sai riêng (id trùng tiền tố khóa trong vocabBands.js).
 const NOTEBOOK_BANDS = [
+  { id: "ms1", label: "Mindset 1", name: "Mindset for IX 1" },
   { id: "ix35", label: "3.5-4.5", name: "Band 3.5-4.5" },
   { id: "ix45", label: "4-5", name: "Band 4-5" },
   { id: "ix56", label: "5-6.5", name: "Band 5-6.5" },

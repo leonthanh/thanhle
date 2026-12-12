@@ -15,6 +15,7 @@ const ProgressReportsPage = lazy(() => import('../../features/admin/pages/Progre
 const GatewaySubmissionsPage = lazy(() => import('../../features/gateway/pages/GatewaySubmissionsPage'));
 const UserProfilePage = lazy(() => import('../../features/auth/pages/UserProfilePage'));
 const TaAssessmentResultsPage = lazy(() => import('../../features/admin/pages/TaAssessmentResultsPage'));
+const ShadowingPage = lazy(() => import('../../domains/shadowing/ShadowingPage'));
 
 export const buildAdminRoutes = () => [
   <Route key="review-submission" path="/review/:id" element={renderProtected('teacher', <ReviewSubmission />)} />,
@@ -32,5 +33,10 @@ export const buildAdminRoutes = () => [
   <Route key="admin-runtime-sync-metrics" path="/admin/runtime-sync-metrics" element={renderProtected('admin', <AdminRuntimeSyncMetricsPage />)} />,
   <Route key="admin-teacher-permissions" path="/admin/teacher-permissions" element={renderProtected('admin', <TeacherPermissionsPage />)} />,
   <Route key="admin-user-profile" path="/admin/users/:userId/profile" element={renderProtected('admin', <UserProfilePage />)} />,
+  <Route key="admin-shadowing" path="/admin/shadowing" element={renderProtected('admin', <ShadowingPage />)} />,
+  <Route key="admin-shadowing-book" path="/admin/shadowing/book/:book" element={renderProtected('admin', <ShadowingPage />)} />,
+  <Route key="admin-shadowing-unit" path="/admin/shadowing/book/:book/unit/:unit" element={renderProtected('admin', <ShadowingPage />)} />,
+  <Route key="admin-shadowing-lesson" path="/admin/shadowing/lesson/:lessonId" element={renderProtected('admin', <ShadowingPage />)} />,
+  <Route key="admin-shadowing-track" path="/admin/shadowing/track/:trackId" element={renderProtected('admin', <ShadowingPage />)} />,
   <Route key="admin-users" path="/admin/users" element={renderProtected('admin', <AdminUserManagement />)} />,
 ];

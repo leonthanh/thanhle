@@ -3,7 +3,7 @@ import VocabGameShell from "./VocabGameShell";
 import GameIcon from "../ui/GameIcon";
 import { pickWords, shuffle, speakWord } from "../vocabGameUtils";
 
-const PAIRS_PER_ROUND = 6;
+const PAIRS_PER_ROUND = 10;
 
 const MatchRound = ({ words, onFinish }) => {
   const pairs = useMemo(() => pickWords(words, PAIRS_PER_ROUND), [words]);

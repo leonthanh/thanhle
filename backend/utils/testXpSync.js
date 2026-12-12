@@ -134,7 +134,7 @@ const syncTestXp = async (userId, { now = new Date() } = {}) => {
         return { awarded, gainedXp: 0, streakBonusXp: 0, leveledUp: false, newBadges: [], progress };
       }
 
-      const previousLevel = progress.level;
+      const previousLevel = rules.levelFromXp(progress.totalXp);
       progress.totalXp += gained + streakBonus;
       progress.level = rules.levelFromXp(progress.totalXp);
       await progress.save({ transaction });

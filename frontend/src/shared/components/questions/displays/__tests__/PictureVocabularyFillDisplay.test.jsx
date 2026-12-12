@@ -62,3 +62,26 @@ test("renders Prepare question numbers as badges", () => {
 
   expect(screen.getByText("25")).toHaveClass("prepare-question-number-badge");
 });
+
+test("uses a direct-download URL for public OneDrive images", () => {
+  render(
+    <PictureVocabularyFillDisplay
+      section={{
+        questions: [{
+          items: [{
+            imageUrl: "https://tenant-my.sharepoint.com/:i:/g/personal/example/sport.png?e=share-token",
+            correctAnswer: "go skiing",
+          }],
+        }],
+      }}
+      startingNumber={25}
+      onAnswerChange={jest.fn()}
+      isPrepare
+    />
+  );
+
+  expect(screen.getByRole("img", { name: "Question 25" })).toHaveAttribute(
+    "src",
+    "https://tenant-my.sharepoint.com/:i:/g/personal/example/sport.png?e=share-token&download=1"
+  );
+});
