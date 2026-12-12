@@ -13,6 +13,7 @@ const CreateWritingTest = () => {
   const [classCode, setClassCode] = useState("");
   const [teacherName, setTeacherName] = useState(currentTeacherName);
   const [image, setImage] = useState(null);
+  const [task1ImageUrl, setTask1ImageUrl] = useState("");
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState("success");
   const [requiresLogin, setRequiresLogin] = useState(false);
@@ -25,7 +26,7 @@ const CreateWritingTest = () => {
 
   const saveDraft = () => {
     try {
-      const draft = { task1, task2, classCode, teacherName };
+      const draft = { task1, task2, classCode, teacherName, task1ImageUrl };
       localStorage.setItem("writingTestDraft", JSON.stringify(draft));
     } catch (error) {
       console.error("Error saving writing draft", error);
@@ -39,6 +40,7 @@ const CreateWritingTest = () => {
 
   const clearSelectedImage = () => {
     setImage(null);
+    setTask1ImageUrl("");
   };
 
   const handleSubmit = async (e) => {
@@ -63,6 +65,7 @@ const CreateWritingTest = () => {
         formData.append("teacherName", teacherName);
         formData.append("testType", "writing");
         formData.append("image", image);
+        formData.append("task1ImageUrl", String(task1ImageUrl || "").trim());
 
         res = await authFetch(endpoint, {
           method: "POST",
@@ -80,6 +83,7 @@ const CreateWritingTest = () => {
             classCode,
             teacherName,
             testType: "writing",
+            task1ImageUrl: String(task1ImageUrl || "").trim(),
           }),
         });
       }
@@ -112,6 +116,7 @@ const CreateWritingTest = () => {
       setClassCode("");
       setTeacherName(currentTeacherName);
       setImage(null);
+      setTask1ImageUrl("");
       setTimeout(() => window.location.reload(), 2000);
     } catch (error) {
       console.error(error);
@@ -162,7 +167,9 @@ const CreateWritingTest = () => {
         task1Quill={task1Quill}
         task2Quill={task2Quill}
         imageFile={image}
+        imageUrl={task1ImageUrl}
         onImageChange={setImage}
+        onImageUrlChange={setTask1ImageUrl}
         onRemoveImage={clearSelectedImage}
         message={message}
         messageTone={messageTone}

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { hostPath } from "../../../../shared/utils/api";
+import { resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import LineIcon from "../../../../shared/components/LineIcon.jsx";
 import AnchoredImageStage from "./AnchoredImageStage";
 
@@ -20,7 +21,7 @@ const InlineIcon = ({ name, size = 16, strokeWidth = 2, style }) => (
 
 const resolveImg = (url) => {
   if (!url) return "";
-  if (/^https?:\/\//i.test(url)) return url;
+  if (/^https?:\/\//i.test(url)) return resolveOneDriveImageUrl(url);
   return hostPath(url);
 };
 

@@ -8,6 +8,7 @@ import {
   getStoredUser,
   hasStoredSession,
 } from "../../../shared/utils/api";
+import { resolveShareImageUrl } from "../../../shared/utils/oneDriveImageUrls";
 import {
   formatClock,
   getExtensionToastMessage,
@@ -59,6 +60,13 @@ const readLocalStorageJson = (key) => {
 };
 
 const buildWritingDraftStateKey = (uid, testId) => `writing:draft:${uid}:${testId || "pending"}`;
+const resolveTask1ImageSrc = (value) => {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  if (/^(data:|blob:)/i.test(raw)) return raw;
+  if (/^https?:\/\//i.test(raw)) return resolveShareImageUrl(raw);
+  return hostPath(raw);
+};
 
 const WritingTest = () => {
   const { id: routeTestId } = useParams();
@@ -1063,7 +1071,7 @@ const WritingTest = () => {
               />
               {testData.task1Image && (
                 <img
-                  src={hostPath(testData.task1Image)}
+                  src={resolveTask1ImageSrc(testData.task1Image)}
                   alt="Task 1"
                 />
               )}

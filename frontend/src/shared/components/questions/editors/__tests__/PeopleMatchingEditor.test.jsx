@@ -52,6 +52,20 @@ test("updates person image from a pasted URL", () => {
   expect(previewImage).toHaveAttribute("src", "https://example.com/jo.gif");
 });
 
+test("resolves shared OneDrive links for person image previews", () => {
+  render(<Harness />);
+
+  const imageUrlInputs = screen.getAllByPlaceholderText("Paste image/GIF URL or /uploads/...");
+  fireEvent.change(imageUrlInputs[0], {
+    target: { value: "https://tenant-my.sharepoint.com/:i:/g/personal/example/jo.gif?e=share-token" },
+  });
+
+  expect(screen.getByAltText("Jo")).toHaveAttribute(
+    "src",
+    "https://tenant-my.sharepoint.com/:i:/g/personal/example/jo.gif?e=share-token&download=1"
+  );
+});
+
 test("resolves internal upload paths for preview", () => {
   render(<Harness />);
 

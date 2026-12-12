@@ -470,6 +470,52 @@
   display: none;
 }
 
+.ix-writing-editor-image-url-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ix-writing-editor-image-url-label {
+  font-weight: 700;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.ix-writing-editor-image-url-field input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+.ix-writing-editor-image-url-help {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 12px;
+}
+
+.ix-writing-editor-image-url-help strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.ix-writing-editor-image-url-help ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
 .ix-writing-editor-upload-row {
   display: flex;
   gap: 10px;

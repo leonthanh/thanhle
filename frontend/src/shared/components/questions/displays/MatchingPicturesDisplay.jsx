@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import InlineIcon from '../../InlineIcon.jsx';
 import { hostPath } from '../../../utils/api';
+import { resolveOneDriveImageUrl } from '../../../utils/oneDriveImageUrls';
 
 /** Animated picture-bank card for MatchingPictures */
 function PictureBankItem({ choice, selected, isUsed, isExample, submitted, startingNumber, usedAtIdx, onDragStart, onClick, children }) {
@@ -45,7 +46,7 @@ function PictureBankItem({ choice, selected, isUsed, isExample, submitted, start
 const resolveImgSrc = (url) => {
   if (!url) return '';
   const value = String(url);
-  if (/^https?:\/\//i.test(value)) return value;
+  if (/^https?:\/\//i.test(value)) return resolveOneDriveImageUrl(value);
   if (value.startsWith('/')) return hostPath(value);
   return value;
 };

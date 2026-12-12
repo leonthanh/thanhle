@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { hostPath } from "../../../shared/utils/api";
+import { resolveOneDriveImageUrl } from "../../../shared/utils/oneDriveImageUrls";
 import LineIcon from "../../../shared/components/LineIcon.jsx";
 import MapLabelingQuestion from "../../../shared/components/MapLabelingQuestion";
 import TableCompletion from "../../../shared/components/questions/editors/TableCompletion.jsx";
@@ -770,11 +771,11 @@ export default function ListeningStudentStyleReview({ test, submission, details 
       ...(question || {}),
       mapImageUrl: question?.mapImageUrl
         ? String(question.mapImageUrl).startsWith("http")
-          ? question.mapImageUrl
+          ? resolveOneDriveImageUrl(question.mapImageUrl)
           : hostPath(question.mapImageUrl)
         : question?.imageUrl
         ? String(question.imageUrl).startsWith("http")
-          ? question.imageUrl
+          ? resolveOneDriveImageUrl(question.imageUrl)
           : hostPath(question.imageUrl)
         : "",
     };

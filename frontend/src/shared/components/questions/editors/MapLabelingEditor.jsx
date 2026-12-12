@@ -1,5 +1,7 @@
 import React, { useRef, useState } from "react";
 import InlineIcon from "../../InlineIcon.jsx";
+import { hostPath } from "../../../utils/api";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 
 /**
  * MapLabelingEditor - Map/Plan Labeling question
@@ -17,6 +19,14 @@ const MapLabelingEditor = ({
 }) => {
   const fileInputRef = useRef(null);
   const [previewUrl, setPreviewUrl] = useState(question?.imageUrl || '');
+  const resolveMapImageSrc = (value) => {
+    const url = String(value || "").trim();
+    if (!url) return "";
+    if (/^https?:\/\//i.test(url)) return resolveOneDriveImageUrl(url);
+    if (/^(data:|blob:)/i.test(url)) return url;
+    if (url.startsWith("/")) return hostPath(url);
+    return url;
+  };
 
   const safeOnChange = (field, value) => {
     if (!onChange) return;
@@ -142,7 +152,7 @@ const MapLabelingEditor = ({
 
       {(previewUrl || question.imageUrl) && (
         <img
-          src={previewUrl || question.imageUrl}
+          src={resolveMapImageSrc(previewUrl || question.imageUrl)}
           alt="Map preview"
           style={{ maxWidth: "100%", maxHeight: "200px", marginBottom: "12px", borderRadius: "8px" }}
         />

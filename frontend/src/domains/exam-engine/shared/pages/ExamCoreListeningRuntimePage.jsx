@@ -30,6 +30,7 @@ import {
   getServerCooldownMs,
   recordRuntimeSyncRequestMetric,
 } from "../../../../shared/utils/runtimeSync";
+import { resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import { TEST_CONFIGS } from "../../../../shared/config/questionTypes";
 import {
   PREPARE_LISTENING_AUDIO_PLAYS_PER_PART,
@@ -1697,7 +1698,7 @@ const ExamCoreListeningRuntimePage = ({
 
     s = normalizeUrlLike(s);
 
-    if (/^https?:\/\//i.test(s)) return s;
+    if (/^https?:\/\//i.test(s)) return resolveOneDriveImageUrl(s);
     if (s.startsWith("/")) return hostPath(s);
     return hostPath(`/${s}`);
   }, []);

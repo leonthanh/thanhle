@@ -6,7 +6,6 @@ import {
   apiPath,
   authFetch,
   getStoredUser,
-  hostPath,
   redirectToLogin,
 } from "../../../shared/utils/api";
 import useQuillImageUpload from "../../../shared/hooks/useQuillImageUpload";
@@ -21,6 +20,7 @@ const EditWritingTest = () => {
   const [teacherName, setTeacherName] = useState("");
   const [image, setImage] = useState(null);
   const [existingImage, setExistingImage] = useState("");
+  const [task1ImageUrl, setTask1ImageUrl] = useState("");
   const [removeExistingImage, setRemoveExistingImage] = useState(false);
   const [message, setMessage] = useState("");
   const [messageTone, setMessageTone] = useState("success");
@@ -55,6 +55,7 @@ const EditWritingTest = () => {
         setClassCode(data.classCode || "");
         setTeacherName(data.teacherName || "");
         setExistingImage(data.task1Image || "");
+        setTask1ImageUrl(data.task1Image || "");
         setRemoveExistingImage(false);
       } catch (error) {
         console.error("Error loading writing test:", error);
@@ -74,6 +75,7 @@ const EditWritingTest = () => {
         teacherName,
         task1,
         task2,
+        task1ImageUrl,
         removeExistingImage,
       };
       localStorage.setItem(`writingTestDraftEdit-${id}`, JSON.stringify(payload));
@@ -89,10 +91,24 @@ const EditWritingTest = () => {
     }
   };
 
+  const handleImageUrlChange = (nextUrl) => {
+    setTask1ImageUrl(nextUrl);
+    if (String(nextUrl || "").trim()) {
+      setRemoveExistingImage(false);
+    }
+  };
+
   const handleRemoveImage = () => {
     if (image) {
       setImage(null);
+      if (!String(task1ImageUrl || "").trim() && existingImage && !removeExistingImage) {
+        setRemoveExistingImage(true);
+      }
       return;
+    }
+
+    if (String(task1ImageUrl || "").trim()) {
+      setTask1ImageUrl("");
     }
 
     if (existingImage && !removeExistingImage) {
@@ -102,6 +118,9 @@ const EditWritingTest = () => {
 
   const handleUndoRemoveImage = () => {
     setRemoveExistingImage(false);
+    if (!String(task1ImageUrl || "").trim() && existingImage) {
+      setTask1ImageUrl(existingImage);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -123,6 +142,7 @@ const EditWritingTest = () => {
         formData.append("task2", task2);
         formData.append("testType", "writing");
         formData.append("image", image);
+        formData.append("task1ImageUrl", String(task1ImageUrl || "").trim());
         formData.append("removeTask1Image", removeExistingImage ? "true" : "false");
 
         response = await authFetch(apiPath(`writing-tests/${id}/with-image`), {
@@ -141,6 +161,7 @@ const EditWritingTest = () => {
             task1,
             task2,
             testType: "writing",
+            task1ImageUrl: String(task1ImageUrl || "").trim(),
             removeTask1Image: removeExistingImage,
           }),
         });
@@ -170,6 +191,7 @@ const EditWritingTest = () => {
       updateMessage("success", data.message || "Writing test updated successfully.");
       setImage(null);
       setExistingImage(data.test?.task1Image || "");
+      setTask1ImageUrl(data.test?.task1Image || "");
       setRemoveExistingImage(false);
 
       setTimeout(() => navigate("/select-test"), 1200);
@@ -234,9 +256,11 @@ const EditWritingTest = () => {
         task1Quill={task1Quill}
         task2Quill={task2Quill}
         imageFile={image}
-        existingImageUrl={existingImage ? hostPath(existingImage) : ""}
+        imageUrl={task1ImageUrl}
+        existingImageUrl={existingImage || ""}
         removeExistingImage={removeExistingImage}
         onImageChange={handleImageSelection}
+        onImageUrlChange={handleImageUrlChange}
         onRemoveImage={handleRemoveImage}
         onUndoRemoveImage={handleUndoRemoveImage}
         message={message}

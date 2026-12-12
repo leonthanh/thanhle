@@ -12,6 +12,7 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiPath, authFetch, hostPath } from "../../../../../shared/utils/api";
+import { resolveOneDriveImageUrl } from "../../../../../shared/utils/oneDriveImageUrls";
 import AdminNavbar from "../../../../../shared/components/AdminNavbar";
 import AudioPreviewBlock from "../../../../../shared/components/AudioPreviewBlock";
 import LineIcon from "../../../../../shared/components/LineIcon.jsx";
@@ -48,7 +49,7 @@ const InlineIcon = ({ name, size = 16, strokeWidth = 2, style }) => (
 
 const resolveImg = (url) => {
   if (!url) return "";
-  if (/^https?:\/\//i.test(url)) return url;
+  if (/^https?:\/\//i.test(url)) return resolveOneDriveImageUrl(url);
   return hostPath(url);
 };
 

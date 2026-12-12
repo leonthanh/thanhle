@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import { hostPath } from "../../../utils/api";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 
 /**
  * StoryCompletionDisplay – Cambridge Movers Part 5 (student view)
@@ -46,7 +47,7 @@ const getPrimaryAnswer = (answer) => {
 /** Đường dẫn ảnh: URL ngoài (https://) dùng nguyên, đường dẫn tương đối dùng hostPath */
 const resolveImgSrc = (url) => {
   if (!url) return "";
-  if (/^https?:\/\//i.test(url)) return url;
+  if (/^https?:\/\//i.test(url)) return resolveOneDriveImageUrl(url);
   return hostPath(url);
 };
 

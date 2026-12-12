@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { hostPath } from "../../../utils/api";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 import useQuillImageUpload from "../../../hooks/useQuillImageUpload";
 import InlineIcon from "../../InlineIcon.jsx";
 
@@ -78,6 +79,14 @@ const parseFlexibleAnswer = (answer) => {
     if (withOpt) variants.add(withOpt.toLowerCase());
   });
   return [...variants].filter(Boolean);
+};
+
+const resolveStoryImageSrc = (url) => {
+  const value = String(url || "").trim();
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return resolveOneDriveImageUrl(value);
+  if (value.startsWith("/")) return hostPath(value);
+  return value;
 };
 
 export default function StoryCompletionEditor({
@@ -196,7 +205,7 @@ export default function StoryCompletionEditor({
             />
             {storyImages[i] && (
               <img
-                src={/^https?:\/\//i.test(storyImages[i]) ? storyImages[i] : (storyImages[i].startsWith("/") ? hostPath(storyImages[i]) : storyImages[i])}
+                src={resolveStoryImageSrc(storyImages[i])}
                 alt={`preview ${i + 1}`}
                 style={{ marginTop: 6, maxHeight: 120, maxWidth: "100%", borderRadius: 6, border: "1px solid #e5e7eb" }}
                 onError={(e) => { e.target.style.display = "none"; }}

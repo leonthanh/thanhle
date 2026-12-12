@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { hostPath } from "../../../utils/api";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 import useQuillImageUpload from "../../../hooks/useQuillImageUpload";
 import InlineIcon from "../../InlineIcon.jsx";
 
@@ -71,6 +72,14 @@ const extractBlankNumbers = (html = "") => {
   const matches = [...plain.matchAll(/\(\s*(\d+)\s*\)/g)];
   const nums = matches.map((m) => parseInt(m[1], 10)).sort((a, b) => a - b);
   return [...new Set(nums)].filter((n) => n > 0);
+};
+
+const resolvePassageImageSrc = (url) => {
+  const value = String(url || "").trim();
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return resolveOneDriveImageUrl(value);
+  if (value.startsWith("/")) return hostPath(value);
+  return value;
 };
 
 export default function WordDragClozeEditor({
@@ -192,7 +201,7 @@ export default function WordDragClozeEditor({
       {passageImage && (
         <div style={{ marginBottom: 12 }}>
           <img
-            src={passageImage.startsWith("/") ? hostPath(passageImage) : passageImage}
+            src={resolvePassageImageSrc(passageImage)}
             alt="preview"
             style={{
               maxHeight: 140,

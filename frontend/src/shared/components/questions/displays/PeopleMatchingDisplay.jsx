@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { hostPath } from '../../../utils/api';
+import { resolveOneDriveImageUrl } from '../../../utils/oneDriveImageUrls';
 
 /**
  * PeopleMatchingDisplay - Display component for people-matching questions (KET Part 2)
@@ -25,7 +26,8 @@ const PeopleMatchingDisplay = ({
     if (!url) return '';
     const value = String(url).trim();
     if (!value) return '';
-    if (/^(https?:|data:|blob:)/i.test(value)) return value;
+    if (/^https?:/i.test(value)) return resolveOneDriveImageUrl(value);
+    if (/^(data:|blob:)/i.test(value)) return value;
     return hostPath(value);
   };
 

@@ -40,6 +40,7 @@ import {
   normalizeQuillPromptHtml,
 } from "../utils/normalizePromptHtml";
 import { normalizeAudioReference, normalizeListeningPartsAudio } from "../../../../shared/utils/audioUrls";
+import { resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import resolveAuthUserDisplayName from "../../../../shared/utils/authUserDisplayName";
 import GATEWAY_WRITING_RUBRIC from "../../../../shared/config/gatewayWritingRubric";
 import PrepareQuestionsEditor from "../../../prepare/PrepareQuestionsEditor";
@@ -3276,7 +3277,7 @@ const ExamCoreTestBuilder = ({
                   {currentPart.imageUrl ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       <img
-                        src={/^https?:\/\//i.test(currentPart.imageUrl) ? currentPart.imageUrl : hostPath(currentPart.imageUrl)}
+                        src={/^https?:\/\//i.test(currentPart.imageUrl) ? resolveOneDriveImageUrl(currentPart.imageUrl) : hostPath(currentPart.imageUrl)}
                         alt="Part illustration"
                         style={{ maxWidth: '100%', maxHeight: '300px', objectFit: 'contain', borderRadius: '6px', border: '1px solid #e5e7eb' }}
                       />

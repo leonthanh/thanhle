@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { apiPath, hostPath } from "../../../utils/api";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 
 const styles = {
   container: {
@@ -77,7 +78,7 @@ const ensure3Options = (imageOptions) => {
 const resolveImgSrc = (url) => {
   if (!url) return "";
   const s = String(url);
-  if (/^https?:\/\//i.test(s)) return s;
+  if (/^https?:\/\//i.test(s)) return resolveOneDriveImageUrl(s);
   if (s.startsWith("/")) return hostPath(s);
   return s;
 };

@@ -26,6 +26,7 @@ import {
   getServerCooldownMs,
   recordRuntimeSyncRequestMetric,
 } from "../../../../shared/utils/runtimeSync";
+import { resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import { computeQuestionStarts, countClozeBlanksFromText, getQuestionCountForSection } from "../../../exam-engine/shared/utils/examQuestionNumbering";
 import { ExamCoreQuestionDisplay, CompactExamCoreQuestionDisplay } from "../../../exam-engine/shared/components/ExamCoreQuestionCards";
 import { ColourWriteStudentSection, DrawLinesQuestion, ImageTickSlideSection, LetterMatchingStudentSection } from "../../../exam-engine/shared/components/ExamCoreListeningRuntimeSections";
@@ -1315,7 +1316,7 @@ const DoCambridgeListeningTest = () => {
 
     s = normalizeUrlLike(s);
 
-    if (/^https?:\/\//i.test(s)) return s;
+    if (/^https?:\/\//i.test(s)) return resolveOneDriveImageUrl(s);
     if (s.startsWith("/")) return hostPath(s);
     return hostPath(`/${s}`);
   }, []);

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import ReactQuill from "react-quill";
 import InlineIcon from "../../../shared/components/InlineIcon.jsx";
+import { hostPath } from "../../../shared/utils/api";
+import { resolveShareImageUrl } from "../../../shared/utils/oneDriveImageUrls";
 import "react-quill/dist/quill.snow.css";
 import "../../../shared/styles/WritingEditorForm.css";
 
@@ -21,6 +23,14 @@ const renderPreviewHtml = (value, fallback) => {
   return { __html: `<em>${fallback}</em>` };
 };
 
+const resolveTask1ImagePreviewUrl = (value) => {
+  const rawUrl = String(value || "").trim();
+  if (!rawUrl) return "";
+  if (/^https?:\/\//i.test(rawUrl)) return resolveShareImageUrl(rawUrl);
+  if (rawUrl.startsWith("/")) return hostPath(rawUrl);
+  return rawUrl;
+};
+
 const WritingTestEditorShell = ({
   pageTitle,
   pageDescription,
@@ -39,9 +49,11 @@ const WritingTestEditorShell = ({
   task1Quill,
   task2Quill,
   imageFile,
+  imageUrl = "",
   existingImageUrl = "",
   removeExistingImage = false,
   onImageChange,
+  onImageUrlChange = () => {},
   onRemoveImage,
   onUndoRemoveImage,
   message,
@@ -70,9 +82,11 @@ const WritingTestEditorShell = ({
 
   const currentImagePreview = imageFile
     ? generatedImagePreview
+    : String(imageUrl || "").trim()
+      ? resolveTask1ImagePreviewUrl(imageUrl)
     : removeExistingImage
       ? ""
-      : existingImageUrl;
+      : resolveTask1ImagePreviewUrl(existingImageUrl);
 
   const sidebarTasks = [
     {
@@ -90,6 +104,8 @@ const WritingTestEditorShell = ({
   const isTask1Active = activeTask === "task1";
   const imageStatusText = imageFile?.name
     ? imageFile.name
+    : String(imageUrl || "").trim()
+      ? "Đang dùng URL ảnh"
     : currentImagePreview
       ? "Ảnh minh họa hiện tại"
       : "Chưa chọn file";
@@ -208,6 +224,25 @@ const WritingTestEditorShell = ({
                     <div className="ix-writing-editor-section-label">
                       <InlineIcon name="image" size={14} style={{ color: "currentColor" }} />
                       Ảnh minh họa Task 1
+                    </div>
+
+                    <label className="ix-writing-editor-image-url-field">
+                      <span className="ix-writing-editor-image-url-label">URL ảnh (OneDrive / Google Drive)</span>
+                      <input
+                        type="text"
+                        value={imageUrl}
+                        onChange={(event) => onImageUrlChange(event.target.value)}
+                        placeholder="Dán link ảnh công khai từ OneDrive hoặc Google Drive"
+                      />
+                    </label>
+
+                    <div className="ix-writing-editor-image-url-help">
+                      <strong>Hướng dẫn nhanh:</strong>
+                      <ul>
+                        <li>OneDrive: chia sẻ “Anyone with the link” và dùng link xem công khai.</li>
+                        <li>Google Drive: đặt quyền “Anyone with the link” → “Viewer”.</li>
+                        <li>Có thể dùng URL hoặc upload file; nếu chọn file thì sẽ ưu tiên file upload.</li>
+                      </ul>
                     </div>
 
                     <input

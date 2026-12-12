@@ -36,6 +36,7 @@ const bookPath = (bookId) => `/admin/shadowing/book/${bookId}`;
 const lessonPath = (lessonId) => `/admin/shadowing/lesson/${lessonId}`;
 const readerOf = (unit) => unit.lessons?.find((lesson) => lesson.kind === "reader");
 const countTracks = (units) => units.reduce((total, unit) => total + unit.tracks.length, 0);
+const countLessons = (units) => units.reduce((total, unit) => total + (unit.lessons?.length || 0), 0);
 
 const STEPS = [
   "Nghe cả bài 1–2 lần, chưa nói, để hiểu nội dung.",
@@ -74,6 +75,8 @@ const BackLink = ({ to, children }) => (
 
 const BookCard = ({ book, units }) => {
   const tracks = countTracks(units);
+  // Sách chưa có track nghe nhưng đã có bài luyện/sách mini vẫn phải mở được
+  const ready = tracks > 0 || countLessons(units) > 0;
   const content = (
     <>
       <div className={`game-card__imageWrap game-card__imageWrap--${book.accent}`}>
@@ -88,13 +91,13 @@ const BookCard = ({ book, units }) => {
       <div className="game-card__content">
         <div className="game-card__titleRow">
           <h2 className="sh-book__title">{book.title}</h2>
-          {tracks > 0 && (
+          {ready && (
             <span className="game-card__arrow" aria-hidden="true"><GameIcon name="arrow-up-right" size={18} /></span>
           )}
         </div>
         <div className="game-card__meta">
           <span className="game-card__metaItem">
-            {tracks > 0 ? `${units.filter((unit) => unit.number).length} unit · ${tracks} track` : "Sắp có"}
+            {ready ? `${units.filter((unit) => unit.number).length} unit${tracks > 0 ? ` · ${tracks} track` : ""}` : "Sắp có"}
           </span>
         </div>
       </div>
@@ -102,8 +105,8 @@ const BookCard = ({ book, units }) => {
   );
 
   return (
-    <article className={`game-card${tracks > 0 ? "" : " sh-book--empty"}`}>
-      {tracks > 0
+    <article className={`game-card${ready ? "" : " sh-book--empty"}`}>
+      {ready
         ? <Link className="game-card__link" to={bookPath(book.id)}>{content}</Link>
         : <div className="game-card__link">{content}</div>}
     </article>

@@ -227,4 +227,51 @@ describe('IX create visibility defaults', () => {
       })
     );
   });
+
+  test('writing create accepts a direct image URL when no file is uploaded', async () => {
+    const req = {
+      body: {
+        task1: 'Task 1',
+        task2: 'Task 2',
+        classCode: 'WRITE-03',
+        teacherName: 'Admin User',
+        testType: 'writing',
+        task1ImageUrl: 'https://drive.google.com/uc?export=view&id=file-id',
+      },
+    };
+    const res = makeRes();
+
+    await createWritingHandler(req, res);
+
+    expect(WritingTest.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        classCode: 'WRITE-03',
+        task1Image: 'https://drive.google.com/uc?export=view&id=file-id',
+      })
+    );
+  });
+
+  test('writing with-image create falls back to task1ImageUrl when file is missing', async () => {
+    const req = {
+      body: {
+        task1: 'Task 1',
+        task2: 'Task 2',
+        classCode: 'WRITE-04',
+        teacherName: 'Admin User',
+        testType: 'writing',
+        task1ImageUrl: 'https://tenant-my.sharepoint.com/:i:/g/personal/example/file.png?e=token',
+      },
+      file: null,
+    };
+    const res = makeRes();
+
+    await createWritingWithImageHandler(req, res);
+
+    expect(WritingTest.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        classCode: 'WRITE-04',
+        task1Image: 'https://tenant-my.sharepoint.com/:i:/g/personal/example/file.png?e=token',
+      })
+    );
+  });
 });
