@@ -47,6 +47,7 @@ import {
   getRemainingSeconds,
   toTimestamp,
 } from "../../../../shared/utils/testTiming";
+import { resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import { getRuntimeSyncRateLimitMessage } from "../../../../shared/utils/runtimeRateLimit";
 import { formatStudentDisplayName } from "../../../../shared/utils/personName";
 import {
@@ -135,7 +136,9 @@ const requestRuntimeApi = (basePath, url, options, isPlacementRuntime = false) =
 const resolvePartIllustrationUrl = (imageUrl) => {
   const normalized = String(imageUrl || '').trim();
   if (!normalized) return '';
-  return /^https?:\/\//i.test(normalized) ? normalized : hostPath(normalized);
+  return /^https?:\/\//i.test(normalized)
+    ? resolveOneDriveImageUrl(normalized)
+    : hostPath(normalized);
 };
 
 const PartIllustrationCard = ({ imageUrl, alt = 'Part illustration' }) => {
@@ -4072,7 +4075,7 @@ const ExamCoreReadingRuntimePage = ({
                       {currentQuestion.part.imageUrl ? (
                         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', marginBottom: '16px' }}>
                           <img
-                            src={/^https?:\/\//i.test(currentQuestion.part.imageUrl) ? currentQuestion.part.imageUrl : hostPath(currentQuestion.part.imageUrl)}
+                            src={resolvePartIllustrationUrl(currentQuestion.part.imageUrl)}
                             alt={currentQuestion.part.title || 'Part illustration'}
                             style={{ maxWidth: '100%', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}
                           />
@@ -4094,7 +4097,7 @@ const ExamCoreReadingRuntimePage = ({
                       {currentQuestion.part.imageUrl ? (
                         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start', marginBottom: '16px' }}>
                           <img
-                            src={/^https?:\/\//i.test(currentQuestion.part.imageUrl) ? currentQuestion.part.imageUrl : hostPath(currentQuestion.part.imageUrl)}
+                            src={resolvePartIllustrationUrl(currentQuestion.part.imageUrl)}
                             alt={currentQuestion.question.passageTitle || currentQuestion.part.title || 'Part illustration'}
                             style={{ maxWidth: '100%', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}
                           />
@@ -4143,7 +4146,7 @@ const ExamCoreReadingRuntimePage = ({
                     <div className="cambridge-passage-container" style={{ padding: '16px' }}>
                       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
                         <img
-                          src={/^https?:\/\//i.test(currentQuestion.part.imageUrl) ? currentQuestion.part.imageUrl : hostPath(currentQuestion.part.imageUrl)}
+                          src={resolvePartIllustrationUrl(currentQuestion.part.imageUrl)}
                           alt="Part illustration"
                           style={{ maxWidth: '100%', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.12)' }}
                         />

@@ -73,6 +73,15 @@ const shouldIncludeArchived = (req) =>
 const isTruthyFlag = (value) =>
   ['1', 'true', 'yes', 'on'].includes(String(value || '').trim().toLowerCase());
 
+const normalizeTask1ImageUrl = (value) => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  if (/^data:/i.test(raw)) return raw;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith('/uploads/')) return raw;
+  return '';
+};
+
 router.get('/', async (req, res) => {
   try {
     const where = {};
@@ -133,6 +142,7 @@ router.post('/', requireAuth, requireRole('teacher', 'admin'), async (req, res) 
       testType,
       part2Question2,
       part2Question3,
+      task1ImageUrl,
     } = req.body;
 
     const resolvedType = testType || 'writing';
@@ -154,6 +164,7 @@ router.post('/', requireAuth, requireRole('teacher', 'admin'), async (req, res) 
       testType: resolvedType,
       classCode,
       teacherName,
+      task1Image: normalizeTask1ImageUrl(task1ImageUrl) || null,
       part2Question2: part2Question2 || null,
       part2Question3: part2Question3 || null,
       isArchived: isTruthyFlag(req.body.isArchived),
@@ -176,6 +187,7 @@ router.post('/with-image', upload.single('image'), async (req, res) => {
       testType,
       part2Question2,
       part2Question3,
+      task1ImageUrl,
     } = req.body;
 
     const resolvedType = testType || 'writing';
@@ -194,7 +206,9 @@ router.post('/with-image', upload.single('image'), async (req, res) => {
       index: count + 1,
       task1,
       task2: isPetWriting ? (task2 || '') : task2,
-      task1Image: req.file ? `/uploads/${req.file.filename}` : null,
+      task1Image: req.file
+        ? `/uploads/${req.file.filename}`
+        : normalizeTask1ImageUrl(task1ImageUrl) || null,
       testType: resolvedType,
       classCode,
       teacherName,
@@ -247,6 +261,7 @@ router.put('/:id', requireAuth, requireRole('teacher', 'admin'), async (req, res
       part2Question2,
       part2Question3,
       removeTask1Image,
+      task1ImageUrl,
     } = req.body;
 
     const test = await WritingTest.findByPk(req.params.id);
@@ -255,6 +270,7 @@ router.put('/:id', requireAuth, requireRole('teacher', 'admin'), async (req, res
     }
 
     const shouldRemoveTask1Image = isTruthyFlag(removeTask1Image);
+    const normalizedTask1ImageUrl = normalizeTask1ImageUrl(task1ImageUrl);
 
     await test.update({
       classCode,
@@ -264,7 +280,8 @@ router.put('/:id', requireAuth, requireRole('teacher', 'admin'), async (req, res
       testType,
       part2Question2,
       part2Question3,
-      task1Image: shouldRemoveTask1Image ? null : test.task1Image,
+      task1Image: normalizedTask1ImageUrl
+        || (shouldRemoveTask1Image ? null : test.task1Image),
       questions: JSON.stringify(questions),
     });
 
@@ -288,6 +305,7 @@ router.put('/:id/with-image', requireAuth, requireRole('teacher', 'admin'), uplo
       part2Question2,
       part2Question3,
       removeTask1Image,
+      task1ImageUrl,
     } = req.body;
 
     const test = await WritingTest.findByPk(req.params.id);
@@ -298,6 +316,7 @@ router.put('/:id/with-image', requireAuth, requireRole('teacher', 'admin'), uplo
     const resolvedType = testType || test.testType || 'writing';
     const isPetWriting = resolvedType === 'pet-writing';
     const shouldRemoveTask1Image = isTruthyFlag(removeTask1Image);
+    const normalizedTask1ImageUrl = normalizeTask1ImageUrl(task1ImageUrl);
 
     if (!task1 || (!isPetWriting && !task2)) {
       return res.status(400).json({ message: 'Please provide both Task 1 and Task 2.' });
@@ -317,6 +336,8 @@ router.put('/:id/with-image', requireAuth, requireRole('teacher', 'admin'), uplo
       part2Question3,
       task1Image: req.file
         ? `/uploads/${req.file.filename}`
+        : normalizedTask1ImageUrl
+          ? normalizedTask1ImageUrl
         : shouldRemoveTask1Image
           ? null
           : test.task1Image,

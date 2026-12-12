@@ -48,6 +48,7 @@ import {
   getServerCooldownMs,
   recordRuntimeSyncRequestMetric,
 } from "../../../shared/utils/runtimeSync";
+import { resolveOneDriveImageUrl } from "../../../shared/utils/oneDriveImageUrls";
 
 const SERVER_AUTOSAVE_INTERVAL_MS = 30000;
 const SERVER_TIMING_RECONCILE_INTERVAL_MS = 25000;
@@ -3548,7 +3549,7 @@ const DoReadingTest = () => {
                         <img
                           src={
                             section.sectionImage.startsWith("http")
-                              ? section.sectionImage
+                              ? resolveOneDriveImageUrl(section.sectionImage)
                               : hostPath(section.sectionImage)
                           }
                           alt="Section diagram"

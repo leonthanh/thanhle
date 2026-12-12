@@ -3,6 +3,7 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import useQuillImageUpload from "../../../hooks/useQuillImageUpload";
 import { apiPath, hostPath } from "../../../utils/api";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 import InlineIcon from "../../InlineIcon.jsx";
 
 /**
@@ -63,7 +64,7 @@ const genId = () => Math.random().toString(36).slice(2, 9);
 const resolveImgSrc = (url) => {
   if (!url) return "";
   const value = String(url);
-  if (/^https?:\/\//i.test(value)) return value;
+  if (/^https?:\/\//i.test(value)) return resolveOneDriveImageUrl(value);
   if (value.startsWith("/")) return hostPath(value);
   return value;
 };

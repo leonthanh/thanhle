@@ -1,4 +1,6 @@
 import React, { useState, useRef } from 'react';
+import { hostPath } from '../utils/api';
+import { resolveOneDriveImageUrl } from '../utils/oneDriveImageUrls';
 
 /**
  * MapLabelingQuestion - Component for IELTS Map/Plan Labeling questions
@@ -21,6 +23,14 @@ const MapLabelingQuestion = ({
   // Accept either mapImageUrl (legacy) or imageUrl (editor uses this key)
   const initialUrl = question?.mapImageUrl || question?.imageUrl || '';
   const [previewUrl, setPreviewUrl] = useState(initialUrl);
+  const resolveMapImageUrl = (value) => {
+    const url = String(value || '').trim();
+    if (!url) return '';
+    if (/^https?:\/\//i.test(url)) return resolveOneDriveImageUrl(url);
+    if (/^(data:|blob:)/i.test(url)) return url;
+    if (url.startsWith('/')) return hostPath(url);
+    return url;
+  };
 
   // Default label bank used by both teacher and student views.
   const defaultLabels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
@@ -160,7 +170,7 @@ const MapLabelingQuestion = ({
               background: '#fff'
             }}>
               <img 
-                src={mapUrl}
+                src={resolveMapImageUrl(mapUrl)}
                 alt="Map preview" 
                 style={{ width: '100%', display: 'block' }}
               />
@@ -292,7 +302,7 @@ const MapLabelingQuestion = ({
             overflow: 'hidden'
           }}>
             <img 
-              src={mapUrl} 
+              src={resolveMapImageUrl(mapUrl)} 
               alt="Map" 
               style={{ width: '100%', display: 'block' }}
             />
@@ -366,7 +376,7 @@ const MapLabelingQuestion = ({
             overflow: 'hidden'
           }}>
             <img 
-              src={mapUrl}
+              src={resolveMapImageUrl(mapUrl)}
               alt="Map" 
               style={{ width: '100%', display: 'block' }}
             />

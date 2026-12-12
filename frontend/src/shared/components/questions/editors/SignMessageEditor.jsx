@@ -1,4 +1,5 @@
 import React from "react";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import useQuillImageUpload from "../../../hooks/useQuillImageUpload";
@@ -108,7 +109,7 @@ const SignMessageEditor = ({
             textAlign: "center",
           }}>
             <img
-              src={imageUrl}
+              src={resolveOneDriveImageUrl(imageUrl)}
               alt={imageAlt || "Sign preview"}
               style={{
                 maxWidth: "100%",
@@ -274,7 +275,7 @@ const SignMessageEditor = ({
             {imageUrl && (
               <div style={{ marginBottom: "16px" }}>
                 <img
-                  src={imageUrl}
+                  src={resolveOneDriveImageUrl(imageUrl)}
                   alt="Sign"
                   style={{
                     maxWidth: "300px",

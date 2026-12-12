@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { apiPath, hostPath } from "../../../utils/api";
+import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 
 const THEME = {
   surface: "var(--builder-surface, #ffffff)",
@@ -107,7 +108,7 @@ const normalizePrompts = (prompts = []) => {
 const resolveImgSrc = (url) => {
   if (!url) return "";
   const value = String(url);
-  if (/^https?:\/\//i.test(value)) return value;
+  if (/^https?:\/\//i.test(value)) return resolveOneDriveImageUrl(value);
   if (value.startsWith("/")) return hostPath(value);
   return value;
 };

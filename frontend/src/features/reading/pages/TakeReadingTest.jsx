@@ -3,7 +3,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import "../../../shared/styles/StudentTestShell.css";
 import InlineIcon from "../../../shared/components/InlineIcon.jsx";
 import { normalizeQuestionType } from "../utils/questionHelpers";
-import { apiPath } from "../../../shared/utils/api";
+import { apiPath, hostPath } from "../../../shared/utils/api";
+import { resolveOneDriveImageUrl } from "../../../shared/utils/oneDriveImageUrls";
 
 const TakeReadingTest = () => {
   const { testId } = useParams();
@@ -669,13 +670,16 @@ const TakeReadingTest = () => {
                 <div className="passage-image">
                   {typeof currentPassage.sectionImage === "string" &&
                   currentPassage.sectionImage.startsWith("http") ? (
-                    <img src={currentPassage.sectionImage} alt="Passage" />
+                    <img src={resolveOneDriveImageUrl(currentPassage.sectionImage)} alt="Passage" />
                   ) : currentPassage.sectionImage instanceof File ||
                     currentPassage.sectionImage instanceof Blob ? (
                     <img
                       src={URL.createObjectURL(currentPassage.sectionImage)}
                       alt="Passage"
                     />
+                  ) : typeof currentPassage.sectionImage === "string" &&
+                    currentPassage.sectionImage.trim() ? (
+                    <img src={hostPath(currentPassage.sectionImage)} alt="Passage" />
                   ) : null}
                 </div>
               )}

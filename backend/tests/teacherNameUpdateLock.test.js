@@ -161,6 +161,39 @@ describe('teacherName update lock', () => {
     );
   });
 
+  test('writing update accepts image URL while preserving stored teacher name', async () => {
+    const testRecord = {
+      teacherName: 'Original Teacher',
+      task1Image: '/uploads/existing.png',
+      update: jest.fn(),
+    };
+    WritingTest.findByPk.mockResolvedValue(testRecord);
+
+    await updateWritingHandler(
+      {
+        params: { id: '33' },
+        body: {
+          classCode: 'NEW-CLASS',
+          teacherName: 'Mutated Teacher',
+          task1: 'Task 1',
+          task2: 'Task 2',
+          questions: [],
+          testType: 'writing',
+          task1ImageUrl: 'https://drive.google.com/uc?export=view&id=file-id',
+        },
+      },
+      makeRes()
+    );
+
+    expect(testRecord.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        classCode: 'NEW-CLASS',
+        teacherName: 'Original Teacher',
+        task1Image: 'https://drive.google.com/uc?export=view&id=file-id',
+      })
+    );
+  });
+
   test('Orange reading update preserves the stored teacher name', async () => {
     const testRecord = {
       teacherName: 'Original Teacher',

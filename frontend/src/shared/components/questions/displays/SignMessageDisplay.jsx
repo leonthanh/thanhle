@@ -1,5 +1,6 @@
 import React from 'react';
 import { hostPath } from '../../../utils/api';
+import { resolveOneDriveImageUrl } from '../../../utils/oneDriveImageUrls';
 
 /**
  * SignMessageDisplay - Display component for sign-message questions (KET Part 1)
@@ -33,7 +34,8 @@ const SignMessageDisplay = ({
       '';
     const normalized = String(candidate || '').trim();
     if (!normalized) return '';
-    if (/^(https?:|data:|blob:)/i.test(normalized)) return normalized;
+    if (/^https?:/i.test(normalized)) return resolveOneDriveImageUrl(normalized);
+    if (/^(data:|blob:)/i.test(normalized)) return normalized;
     return hostPath(normalized);
   })();
 

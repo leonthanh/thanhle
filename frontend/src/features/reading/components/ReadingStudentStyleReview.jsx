@@ -6,6 +6,7 @@ import {
   isClozeCommentsColumn,
 } from "../../../shared/utils/clozeTable";
 import { hostPath } from "../../../shared/utils/api";
+import { resolveOneDriveImageUrl } from "../../../shared/utils/oneDriveImageUrls";
 import {
   hasPlaceholderPattern,
   renderHtmlWithBlankPlaceholders,
@@ -1328,7 +1329,9 @@ export default function ReadingStudentStyleReview({ test, submission, details })
                             )}
                             {section.sectionImage && (
                               <img
-                                src={String(section.sectionImage).startsWith("http") ? section.sectionImage : hostPath(section.sectionImage)}
+                                src={String(section.sectionImage).startsWith("http")
+                                  ? resolveOneDriveImageUrl(section.sectionImage)
+                                  : hostPath(section.sectionImage)}
                                 alt="Section"
                                 className="section-image"
                                 style={feedbackStyles.sectionImage}
