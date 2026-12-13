@@ -100,3 +100,29 @@
 .sh-page .ls-writing { background: var(--d-card2); color: var(--d-text); border-color: var(--d-edge); }
 .sh-page .ls-model { background: var(--d-card2); }
 .sh-page .ls-image { background: #fff; } /* hình minh họa nền trong suốt vẫn đọc được */
+
+/* Nút quay lại (Chọn sách / Các unit): dạng nút bấm 3D, dễ chạm trên điện thoại */
+.sh-page .sh-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px 8px 12px;
+  margin-bottom: 14px;
+  color: #fff;
+  font-weight: 800;
+  background: linear-gradient(180deg, #4f5fd8, #3b46b5);
+  border: 1.5px solid #818cf8;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #262e7d, 0 8px 16px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+}
+.sh-page .sh-back:hover { filter: brightness(1.12); }
+.sh-page .sh-back:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #262e7d, 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.sh-page .sh-back:focus-visible { outline: 3px solid #fde68a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .sh-page .sh-back { transition: none; }
+}
