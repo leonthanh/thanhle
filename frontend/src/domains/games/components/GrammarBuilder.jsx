@@ -148,11 +148,12 @@ const BuilderRound = ({ sentences, onFinish }) => {
   );
 };
 
-const GrammarBuilder = () => (
+const GrammarBuilder = ({ gameId = "gwb1-grammar", band = "gwb1", label, units = GATEWAY_B1_GRAMMAR_UNITS }) => (
   <VocabGameShell
-    gameId="gwb1-grammar"
-    band="gwb1"
-    units={GATEWAY_B1_GRAMMAR_UNITS}
+    gameId={gameId}
+    band={band}
+    label={label}
+    units={units}
     title="Grammar Builder"
     intro="Put the words in order to make a correct sentence. Learn one grammar point at a time."
     renderGame={({ key, words, onFinish }) => <BuilderRound key={key} sentences={words} onFinish={onFinish} />}
