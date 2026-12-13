@@ -12,6 +12,7 @@ import { formatTime, trackLabel } from "./shadowingUtils";
 import "../games/pages/GamesPage.css";
 import "./ShadowingPage.css";
 import "./Lesson.css";
+import "./Dark.css";
 
 // `id` phải khớp BOOKS ở backend/routes/shadowing.js
 const BOOKS = [

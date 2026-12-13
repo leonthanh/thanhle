@@ -1,0 +1,128 @@
+/* Giao diện tối cho toàn bộ khu Shadowing (đọc sách, karaoke, bài luyện) cho đỡ mỏi mắt.
+   Nạp SAU các file CSS khác và đặt trong `.sh-page` để thắng độ ưu tiên của chúng. */
+.sh-page {
+  --d-bg: #0b1226;
+  --d-card: #172042;
+  --d-card2: #1f2a55;
+  --d-edge: #2f3b78;
+  --d-text: #e8ebf8;
+  --d-muted: #a3acd6;
+  --d-accent: #818cf8;
+  background: linear-gradient(180deg, #0b1226 0%, #101a3a 100%);
+  color: var(--d-text);
+  color-scheme: dark;
+}
+
+.sh-page .sh-hero, .sh-page .sh-hero h1, .sh-page .sh-trackhead h1,
+.sh-page .sh-back, .sh-page .rd-head, .sh-page .rd-hint { color: var(--d-text); }
+.sh-page .sh-hero p { color: var(--d-muted); }
+.sh-page .rd-head span { background: rgba(129, 140, 248, 0.2); }
+.sh-page .rd-progress { background: rgba(255, 255, 255, 0.15); }
+.sh-page .rd-more { color: var(--d-accent); }
+.sh-page .rd-more:hover { color: #fff; }
+
+/* thẻ, thanh điều khiển */
+.sh-page .sh-card, .sh-page .sh-bar {
+  background: var(--d-card);
+  color: var(--d-text);
+  border-color: var(--d-edge);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.sh-page .sh-steps { background: var(--d-card2); }
+.sh-page .sh-hint, .sh-page .ls-top, .sh-page .sh-bar__seek,
+.sh-page .sh-item__text small, .sh-page .rd-notes small { color: var(--d-muted); }
+.sh-page .sh-item { color: var(--d-text); }
+.sh-page .sh-error { color: #fca5a5; }
+
+/* thẻ unit/track: bỏ màu pastel, dùng thẻ tối + viền màu nhạt */
+.sh-page .sh-list > li .sh-card { background: var(--d-card); border-color: var(--edge); }
+.sh-page .sh-list > li .sh-item__text small { color: var(--d-muted); }
+.sh-page .sh-unitno { color: var(--d-accent); }
+@media (min-width: 900px) {
+  .sh-page .sh-units > li { background: var(--d-card); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); }
+  .sh-page .sh-unitrow__more, .sh-page .sh-units > li .sh-unitrow__more { background: var(--d-card2); color: #fff; }
+  .sh-page .sh-unitrow__more:hover { background: var(--d-edge); }
+}
+
+/* card chọn sách */
+.sh-page .game-card { background: var(--d-card); border-color: var(--d-edge); }
+.sh-page .sh-book__title, .sh-page .game-card__titleRow h3 { color: var(--d-text); }
+.sh-page .game-card__meta { color: var(--d-muted); }
+.sh-page .game-card__tag, .sh-page .game-card__arrow { background: var(--d-card2); color: var(--d-accent); }
+
+/* nút */
+.sh-page .sh-chip { background: var(--d-card2); color: #c7d0ff; }
+.sh-page .sh-chip.is-active { background: #4f46e5; color: #fff; }
+.sh-page .sh-btn { background: var(--d-card2); color: #dfe4ff; box-shadow: 0 4px 0 #0b1226; }
+.sh-page .sh-btn--primary { background: #4f46e5; color: #fff; box-shadow: 0 4px 0 #2b2486; }
+.sh-page .sh-btn--record { background: #4a1d3a; color: #f9a8d4; box-shadow: 0 4px 0 #2a0f22; }
+.sh-page .rd-btn--light { background: var(--d-card2); color: #dfe4ff; box-shadow: 0 4px 0 #0b1226; }
+.sh-page .rd-btn--light[aria-pressed="true"] { background: #b45309; color: #fff; box-shadow: 0 4px 0 #78350f; }
+.sh-page .rd-bar { background: rgba(11, 18, 38, 0.96); }
+@media (min-width: 1000px) { .sh-page .rd-bar { background: none; } }
+
+/* karaoke */
+.sh-page .sh-sentence.is-active { background: var(--d-card2); }
+.sh-page .sh-sentence__play { background: var(--d-card2); color: #c7d0ff; }
+.sh-page .sh-word.is-spoken { background: #facc15; color: #111827; }
+.sh-page .sh-word.is-open { background: #6366f1; color: #fff; }
+.sh-page .sh-sentence__body .sh-meaning { background: #3b2f0f; color: #fde68a; }
+.sh-page .sh-sentence__body .sh-meaning--sentence { background: #0f3b2a; color: #a7f3d0; }
+
+/* sách mini */
+.sh-page .rd-sheet { background: #222; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6); }
+.sh-page .rd-sheet img { filter: brightness(0.82); } /* trang scan trắng: giảm sáng cho đỡ chói */
+.sh-page .rd-loading { background: rgba(23, 32, 66, 0.92); color: var(--d-accent); }
+.sh-page .rd-unitlink { background: var(--d-card); border-color: var(--d-edge); color: var(--d-text); }
+.sh-page .rd-unitlink:hover { background: var(--d-card2); color: #fff; }
+.sh-page .rd-notes summary { color: var(--d-accent); }
+.sh-page .rd-toc button { color: var(--d-text); }
+.sh-page .rd-toc button:hover { background: var(--d-card2); }
+.sh-page .rd-toc button[aria-current="page"] { background: #312e81; }
+.sh-page .rd-toc span { background: var(--d-card2); color: var(--d-accent); }
+.sh-page .rd-toc button[aria-current="page"] span { background: #4f46e5; color: #fff; }
+
+/* bài luyện */
+.sh-page .ls-option, .sh-page .ls-tile {
+  background: var(--d-card2);
+  color: var(--d-text);
+  border-color: var(--d-edge);
+  box-shadow: 0 4px 0 #0b1226;
+}
+.sh-page .ls-option.is-right { background: #14532d; border-color: #22c55e; box-shadow: 0 4px 0 #166534; }
+.sh-page .ls-option.is-wrong { background: #7f1d1d; border-color: #f87171; box-shadow: 0 4px 0 #991b1b; }
+.sh-page .ls-option.is-picked { background: #312e81; border-color: #818cf8; box-shadow: 0 4px 0 #4338ca; }
+.sh-page .ls-feedback.is-right { background: #14532d; }
+.sh-page .ls-feedback.is-wrong { background: #7f1d1d; }
+.sh-page .ls-answer { border-color: var(--d-edge); }
+.sh-page .ls-passage { background: var(--d-card2); border-color: var(--d-edge); }
+.sh-page .ls-passage summary { color: var(--d-accent); }
+.sh-page .ls-writing { background: var(--d-card2); color: var(--d-text); border-color: var(--d-edge); }
+.sh-page .ls-model { background: var(--d-card2); }
+.sh-page .ls-image { background: #fff; } /* hình minh họa nền trong suốt vẫn đọc được */
+
+/* Nút quay lại (Chọn sách / Các unit): dạng nút bấm 3D, dễ chạm trên điện thoại */
+.sh-page .sh-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 18px 8px 12px;
+  margin-bottom: 14px;
+  color: #fff;
+  font-weight: 800;
+  background: linear-gradient(180deg, #4f5fd8, #3b46b5);
+  border: 1.5px solid #818cf8;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 #262e7d, 0 8px 16px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+}
+.sh-page .sh-back:hover { filter: brightness(1.12); }
+.sh-page .sh-back:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #262e7d, 0 3px 8px rgba(0, 0, 0, 0.35);
+}
+.sh-page .sh-back:focus-visible { outline: 3px solid #fde68a; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .sh-page .sh-back { transition: none; }
+}

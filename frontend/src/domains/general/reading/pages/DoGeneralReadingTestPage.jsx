@@ -30,6 +30,7 @@ import {
 } from "../../../../shared/utils/testTiming";
 import { getRuntimeSyncRateLimitMessage } from "../../../../shared/utils/runtimeRateLimit";
 import { formatStudentDisplayName } from "../../../../shared/utils/personName";
+import { resolveShareImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import {
   getServerCooldownMs,
   recordRuntimeSyncRequestMetric,
@@ -2356,7 +2357,7 @@ const DoGeneralReadingTest = ({
                       mediaUrls.push(q.mediaUrl.trim());
                     }
                     const resolvedMediaUrls = mediaUrls
-                      .map((mediaUrl) => (/^https?:\/\//i.test(mediaUrl) ? mediaUrl : hostPath(mediaUrl)))
+                      .map((mediaUrl) => (/^https?:\/\//i.test(mediaUrl) ? resolveShareImageUrl(mediaUrl) : hostPath(mediaUrl)))
                       .filter(Boolean);
                     
                     return (

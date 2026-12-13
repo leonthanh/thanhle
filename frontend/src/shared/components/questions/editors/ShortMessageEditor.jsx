@@ -3,6 +3,7 @@ import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import useQuillImageUpload from "../../../hooks/useQuillImageUpload";
 import { hostPath } from "../../../utils/api";
+import { resolveShareImageUrl } from "../../../utils/oneDriveImageUrls";
 import InlineIcon from "../../InlineIcon.jsx";
 import GATEWAY_WRITING_RUBRIC from "../../../config/gatewayWritingRubric";
 import PREPARE_WRITING_RUBRIC from "../../../config/prepareWritingRubric";
@@ -54,7 +55,7 @@ const normalizeSituationHtml = (source = '') => {
 const resolveShortMessageMediaUrl = (source = '') => {
   const value = String(source || '').trim();
   if (!value) return '';
-  return /^https?:\/\//i.test(value) ? value : hostPath(value);
+  return /^https?:\/\//i.test(value) ? resolveShareImageUrl(value) : hostPath(value);
 };
 
 const getShortMessageMediaUrls = (question = {}) => {
@@ -280,7 +281,7 @@ const ShortMessageEditor = ({
           />
         ))}
         <p style={{ fontSize: "11px", color: "#6b7280", marginTop: "4px" }}>
-          Dán tối đa 3 link GIF/ảnh từ Giphy, Tenor, hoặc ảnh online để hiện ở UI học sinh.
+          Dán tối đa 3 link GIF/ảnh từ Giphy, Tenor, OneDrive hoặc nguồn online. Với OneDrive, chọn Copy link và cấp quyền xem; link riêng tư sẽ không hiện cho học sinh.
         </p>
         {resolvedMediaUrls.length > 0 && (
           <div style={{

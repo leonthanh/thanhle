@@ -92,6 +92,23 @@ describe('ShortMessageEditor', () => {
     expect(screen.getByAltText('Short message prompt media 3')).toBeInTheDocument();
   });
 
+  test('converts OneDrive share links to direct image URLs in the preview', () => {
+    render(
+      <Harness
+        initialQuestion={buildQuestion({
+          mediaUrls: [
+            'https://tenant-my.sharepoint.com/:i:/g/personal/example/photo.png?e=share-token',
+          ],
+        })}
+      />
+    );
+
+    expect(screen.getByAltText('Short message media preview 1')).toHaveAttribute(
+      'src',
+      'https://tenant-my.sharepoint.com/:i:/g/personal/example/photo.png?e=share-token&download=1'
+    );
+  });
+
   test('normalizes empty quill paragraphs from situation values before rendering', () => {
     render(
       <Harness

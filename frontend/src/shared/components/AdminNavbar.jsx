@@ -1245,6 +1245,49 @@ const AdminNavbar = () => {
           ].filter((group) => group.items.some((item) => !item.disabled)),
         },
         {
+          key: "browse",
+          label: "Test Library",
+          title: "Orange test library",
+          iconName: "tests",
+          items: [
+            buildAdminLinkItem(
+              "orange-ket-library",
+              "/select-test?platform=orange&type=ket&tab=reading",
+              "KET tests",
+              true,
+              "tests"
+            ),
+            buildAdminLinkItem(
+              "orange-pet-library",
+              "/select-test?platform=orange&type=pet&tab=reading",
+              "PET tests",
+              true,
+              "tests"
+            ),
+            buildAdminLinkItem(
+              "orange-flyers-library",
+              "/select-test?platform=orange&type=flyers&tab=reading",
+              "Flyers tests",
+              true,
+              "tests"
+            ),
+            buildAdminLinkItem(
+              "orange-movers-library",
+              "/select-test?platform=orange&type=movers&tab=reading",
+              "Movers tests",
+              true,
+              "tests"
+            ),
+            buildAdminLinkItem(
+              "orange-starters-library",
+              "/select-test?platform=orange&type=starters&tab=reading",
+              "Starters tests",
+              true,
+              "tests"
+            ),
+          ],
+        },
+        {
           key: "management",
           label: "Management",
           title: "Management",
@@ -1298,6 +1341,35 @@ const AdminNavbar = () => {
               "listening"
             ),
           ].filter(Boolean),
+        },
+        {
+          key: "browse",
+          label: "Test Library",
+          title: "IX test library",
+          iconName: "tests",
+          items: [
+            buildAdminLinkItem(
+              "ix-writing-library",
+              "/select-test?platform=ix&tab=writing",
+              "Writing tests",
+              true,
+              "tests"
+            ),
+            buildAdminLinkItem(
+              "ix-reading-library",
+              "/select-test?platform=ix&tab=reading",
+              "Reading tests",
+              true,
+              "tests"
+            ),
+            buildAdminLinkItem(
+              "ix-listening-library",
+              "/select-test?platform=ix&tab=listening",
+              "Listening tests",
+              true,
+              "tests"
+            ),
+          ],
         },
         {
           key: "submissions",
@@ -1356,6 +1428,28 @@ const AdminNavbar = () => {
               "listening"
             ),
           ].filter(Boolean),
+        },
+        {
+          key: "browse",
+          label: "Test Library",
+          title: "General test library",
+          iconName: "tests",
+          items: [
+            buildAdminLinkItem(
+              "general-reading-library",
+              "/select-test?platform=general&type=general&tab=reading",
+              "Reading & Writing tests",
+              true,
+              "tests"
+            ),
+            buildAdminLinkItem(
+              "general-listening-library",
+              "/select-test?platform=general&type=general&tab=listening",
+              "Listening tests",
+              true,
+              "tests"
+            ),
+          ],
         },
         {
           key: "submissions",
