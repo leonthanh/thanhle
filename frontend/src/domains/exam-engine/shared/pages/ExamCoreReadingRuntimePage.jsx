@@ -47,7 +47,7 @@ import {
   getRemainingSeconds,
   toTimestamp,
 } from "../../../../shared/utils/testTiming";
-import { resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
+import { resolveShareImageUrl, resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import { getRuntimeSyncRateLimitMessage } from "../../../../shared/utils/runtimeRateLimit";
 import { formatStudentDisplayName } from "../../../../shared/utils/personName";
 import {
@@ -3416,7 +3416,7 @@ const ExamCoreReadingRuntimePage = ({
                       mediaUrls.push(q.mediaUrl.trim());
                     }
                     const resolvedMediaUrls = mediaUrls
-                      .map((mediaUrl) => (/^https?:\/\//i.test(mediaUrl) ? mediaUrl : hostPath(mediaUrl)))
+                      .map((mediaUrl) => (/^https?:\/\//i.test(mediaUrl) ? resolveShareImageUrl(mediaUrl) : hostPath(mediaUrl)))
                       .filter(Boolean);
                     
                     return (
