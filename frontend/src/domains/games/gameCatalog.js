@@ -387,6 +387,18 @@ export const GAMES = [
     activityLabel: "Body parts",
   },
   {
+    id: "snowy-memory-game",
+    title: "Snowy Memory Game",
+    description: "Flip cards and match two pictures that are the same. Listen and say the words.",
+    level: "orange",
+    sublevel: "starters",
+    icon: "snowflake",
+    accent: "sky",
+    previewLabel: "Match the pictures",
+    countLabel: "3 rounds",
+    activityLabel: "Memory",
+  },
+  {
     id: "weather-memory-match",
     title: "Weather Memory Match",
     description: "Match weather pictures with words and practise saying them aloud.",

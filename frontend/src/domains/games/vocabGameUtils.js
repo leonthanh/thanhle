@@ -60,12 +60,12 @@ export const normalizeAnswer = (text) => text.replace(/\s+/g, "").toLowerCase();
 export const isSpellingCorrect = (word, placedLetters) =>
   normalizeAnswer(word) === normalizeAnswer(placedLetters.join(""));
 
-export const speakWord = (text, rate = 0.85) => {
+export const speakWord = (text, rate = 0.85, lang = "en-GB") => {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
   try {
     window.speechSynthesis.cancel();
     const utterance = new window.SpeechSynthesisUtterance(text);
-    utterance.lang = "en-GB";
+    utterance.lang = lang;
     utterance.rate = rate;
     const voices = window.speechSynthesis.getVoices?.() || [];
     const voice =

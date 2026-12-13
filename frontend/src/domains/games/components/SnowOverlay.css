@@ -1,0 +1,10 @@
+.snow-overlay { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+/* Mỗi bông có một cột cao bằng khung để rơi hết chiều cao khung. */
+.snow-overlay__flake { position: absolute; top: 0; width: 0; height: 100%; animation: snow-overlay-fall linear infinite; }
+.snow-overlay__flake i { position: absolute; top: -14px; left: 0; display: block; border-radius: 50%; background: #fff; opacity: 0.9; box-shadow: 0 0 5px 1px rgba(127, 168, 201, 0.9); }
+
+@keyframes snow-overlay-fall {
+  0% { transform: translate(0, 0); }
+  50% { transform: translate(18px, 52%); }
+  100% { transform: translate(-10px, 104%); }
+}

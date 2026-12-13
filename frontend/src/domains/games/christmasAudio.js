@@ -10,7 +10,7 @@ const BEAT_SECONDS = 0.3;
 export const createChristmasAudio = () => {
   const AudioContextClass = typeof window !== "undefined" && (window.AudioContext || window.webkitAudioContext);
   if (!AudioContextClass) {
-    return { tone: () => {}, startMusic: () => {}, stopMusic: () => {}, close: () => {} };
+    return { tone: () => {}, duck: () => {}, startMusic: () => {}, stopMusic: () => {}, close: () => {} };
   }
 
   let context = null;
@@ -64,6 +64,15 @@ export const createChristmasAudio = () => {
     tone(frequency, delay = 0, length = 0.5, volume = 0.18) {
       ensure();
       play(context.destination, frequency, context.currentTime + delay, length, "sine", volume);
+    },
+    // Hạ nhỏ nhạc nền một lúc để nghe rõ giọng đọc và tiếng báo.
+    duck(seconds = 1.1) {
+      if (!context || !musicGain) return;
+      const now = context.currentTime;
+      musicGain.gain.cancelScheduledValues(now);
+      musicGain.gain.setValueAtTime(0.15, now);
+      musicGain.gain.setValueAtTime(0.15, now + seconds);
+      musicGain.gain.linearRampToValueAtTime(0.5, now + seconds + 0.5);
     },
     startMusic() {
       ensure();

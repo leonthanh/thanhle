@@ -1,0 +1,85 @@
+/* ===== Snowy Memory Game: nền gradient của khu Games, thẻ đỏ viền trắng, tuyết rơi ===== */
+.snowy {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: clamp(12px, 2.4vw, 22px);
+  border-radius: 26px;
+  color: #fff;
+  background: linear-gradient(120deg, #4f46e5, #7c3aed 40%, #db2777);
+  box-shadow: 0 24px 60px -20px rgba(79, 70, 229, 0.55);
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+}
+.snowy,
+.snowy *,
+.snowy *::before,
+.snowy *::after { box-sizing: border-box; }
+
+.snowy__header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.snowy__eyebrow { font-size: 11px; font-weight: 900; letter-spacing: 0.12em; opacity: 0.9; }
+.snowy__header h1 { margin: 2px 0 0; font-size: clamp(24px, 3.6vw, 36px); font-weight: 900; line-height: 1.1; text-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); }
+.snowy__controls { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.snowy__button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 18px; border: 0; border-radius: 15px; background: #fff; color: #4338ca; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 0 rgba(30, 27, 75, 0.3); transition: transform 0.15s; }
+.snowy__button:hover { transform: translateY(-2px); }
+.snowy__button:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(30, 27, 75, 0.3); }
+.snowy__button--play { background: linear-gradient(180deg, #ef4444, #b91c1c); color: #fff; box-shadow: 0 5px 0 #7f1d1d; }
+.snowy__button:focus-visible,
+.snowy__tab:focus-visible,
+.snowy__card:focus-visible { outline: 4px solid #fde047; outline-offset: 2px; }
+
+.snowy__rounds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.snowy__tab { min-height: 42px; padding: 6px 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.22); color: #fff; font: inherit; font-size: 15px; font-weight: 900; cursor: pointer; }
+.snowy__tab.is-active { background: #fff; color: #4338ca; box-shadow: 0 4px 0 rgba(30, 27, 75, 0.3); }
+
+.snowy__teams { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.snowy__team { display: flex; align-items: center; gap: 8px; min-width: 150px; padding: 6px 16px; border: 4px solid transparent; border-radius: 18px; background: #fff; color: #1e1b4b; font-size: 17px; font-weight: 900; box-shadow: 0 5px 0 rgba(30, 27, 75, 0.3); transition: transform 0.2s, border-color 0.2s; }
+.snowy__team b { margin-left: auto; font-size: 28px; line-height: 1; }
+.snowy__team--a svg { color: #e11d48; }
+.snowy__team--b svg { color: #16a34a; }
+.snowy__team.is-turn { border-color: #f59e0b; background: #fff7d6; transform: translateY(-3px); }
+
+.snowy__board { display: flex; justify-content: center; min-height: 200px; }
+.snowy__grid { display: grid; gap: 12px; justify-content: center; align-content: center; }
+
+.snowy__card { position: relative; width: var(--s); height: var(--s); padding: 0; border: 0; background: none; cursor: pointer; perspective: 700px; -webkit-tap-highlight-color: transparent; }
+.snowy__inner { position: absolute; inset: 0; transition: transform 0.45s; transform-style: preserve-3d; }
+.snowy__card.is-up .snowy__inner { transform: rotateY(180deg); }
+.snowy__face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 18px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 5px 0 rgba(30, 27, 75, 0.35); }
+.snowy__back { gap: 2px; border: 6px solid #fff; background: #d93844; color: #fff; }
+.snowy__back b { font-size: calc(var(--s) * 0.3); font-weight: 900; line-height: 1; }
+.snowy__front { background: #fff; color: #1e1b4b; transform: rotateY(180deg); }
+.snowy__front img { width: 68%; height: 68%; object-fit: contain; pointer-events: none; }
+/* Tên từ chỉ hiện sau khi ghép đúng. */
+.snowy__word { font-size: calc(var(--s) * 0.13); font-weight: 900; visibility: hidden; }
+.snowy__card.is-done .snowy__front { background: #dcfce7; }
+.snowy__card.is-done .snowy__word { visibility: visible; }
+
+.snowy__message { min-height: 1.4em; margin: 12px 0 0; font-size: clamp(18px, 3.2vw, 28px); font-weight: 900; text-align: center; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.2); }
+
+.snowy__overlay { position: fixed; inset: 0; z-index: 2400; display: grid; place-items: center; padding: 16px; background: rgba(30, 27, 75, 0.6); }
+.snowy__dialog { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(440px, 100%); max-height: 92vh; overflow-y: auto; padding: 24px; border-radius: 28px; background: #fff; color: #1e1b4b; text-align: center; box-shadow: 0 8px 0 rgba(30, 27, 75, 0.3); animation: snowy-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.snowy__dialog h2 { margin: 0; font-size: 30px; font-weight: 900; color: #b91c1c; }
+.snowy__dialog p { margin: 0; font-weight: 700; color: #4b5563; }
+.snowy__dialogActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.snowy__dialogActions .snowy__button:not(.snowy__button--play) { background: #eef2ff; box-shadow: 0 5px 0 #c7d2fe; }
+.snowy__trophy { display: grid; place-items: center; width: 90px; height: 90px; border-radius: 28px; background: linear-gradient(135deg, #fde047, #f59e0b); color: #7c2d12; box-shadow: 0 6px 0 #b45309; }
+
+@keyframes snowy-pop { from { transform: scale(0.7); opacity: 0; } }
+
+@media (max-width: 480px) {
+  .snowy__team { min-width: 0; flex: 1; padding: 4px 10px; font-size: 15px; }
+  .snowy__button { min-height: 38px; padding: 6px 10px; gap: 5px; font-size: 13px; border-radius: 12px; }
+  .snowy__rounds { gap: 6px; margin-bottom: 8px; }
+  .snowy__rounds .snowy__button { padding: 5px 10px; }
+  .snowy__grid { gap: 8px; }
+  .snowy__back { border-width: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowy__inner,
+  .snowy__team,
+  .snowy__button,
+  .snowy__dialog { animation: none !important; transition: none !important; }
+}
