@@ -39,11 +39,25 @@ const GatewayMistakeReview = forBand(() => import("../components/MistakeReview")
 const GrammarBuilder = lazy(() => import("../components/GrammarBuilder"));
 const BuildAMonster = lazy(() => import("../components/BuildAMonster"));
 const SnowyMemoryGame = lazy(() => import("../components/SnowyMemoryGame"));
+const grammarFor = (gameId, label, unitsKey) =>
+  lazy(() =>
+    Promise.all([import("../components/GrammarBuilder"), import("../mindsetGrammarData")]).then(([builder, data]) => {
+      const Builder = builder.default;
+      const Component = () => <Builder gameId={gameId} band="ms1" label={label} units={data[unitsKey]} />;
+      return { default: Component };
+    })
+  );
+const Ms1Grammar = grammarFor("ms1-grammar", "Mindset for IX 1", "MINDSET1_GRAMMAR_UNITS");
+const Ms2Grammar = grammarFor("ms2-grammar", "Mindset for IX 2", "MINDSET2_GRAMMAR_UNITS");
+const Ms3Grammar = grammarFor("ms3-grammar", "Mindset for IX 3", "MINDSET3_GRAMMAR_UNITS");
 const Ms1Match = forBand(() => import("../components/VocabMatch"), "ms1");
 const Ms1GapFill = forBand(() => import("../components/GapFillQuiz"), "ms1");
 const Ms1Spelling = forBand(() => import("../components/SpellingScramble"), "ms1");
 const Ms1MistakeReview = forBand(() => import("../components/MistakeReview"), "ms1");
 const GAME_COMPONENTS = {
+  "ms1-grammar": Ms1Grammar,
+  "ms2-grammar": Ms2Grammar,
+  "ms3-grammar": Ms3Grammar,
   "ms1-vocab-match": Ms1Match,
   "ms1-gap-fill": Ms1GapFill,
   "ms1-spelling": Ms1Spelling,

@@ -143,7 +143,7 @@ describe("vocab games", () => {
     const ix = GAME_LEVELS.find((level) => level.id === "ix");
     const children = ix["children"].map((item) => item.id);
     expect(children.slice(0, 4)).toEqual(["ix-mindset-1", "ix-mindset-2", "ix-mindset-3", "ix-band-3-5-4-5"]);
-    expect(getGamesForLevel(GAMES, "ix-mindset-1").map((g) => g.id)).toEqual(["ms1-vocab-match", "ms1-gap-fill", "ms1-spelling"]);
+    expect(getGamesForLevel(GAMES, "ix-mindset-1").map((g) => g.id)).toEqual(["ms1-vocab-match", "ms1-gap-fill", "ms1-spelling", "ms1-grammar"]);
     render(<VocabMatch band="ms1" />);
     expect(screen.getByRole("button", { name: /^Unit 1 Relationships/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Unit 8 Natural world/ })).toBeInTheDocument();
