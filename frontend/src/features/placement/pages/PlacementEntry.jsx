@@ -21,12 +21,30 @@ import "./PlacementEntry.css";
 
 const vnPhoneRegex = /^(0)(3[2-9]|5[2689]|7[06-9]|8[1-9]|9[0-9])[0-9]{7}$/;
 
-const getPlatformLabel = (platform, generalDisplayName) => {
+const capitalizeWord = (value) => {
+  const text = String(value || "").trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1).toLowerCase() : "";
+};
+
+// Đề exam-level (vd Prepare) lấy tên theo levelCode, không hiện chữ "EXAM-LEVEL"
+const getExamLevelLabel = (items) => {
+  const codes = Array.from(
+    new Set(
+      (Array.isArray(items) ? items : [])
+        .map((item) => String(item?.levelCode || "").trim().toLowerCase())
+        .filter(Boolean)
+    )
+  );
+  return codes.length === 1 ? capitalizeWord(codes[0]) : "Levels";
+};
+
+const getPlatformLabel = (platform, generalDisplayName, items) => {
   const normalizedPlatform = String(platform || "").trim().toLowerCase();
   if (normalizedPlatform === "orange") return "Orange";
   if (normalizedPlatform === "ix") return "IX";
   if (normalizedPlatform === "gateway") return "Gateway";
   if (normalizedPlatform === "general") return generalDisplayName;
+  if (normalizedPlatform === "exam-level") return getExamLevelLabel(items);
   return normalizedPlatform ? normalizedPlatform.toUpperCase() : "IX";
 };
 
@@ -115,10 +133,18 @@ const PlacementEntry = () => {
     if (selectionSummary.gateway > 0) {
       summaryParts.push(`${selectionSummary.gateway} Gateway`);
     }
+    if (selectionSummary.examLevel > 0) {
+      const examLevelItems = selections.filter(
+        (item) => String(item?.platform || "").trim().toLowerCase() === "exam-level"
+      );
+      summaryParts.push(`${selectionSummary.examLevel} ${getExamLevelLabel(examLevelItems)}`);
+    }
 
     return summaryParts.join(" • ");
   }, [
     generalDisplayName,
+    selections,
+    selectionSummary.examLevel,
     selectionSummary.general,
     selectionSummary.gateway,
     selectionSummary.ix,
@@ -136,7 +162,8 @@ const PlacementEntry = () => {
           group.platform === "ix" ||
           group.platform === "orange" ||
           group.platform === "gateway" ||
-          group.platform === "general"
+          group.platform === "general" ||
+          group.platform === "exam-level"
       ),
     [groupedSelections]
   );
@@ -323,7 +350,7 @@ const PlacementEntry = () => {
                     onClick={() => setActivePlatform(group.platform)}
                     aria-pressed={selectedPlatform === group.platform}
                   >
-                    <span>{getPlatformLabel(group.platform, generalDisplayName)}</span>
+                    <span>{getPlatformLabel(group.platform, generalDisplayName, group.items)}</span>
                     <span className="placement-entry-jumpCount">{group.items.length}</span>
                   </button>
                 ))}
@@ -360,7 +387,7 @@ const PlacementEntry = () => {
                     <div className="placement-entry-groupHeader">
                       <div className="placement-entry-groupTitleRow">
                         <span className={`placement-entry-groupPill placement-entry-groupPill--${group.accent}`}>
-                          {getPlatformLabel(group.platform, generalDisplayName)}
+                          {getPlatformLabel(group.platform, generalDisplayName, group.items)}
                         </span>
                         <h3 className="placement-entry-groupTitle">{replaceGeneralDisplayName(group.title, displayLabels)}</h3>
                       </div>
@@ -386,7 +413,7 @@ const PlacementEntry = () => {
                           >
                             <div className="placement-entry-testHeader">
                               <span className={`placement-entry-testBadge placement-entry-testBadge--${itemAccent}`}>
-                                {replaceGeneralDisplayName(item.badge, displayLabels) || getPlatformLabel(item.platform, generalDisplayName)}
+                                {replaceGeneralDisplayName(item.badge, displayLabels) || getPlatformLabel(item.platform, generalDisplayName, [item])}
                               </span>
                               <span className="placement-entry-testNumber">{group.startIndex + index + 1}</span>
                             </div>
@@ -398,7 +425,7 @@ const PlacementEntry = () => {
                             ) : null}
 
                             <div className="placement-entry-testMeta">
-                              <span>{getPlatformLabel(item.platform, generalDisplayName)}</span>
+                              <span>{getPlatformLabel(item.platform, generalDisplayName, [item])}</span>
                               <span>{getPlacementSkillLabel(item.skill)}</span>
                               {item.questionsLabel ? <span>{item.questionsLabel}</span> : null}
                               {item.durationLabel ? <span>{item.durationLabel}</span> : null}
