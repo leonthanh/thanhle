@@ -47,7 +47,7 @@ test('renders header and fetches submissions', async () => {
     </MemoryRouter>
   );
 
-  expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('reading-submissions/admin/list'));
+  expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('reading-submissions/admin/list'), expect.anything());
   expect(await screen.findByText(/Student1/)).toBeInTheDocument();
   expect(screen.getByText(/Class Code/i)).toBeInTheDocument();
   expect(screen.getAllByText(/Test Teacher/i).length).toBeGreaterThan(0);

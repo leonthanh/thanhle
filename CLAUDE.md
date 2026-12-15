@@ -31,7 +31,7 @@ Thông tin dự án (tech stack, API, DB, deploy, nhật ký) nằm trong file d
 - Frontend (`cd frontend`): `npm test`, `npm run lint`, `npm run build`.
 - Backend (`cd backend`): `npm test`.
 - Sửa Games thì chạy test cả `src/domains/games` và `src/app`.
-- Test đang lỗi sẵn: `adminSubmissionRequests.test.js`, `AdminReadingSubmissions.test.jsx`, `AdminUserManagement.test.jsx` (frontend), `examLevelJson.test.js` (backend). `App.test.js` đã sửa ngày 2026-12-15.
+- Test đang lỗi sẵn: `examLevelJson.test.js` (backend). Frontend đã xanh toàn bộ (574 test, sửa ngày 2026-12-15).
 
 ## Việc tiếp theo
 - Đã có game từ vựng IX (4 band) và Gateway B1+. Chờ anh gửi sách level tiếp theo. Cách thêm band mới: xem nhật ký trong skill.md.

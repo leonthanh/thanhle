@@ -890,6 +890,7 @@ describe('AdminUserManagement admin tabs', () => {
           email: 'admin@example.com',
           role: 'admin',
           canManageTests: false,
+          maxAttemptsPerTest: 1,
         }),
       });
     });
