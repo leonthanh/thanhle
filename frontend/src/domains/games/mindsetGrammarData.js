@@ -2,7 +2,7 @@
 // Câu, nghĩa và giải thích do đội dự án tự soạn (không chép từ sách); nghĩa tiếng Việt CHƯA có giáo viên kiểm tra.
 // Mỗi mục: [câu tiếng Anh, nghĩa tiếng Việt, điểm ngữ pháp]. Mỗi câu chỉ có một thứ tự đúng.
 
-const TIPS = {
+export const GRAMMAR_TIPS = {
   presentSimple: ["Present simple", "Thói quen, sự thật: V / V-s (he, she, it)."],
   presentContinuous: ["Present continuous", "Việc đang xảy ra hoặc đang thay đổi: am/is/are + V-ing."],
   frequency: ["Adverbs of frequency", "always, usually, often, sometimes, never đứng trước động từ thường, sau to be."],
@@ -73,7 +73,7 @@ const unit = (id, title, icon, rows) => ({
   id,
   title,
   icon,
-  words: rows.map(([text, vi, key]) => ({ text, vi, point: TIPS[key][0], tip: TIPS[key][1] })),
+  words: rows.map(([text, vi, key]) => ({ text, vi, point: GRAMMAR_TIPS[key][0], tip: GRAMMAR_TIPS[key][1] })),
 });
 
 export const MINDSET1_GRAMMAR_UNITS = [
