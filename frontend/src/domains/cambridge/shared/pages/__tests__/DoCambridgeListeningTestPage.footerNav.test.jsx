@@ -110,28 +110,28 @@ describe('Cambridge listening footer navigation', () => {
 
     await waitFor(() => {
       expect(getActiveQuestionText()).toContain('1');
-      expect(getActivePartText()).toBe('1');
     });
+    expect(getActivePartText()).toBe('1');
 
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
 
     await waitFor(() => {
       expect(getActiveQuestionText()).toContain('2');
-      expect(getActivePartText()).toBe('1');
     });
+    expect(getActivePartText()).toBe('1');
 
     fireEvent.click(screen.getByRole('button', { name: /Next/i }));
 
     await waitFor(() => {
       expect(getActiveQuestionText()).toContain('3');
-      expect(getActivePartText()).toBe('2');
     });
+    expect(getActivePartText()).toBe('2');
 
     fireEvent.click(screen.getByRole('button', { name: /Previous/i }));
 
     await waitFor(() => {
       expect(getActiveQuestionText()).toContain('2');
-      expect(getActivePartText()).toBe('1');
     });
+    expect(getActivePartText()).toBe('1');
   });
 });

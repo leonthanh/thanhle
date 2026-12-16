@@ -227,9 +227,9 @@ describe("bài luyện", () => {
 
     expect(await screen.findByText("Có audio · 1 câu")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^1 Nghe/ }));
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Nghe đoạn 1" })); });
+    fireEvent.click(screen.getByRole("button", { name: "Nghe đoạn 1" }));
     expect(fetchAudioUrl).toHaveBeenCalledWith("x_1");
-    expect(screen.getByLabelText("Nghe đoạn 1")).toHaveAttribute("src", "/fake.mp3");
+    expect(await screen.findByLabelText("Nghe đoạn 1")).toHaveAttribute("src", "/fake.mp3");
     fireEvent.click(screen.getByRole("button", { name: "ba" }));
     fireEvent.click(screen.getByRole("button", { name: "một" }));
     fireEvent.click(screen.getByRole("button", { name: "Kiểm tra" }));
@@ -267,7 +267,7 @@ describe("đọc sách", () => {
 
   test("bấm unit là mở sách, lần sau mở đúng trang đang đọc", async () => {
     signIn("admin");
-    const first = open("/admin/shadowing/book/mindset1");
+    const view = open("/admin/shadowing/book/mindset1");
     fireEvent.click(await screen.findByRole("link", { name: /Trang 1\/2/ }));
     expect(await screen.findByRole("img", { name: "Trang 1: Mở đầu" })).toBeInTheDocument();
     expect(screen.getByText("Ghi chú thử")).toBeInTheDocument();
@@ -276,7 +276,7 @@ describe("đọc sách", () => {
     expect(await screen.findByRole("img", { name: "Trang 2: Nghe" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Nghe Track 2/ }));
     expect(await screen.findByLabelText("Track 2")).toHaveAttribute("src", "/audio-test");
-    first.unmount();
+    view.unmount();
 
     open("/admin/shadowing");
     fireEvent.click(await screen.findByRole("link", { name: /Học tiếp.*trang 2/ }));

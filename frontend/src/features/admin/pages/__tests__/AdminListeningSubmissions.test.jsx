@@ -90,6 +90,6 @@ test('admins can confirm bulk delete for listening submissions through the modal
 
   await waitFor(() => {
     expect(screen.queryByText(/Student Listening 1/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Student Listening 2/)).not.toBeInTheDocument();
   });
+  expect(screen.queryByText(/Student Listening 2/)).not.toBeInTheDocument();
 });

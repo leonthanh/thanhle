@@ -568,8 +568,8 @@ describe('DoReadingTest integration - part navigation and focus', () => {
 
     await waitFor(() => {
       expect(select).toHaveValue('C');
-      expect(container.querySelector('.question-item.answered')).not.toBeNull();
     });
+    expect(container.querySelector('.question-item.answered')).not.toBeNull();
   });
 
   it('renders multi-select prompt only once beside the badge in student runtime', async () => {
@@ -667,8 +667,8 @@ describe('DoReadingTest integration - part navigation and focus', () => {
 
     await waitFor(() => {
       expect(inputs[0]).toHaveValue('gates');
-      expect(inputs[1]).toHaveValue('basin');
     });
+    expect(inputs[1]).toHaveValue('basin');
   });
 
   it('counts legacy diagram-labeling payloads by blanks instead of stale paragraph text', async () => {

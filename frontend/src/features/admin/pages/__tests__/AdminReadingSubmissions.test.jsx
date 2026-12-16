@@ -194,6 +194,6 @@ test('admins can select many visible submissions and bulk delete them', async ()
 
   await waitFor(() => {
     expect(screen.queryByText(/Student1/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Student2/)).not.toBeInTheDocument();
   });
+  expect(screen.queryByText(/Student2/)).not.toBeInTheDocument();
 });

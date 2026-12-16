@@ -49,9 +49,9 @@ describe("SubmissionTypeTabs", () => {
 
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "All Submissions" })).toHaveTextContent("1");
-      expect(screen.getByRole("button", { name: "Listening Submissions" })).toHaveTextContent("0");
-      expect(screen.getByRole("button", { name: "Reading + Writing Submissions" })).toHaveTextContent("1");
     });
+    expect(screen.getByRole("button", { name: "Listening Submissions" })).toHaveTextContent("0");
+    expect(screen.getByRole("button", { name: "Reading + Writing Submissions" })).toHaveTextContent("1");
 
     expect(authFetch.mock.calls.map(([url]) => url)).toEqual([
       "general/submissions?page=1&limit=1&includeActive=1",

@@ -51,12 +51,12 @@ describe("AdminNavbar progress report access", () => {
     const reportsButton = screen.queryByRole("button", { name: "Reports" });
     expect(Boolean(reportsButton)).toBe(isVisible);
 
-    if (reportsButton) {
-      fireEvent.click(reportsButton);
-      expect(screen.getByRole("link", { name: "Star Edu" })).toHaveAttribute(
-        "href",
-        "/admin/progress-reports?report=general"
-      );
-    }
+    if (!reportsButton) return;
+
+    fireEvent.click(reportsButton);
+    expect(screen.getByRole("link", { name: "Star Edu" })).toHaveAttribute(
+      "href",
+      "/admin/progress-reports?report=general"
+    );
   });
 });

@@ -155,8 +155,8 @@ describe('AdminUserManagement admin tabs', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Test hidden from student lists.')).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Show to students' })).toBeInTheDocument();
     });
+    expect(screen.getByRole('button', { name: 'Show to students' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 
@@ -432,17 +432,17 @@ describe('AdminUserManagement admin tabs', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hidden: true }),
       });
-      expect(authFetch).toHaveBeenCalledWith('admin/tests/ix-listening/7/visibility', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hidden: true }),
-      });
+    });
+    expect(authFetch).toHaveBeenCalledWith('admin/tests/ix-listening/7/visibility', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hidden: true }),
     });
 
     await waitFor(() => {
       expect(screen.getByText('Selected tests hidden from student lists.')).toBeInTheDocument();
-      expect(screen.getAllByRole('button', { name: 'Show to students' }).length).toBe(2);
     });
+    expect(screen.getAllByRole('button', { name: 'Show to students' }).length).toBe(2);
 
     fireEvent.click(screen.getByRole('button', { name: 'Select all visible' }));
     fireEvent.click(screen.getByRole('button', { name: 'Show Selected (2)' }));
@@ -453,17 +453,17 @@ describe('AdminUserManagement admin tabs', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hidden: false }),
       });
-      expect(authFetch).toHaveBeenCalledWith('admin/tests/ix-listening/7/visibility', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ hidden: false }),
-      });
+    });
+    expect(authFetch).toHaveBeenCalledWith('admin/tests/ix-listening/7/visibility', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ hidden: false }),
     });
 
     await waitFor(() => {
       expect(screen.getByText('Selected tests visible to students again.')).toBeInTheDocument();
-      expect(screen.getAllByRole('button', { name: 'Hide from students' }).length).toBe(2);
     });
+    expect(screen.getAllByRole('button', { name: 'Hide from students' }).length).toBe(2);
   });
 
   test('bulk deletes selected IX Listening tests', async () => {
@@ -539,13 +539,13 @@ describe('AdminUserManagement admin tabs', () => {
 
     await waitFor(() => {
       expect(authFetch).toHaveBeenCalledWith('admin/tests/ix-listening/6', { method: 'DELETE' });
-      expect(authFetch).toHaveBeenCalledWith('admin/tests/ix-listening/7', { method: 'DELETE' });
     });
+    expect(authFetch).toHaveBeenCalledWith('admin/tests/ix-listening/7', { method: 'DELETE' });
 
     await waitFor(() => {
       expect(screen.getByText('Selected tests deleted permanently.')).toBeInTheDocument();
-      expect(screen.getByText('No tests found for the current filters.')).toBeInTheDocument();
     });
+    expect(screen.getByText('No tests found for the current filters.')).toBeInTheDocument();
   });
 
   test('shows submission cards for a selected user and deletes a writing submission', async () => {
@@ -748,8 +748,8 @@ describe('AdminUserManagement admin tabs', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Number Match')).toBeInTheDocument();
-      expect(screen.queryByText('Placement Teacher')).not.toBeInTheDocument();
     });
+    expect(screen.queryByText('Placement Teacher')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));
 
