@@ -1,24 +1,7 @@
 // Ngữ pháp Prepare 4 (2nd edition) theo cột "Grammar" của 20 unit trong Student's Book.
 // Câu, nghĩa và giải thích do đội dự án tự soạn; nghĩa tiếng Việt CHƯA có giáo viên kiểm tra.
 // Mỗi mục: [câu tiếng Anh, nghĩa tiếng Việt, điểm ngữ pháp]. Mỗi câu chỉ có một thứ tự đúng.
-import { GRAMMAR_TIPS } from "./mindsetGrammarData";
-
-const TIPS = {
-  ...GRAMMAR_TIPS,
-  notAsAs: ["not as ... as", "not as + tính từ + as: không bằng. Ví dụ: not as big as."],
-  reflexive: ["Reflexive pronouns", "myself, yourself, himself, herself, ourselves, themselves: người làm và người chịu tác động là một."],
-  eachOther: ["each other", "each other: nhau, giữa hai hay nhiều người với nhau."],
-  futureArr: ["Present continuous for the future", "am/is/are + V-ing + thời gian tương lai: lịch hẹn đã sắp xếp."],
-  beenGone: ["been and gone", "have been to: đã đến rồi và đã về; have gone to: đã đi và chưa về."],
-  forSince: ["for and since", "for + khoảng thời gian (for ten years); since + mốc thời gian (since 2020)."],
-  howLong: ["How long ...?", "How long + have/has + chủ ngữ + V3: hỏi việc kéo dài đến bây giờ."],
-  aLotOf: ["a lot of", "a lot of + danh từ đếm được hoặc không đếm được: nhiều."],
-  probModal: ["Modals of probability", "must: chắc chắn; may / might / could: có thể; can't: không thể."],
-  probAdverb: ["Adverbs of probability", "definitely, probably, perhaps: mức độ chắc chắn. Definitely/probably đứng sau will và sau to be."],
-  zeroConditional: ["Zero conditional", "If + hiện tại đơn, hiện tại đơn: sự thật hoặc kết quả luôn đúng."],
-  reportedCommand: ["Reported commands", "told/asked + người + (not) to + V: thuật lại lời yêu cầu."],
-  reportedStatement: ["Reported speech", "said (that) / told me (that) + mệnh đề lùi một thì: am → was, will → would, can → could."],
-};
+import { PREPARE_TIPS as TIPS } from "./prepareGrammarTips";
 
 const unit = (id, title, icon, rows) => ({
   id,

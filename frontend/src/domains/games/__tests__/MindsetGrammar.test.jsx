@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import GrammarBuilder from "../components/GrammarBuilder";
 import { GAMES, getGamesForLevel } from "../gameCatalog";
+import { PREPARE3_GRAMMAR_UNITS } from "../prepare3GrammarData";
 import { PREPARE4_GRAMMAR_UNITS } from "../prepare4GrammarData";
 import { MINDSET1_GRAMMAR_UNITS, MINDSET2_GRAMMAR_UNITS, MINDSET3_GRAMMAR_UNITS } from "../mindsetGrammarData";
 
@@ -51,18 +52,21 @@ describe("Mindset grammar game", () => {
   });
 });
 
-describe("Prepare 4 grammar data", () => {
-  test("has 20 units of 10 unique, well-formed sentences and is listed under Prepare 4", () => {
-    expect(PREPARE4_GRAMMAR_UNITS).toHaveLength(20);
-    PREPARE4_GRAMMAR_UNITS.forEach((unit) => expect(unit.words).toHaveLength(10));
-    const sentences = PREPARE4_GRAMMAR_UNITS.flatMap((unit) => unit.words);
+describe.each([
+  [3, PREPARE3_GRAMMAR_UNITS],
+  [4, PREPARE4_GRAMMAR_UNITS],
+])("Prepare %s grammar data", (book, units) => {
+  test("has 20 units of 10 unique, well-formed sentences and is listed under its book", () => {
+    expect(units).toHaveLength(20);
+    units.forEach((unit) => expect(unit.words).toHaveLength(10));
+    const sentences = units.flatMap((unit) => unit.words);
     expect(new Set(sentences.map((s) => s.text)).size).toBe(sentences.length);
     sentences.forEach((s) => {
       expect(s.text).toMatch(/^[A-Z].*[.?]$/);
       expect(s.text).not.toMatch(/\s{2,}/);
       expect(s.vi && s.point && s.tip).toBeTruthy();
     });
-    const ids = getGamesForLevel(GAMES, "prepare-4").map((g) => g.id);
-    expect(ids).toEqual(["pr4-vocab-match", "pr4-gap-fill", "pr4-spelling", "pr4-grammar"]);
+    const ids = getGamesForLevel(GAMES, `prepare-${book}`).map((g) => g.id);
+    expect(ids).toEqual(["vocab-match", "gap-fill", "spelling", "grammar"].map((game) => `pr${book}-${game}`));
   });
 });
