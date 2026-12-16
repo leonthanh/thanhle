@@ -6,6 +6,7 @@ import { GATEWAY_B1_UNITS } from "./gatewayB1Data";
 import { MINDSET1_UNITS } from "./mindset1Data";
 import { MINDSET2_UNITS } from "./mindset2Data";
 import { MINDSET3_UNITS } from "./mindset3Data";
+import { PREPARE2_UNITS } from "./prepare2Data";
 import { PREPARE3_UNITS } from "./prepare3Data";
 import { PREPARE4_UNITS } from "./prepare4Data";
 
@@ -13,6 +14,7 @@ import { PREPARE4_UNITS } from "./prepare4Data";
 export const VOCAB_BANDS = Object.freeze({
   ms1: { id: "ms1", label: "Mindset for IX 1", units: MINDSET1_UNITS },
   pr4: { id: "pr4", label: "Prepare 4", units: PREPARE4_UNITS },
+  pr2: { id: "pr2", label: "Prepare 2", units: PREPARE2_UNITS },
   pr3: { id: "pr3", label: "Prepare 3", units: PREPARE3_UNITS },
   ms2: { id: "ms2", label: "Mindset for IX 2", units: MINDSET2_UNITS },
   ms3: { id: "ms3", label: "Mindset for IX 3", units: MINDSET3_UNITS },
