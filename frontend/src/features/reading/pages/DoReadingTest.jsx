@@ -859,6 +859,9 @@ const DoReadingTest = () => {
   const attemptLimitReachedRef = useRef(false);
   const timingSyncBlockedUntilRef = useRef(0);
   const timingSyncInFlightRef = useRef(false);
+  // Bản mới nhất của hàm lưu. Lịch 30 giây (effect bên dưới) gọi qua ref này nên
+  // không bị đặt lại mỗi khi đồng hồ nhảy.
+  const persistDraftRef = useRef(null);
   useEffect(() => {
     if (
       !started ||
@@ -965,23 +968,9 @@ const DoReadingTest = () => {
       }
     };
 
-    const intervalId = setInterval(persistDraft, SERVER_AUTOSAVE_INTERVAL_MS);
-    const onBeforeUnload = () => {
-      persistDraft();
-    };
-    const onVisibilityChange = () => {
-      if (document.visibilityState === "hidden") {
-        persistDraft();
-      }
-    };
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
+    persistDraftRef.current = persistDraft;
     return () => {
-      clearInterval(intervalId);
-      window.removeEventListener("beforeunload", onBeforeUnload);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
+      persistDraftRef.current = null;
     };
   }, [
     activeQuestion,
@@ -997,6 +986,23 @@ const DoReadingTest = () => {
     timeRemaining,
     attemptLimitReached,
   ]);
+
+  useEffect(() => {
+    const persist = () => persistDraftRef.current?.();
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") persist();
+    };
+
+    const intervalId = setInterval(persist, SERVER_AUTOSAVE_INTERVAL_MS);
+    window.addEventListener("beforeunload", persist);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      clearInterval(intervalId);
+      window.removeEventListener("beforeunload", persist);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
 
   const reconcileServerTiming = useCallback(async () => {
     if (!started || submitted || attemptLimitReachedRef.current) return;
@@ -1307,12 +1313,9 @@ const DoReadingTest = () => {
 
   // Timer countdown (runs only when started)
   useEffect(() => {
-    if (
-      submitted ||
-      attemptLimitReached ||
-      !started ||
-      !Number.isFinite(expiresAtRef.current)
-    ) return;
+    // Không đòi có sẵn mốc hết giờ ở đây: khi tải lại trang, mốc đó đến sau.
+    // tick() tự bỏ qua cho tới khi có.
+    if (submitted || attemptLimitReached || !started) return;
 
     const tick = () => {
       const expiresAtMs = expiresAtRef.current;

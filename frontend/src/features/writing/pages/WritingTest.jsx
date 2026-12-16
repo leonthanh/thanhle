@@ -659,22 +659,29 @@ const WritingTest = () => {
     user?.id,
   ]);
 
+  // saveDraftToServer được tạo lại mỗi giây (phụ thuộc timeLeft). Lịch 30 giây gọi
+  // qua ref để không bị đặt lại liên tục.
+  const saveDraftRef = useRef(saveDraftToServer);
+  useEffect(() => {
+    saveDraftRef.current = saveDraftToServer;
+  }, [saveDraftToServer]);
+
   useEffect(() => {
     if (isHydratingDraft || submitted || attemptLimitReached) return;
     if ((!isPlacementRuntime && !user?.id) || !selectedTestId) return;
 
     const intervalId = setInterval(() => {
-      saveDraftToServer();
+      saveDraftRef.current();
     }, SERVER_AUTOSAVE_INTERVAL_MS);
 
     const onVisibility = () => {
       if (document.visibilityState === "hidden") {
-        saveDraftToServer({ force: true, keepalive: true });
+        saveDraftRef.current({ force: true, keepalive: true });
       }
     };
 
     const onPageHide = () => {
-      saveDraftToServer({ force: true, keepalive: true });
+      saveDraftRef.current({ force: true, keepalive: true });
     };
 
     document.addEventListener("visibilitychange", onVisibility);
@@ -684,7 +691,7 @@ const WritingTest = () => {
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
     };
-  }, [attemptLimitReached, isHydratingDraft, isPlacementRuntime, saveDraftToServer, selectedTestId, submitted, user?.id]);
+  }, [attemptLimitReached, isHydratingDraft, isPlacementRuntime, selectedTestId, submitted, user?.id]);
 
   useEffect(() => {
     if (isHydratingDraft || submitted || attemptLimitReached || !started) return;
