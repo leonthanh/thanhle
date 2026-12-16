@@ -13,7 +13,8 @@ const sequelize = new Sequelize(
   {
     host: isProd ? process.env.PROD_DB_HOST : process.env.DB_HOST || 'localhost',
     dialect: 'mysql',
-    port: 3306,
+    // Máy dev đi qua SSH tunnel nên port có thể khác 3306 (đặt DB_PORT trong .env)
+    port: isProd ? 3306 : Number(process.env.DB_PORT) || 3306,
     logging: false,
   }
 );

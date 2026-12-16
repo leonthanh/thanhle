@@ -52,9 +52,7 @@ describe('Listening start gate (play modal)', () => {
 
     // Click the Play button in the modal
     const playBtn = screen.getByText('Play & Start');
-    await act(async () => {
-      fireEvent.click(playBtn);
-    });
+    fireEvent.click(playBtn);
 
     // Modal should be gone
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
@@ -84,9 +82,7 @@ describe('Listening start gate (play modal)', () => {
 
     // Clicking resume should call play()
     const playSpy2 = jest.spyOn(window.HTMLMediaElement.prototype, 'play').mockImplementation(() => Promise.resolve());
-    await act(async () => {
-      fireEvent.click(resumeBtn);
-    });
+    fireEvent.click(resumeBtn);
 
     expect(playSpy2).toHaveBeenCalled();
     playSpy2.mockRestore();
@@ -102,17 +98,13 @@ describe('Listening start gate (play modal)', () => {
     const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
 
     // Fire ended event
-    act(() => {
-      fireEvent(audioEl, new Event('ended'));
-    });
+    fireEvent(audioEl, new Event('ended'));
 
     // The warning should be visible
     expect(screen.getByText('Audio can only be played once.')).toBeInTheDocument();
 
     // Try to play again (user attempt) -> should trigger alert
-    act(() => {
-      fireEvent(audioEl, new Event('play'));
-    });
+    fireEvent(audioEl, new Event('play'));
     expect(alertSpy).toHaveBeenCalled();
     alertSpy.mockRestore();
 
@@ -232,9 +224,7 @@ describe('Listening start gate (play modal)', () => {
     );
 
     const startBtn = await screen.findByText('Play & Start');
-    await act(async () => {
-      fireEvent.click(startBtn);
-    });
+    fireEvent.click(startBtn);
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.queryByText('Listening Results')).toBeNull();
@@ -273,9 +263,7 @@ describe('Listening start gate (play modal)', () => {
     );
 
     const startBtn = await screen.findByText('Play & Start');
-    await act(async () => {
-      fireEvent.click(startBtn);
-    });
+    fireEvent.click(startBtn);
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.queryByText('Listening Results')).toBeNull();
@@ -382,9 +370,7 @@ describe('Listening start gate (play modal)', () => {
     );
 
     const startBtn = await screen.findByText('Play & Start');
-    await act(async () => {
-      fireEvent.click(startBtn);
-    });
+    fireEvent.click(startBtn);
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
@@ -464,9 +450,7 @@ describe('Listening start gate (play modal)', () => {
     );
 
     const startBtn = await screen.findByText('Play & Start');
-    await act(async () => {
-      fireEvent.click(startBtn);
-    });
+    fireEvent.click(startBtn);
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(screen.queryByText('Listening Results')).toBeNull();

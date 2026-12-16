@@ -20,6 +20,8 @@ const NOTEBOOK_BANDS = [
   { id: "ix56", label: "5-6.5", name: "Band 5-6.5" },
   { id: "ix67", label: "6.5-7.5", name: "Band 6.5-7.5" },
   { id: "gwb1", label: "Gateway", name: "Gateway B1+" },
+  { id: "pr3", label: "Prepare 3", name: "Prepare 3" },
+  { id: "pr4", label: "Prepare 4", name: "Prepare 4" },
 ];
 
 const RING_RADIUS = 52;

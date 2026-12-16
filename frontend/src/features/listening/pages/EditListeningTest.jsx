@@ -249,16 +249,6 @@ const EditListeningTest = () => {
     }
   }, [id, setParts]);
 
-  if (!allowedToManage) {
-    return (
-      <div style={{ padding: 40, textAlign: 'center' }}>
-        <h2>Bạn không có quyền sửa đề Listening</h2>
-        <p>Nếu bạn cho rằng đây là lỗi, vui lòng liên hệ quản trị hệ thống.</p>
-        <button onClick={() => navigate('/select-test')} style={{ marginTop: 16, padding: '8px 14px' }}>Quay lại</button>
-      </div>
-    );
-  }
-
   // Reconstruct parts from database format to editor format
   const reconstructParts = (partInstructions, questions, partAudioUrls) => {
     if (!partInstructions || !Array.isArray(partInstructions)) {
@@ -396,7 +386,7 @@ const EditListeningTest = () => {
 
   // Auto-save every 30 seconds + on page unload (only after data is loaded)
   useEffect(() => {
-    if (loading) return;
+    if (loading || !allowedToManage) return;
     const interval = setInterval(saveToLocalStorage, 30000);
     const handleBeforeUnload = () => saveToLocalStorage();
     window.addEventListener('beforeunload', handleBeforeUnload);
@@ -404,7 +394,7 @@ const EditListeningTest = () => {
       clearInterval(interval);
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, [saveToLocalStorage, loading]);
+  }, [saveToLocalStorage, loading, allowedToManage]);
 
   // Handle confirm update
   const handleConfirmUpdate = async () => {
@@ -523,6 +513,16 @@ const EditListeningTest = () => {
   };
 
   const totalQuestions = calculateTotalQuestions(parts);
+
+  if (!allowedToManage) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center' }}>
+        <h2>Bạn không có quyền sửa đề Listening</h2>
+        <p>Nếu bạn cho rằng đây là lỗi, vui lòng liên hệ quản trị hệ thống.</p>
+        <button onClick={() => navigate('/select-test')} style={{ marginTop: 16, padding: '8px 14px' }}>Quay lại</button>
+      </div>
+    );
+  }
 
   // Loading state
   if (loading) {

@@ -1,7 +1,9 @@
-import { apiPath, authFetch, getAuthHeaders } from "../api";
+import { apiPath, authFetch } from "../../../../test/apiMock";
 import { fetchAdminSubmissionJson } from "../adminSubmissionRequests";
 
-jest.mock("../api", () => ({
+// jest.config.cjs ánh xạ "./api" (import trong adminSubmissionRequests.js) sang test/apiMock.js,
+// nên phải mock đúng module đó chứ không phải src/shared/utils/api.js.
+jest.mock("../../../../test/apiMock", () => ({
   apiPath: jest.fn((path) => `/api/${path}`),
   authFetch: jest.fn(),
   getAuthHeaders: jest.fn(() => ({ Authorization: "Bearer test-token" })),
