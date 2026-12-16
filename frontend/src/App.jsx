@@ -35,8 +35,8 @@ const getAnalyticsSessionId = () => {
     if (existing) return existing;
 
     const generated =
-      (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function'
-        ? globalThis.crypto.randomUUID()
+      (window.crypto && typeof window.crypto.randomUUID === 'function'
+        ? window.crypto.randomUUID()
         : `${Date.now()}-${Math.random().toString(16).slice(2)}`
       ).slice(0, 80);
     sessionStorage.setItem(ANALYTICS_SESSION_KEY, generated);

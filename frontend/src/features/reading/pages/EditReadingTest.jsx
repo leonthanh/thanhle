@@ -138,16 +138,6 @@ const EditReadingTest = () => {
     }
   }, [testId, hasLoaded, setPassages]);
 
-  if (!allowedToManage) {
-    return (
-      <div style={{ padding: 40, textAlign: 'center' }}>
-        <h2>Bạn không có quyền sửa đề Reading</h2>
-        <p>Nếu bạn cho rằng đây là lỗi, vui lòng liên hệ quản trị hệ thống.</p>
-        <button onClick={() => navigate('/select-test')} style={{ marginTop: 16, padding: '8px 14px' }}>Quay lại</button>
-      </div>
-    );
-  }
-
   // Handle review
   const handleReview = (e) => {
     if (e) e.preventDefault();
@@ -207,7 +197,7 @@ const EditReadingTest = () => {
 
   // Auto-save every 30 seconds + on page unload (only after data is loaded)
   useEffect(() => {
-    if (!hasLoaded) return;
+    if (!hasLoaded || !allowedToManage) return;
     const interval = setInterval(saveToLocalStorage, 30000);
     const handleBeforeUnload = () => saveToLocalStorage();
     window.addEventListener('beforeunload', handleBeforeUnload);
@@ -215,7 +205,7 @@ const EditReadingTest = () => {
       clearInterval(interval);
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, [saveToLocalStorage, hasLoaded]);
+  }, [saveToLocalStorage, hasLoaded, allowedToManage]);
 
   // Handle confirm update
   const handleConfirmUpdate = async () => {
@@ -367,6 +357,16 @@ const EditReadingTest = () => {
       setIsReviewing(false);
     }
   };
+
+  if (!allowedToManage) {
+    return (
+      <div style={{ padding: 40, textAlign: 'center' }}>
+        <h2>Bạn không có quyền sửa đề Reading</h2>
+        <p>Nếu bạn cho rằng đây là lỗi, vui lòng liên hệ quản trị hệ thống.</p>
+        <button onClick={() => navigate('/select-test')} style={{ marginTop: 16, padding: '8px 14px' }}>Quay lại</button>
+      </div>
+    );
+  }
 
   // Loading state
   if (loading) {

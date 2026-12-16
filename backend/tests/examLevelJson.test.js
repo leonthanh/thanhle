@@ -90,7 +90,11 @@ describe("exam level JSON fields", () => {
       expect(response.body[0]).toEqual(expect.objectContaining({ skills, skillConfig }));
     }
     const hub = await request(app).get("/api/exam-levels/prepare").expect(200);
-    expect(hub.body).toEqual(expect.objectContaining({ skills, skillConfig }));
+    // Trang hub của Prepare luôn đặt Listening 15 phút, dù cấu hình cũ trong DB ghi 30.
+    expect(hub.body).toEqual(expect.objectContaining({
+      skills,
+      skillConfig: { ...skillConfig, listening: { ...skillConfig.listening, durationMinutes: 15 } },
+    }));
     await request(app).get("/api/exam-levels/prepare/listening/tests").expect(200, []);
     await request(app).get("/api/exam-levels/prepare/reading-writing/tests").expect(200, []);
   });
