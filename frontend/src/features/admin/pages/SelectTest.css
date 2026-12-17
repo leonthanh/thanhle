@@ -193,6 +193,10 @@
   background: linear-gradient(135deg, #2f6f3e 0%, #417e4b 100%);
 }
 
+.select-test-sidePlatform--prepare.is-active {
+  background: linear-gradient(135deg, #c42b1c 0%, #ef5a2b 100%);
+}
+
 .select-test-sidePlatform--orange.is-active {
   background: linear-gradient(135deg, #d45512 0%, #ff8a34 100%);
 }
@@ -3031,4 +3035,71 @@ body.dark-mode .select-test-search::placeholder {
   .select-test-cardActions {
     padding: 0 11px 11px;
   }
+}
+
+/* Thẻ bài test: nền xanh (cùng màu nút Login), chữ trắng, không dùng ảnh logo. Đặt cuối file để thắng cả chế độ tối. */
+body .select-test-card.select-test-card {
+  --card-accent: #ffffff;
+  background: linear-gradient(135deg, #0f3f94 0%, #2563eb 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 16px 28px rgba(37, 99, 235, 0.22);
+  color: #ffffff;
+}
+
+body .select-test-card.select-test-card::before {
+  content: none;
+}
+
+body .select-test-card.select-test-card::after {
+  background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.16), transparent 40%);
+}
+
+body .select-test-card.select-test-card--disabled {
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+  filter: saturate(0.6) brightness(0.92);
+}
+
+body .select-test-card .select-test-cardBadge,
+body .select-test-card .select-test-cardNum,
+body .select-test-card .select-test-cardPill,
+body .select-test-card .select-test-cardPlacementState,
+body .select-test-card .select-test-cardCompletionState {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+body .select-test-card .select-test-cardPlacementState.is-active {
+  background: #ffffff;
+  color: #0f3f94;
+}
+
+body .select-test-card .select-test-cardTitleBadge {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+body .select-test-card .select-test-cardText,
+body .select-test-card .select-test-cardFootnote,
+body .select-test-card .select-test-cardTitle,
+body .select-test-card .select-test-cardActionHint,
+body .select-test-card .select-test-cardActionHint.is-complete {
+  color: #ffffff;
+}
+
+body .select-test-card .select-test-cardFooter {
+  border-top-color: rgba(255, 255, 255, 0.24);
+}
+
+body .select-test-card .select-test-edit,
+body .select-test-card .select-test-edit--orange,
+body .select-test-card .select-test-placementToggle {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+body .select-test-card .select-test-placementToggle.is-active {
+  background: #ffffff;
+  color: #0f3f94;
 }
