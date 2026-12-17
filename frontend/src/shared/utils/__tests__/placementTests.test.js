@@ -1,5 +1,6 @@
 import {
   filterPlacementGroups,
+  filterRetiredPlacementItems,
   buildPlacementSelectionKey,
   buildPlacementAttemptItemRuntimePath,
   getPlacementItemSummaryCounts,
@@ -235,5 +236,14 @@ describe("placementTests", () => {
       },
     ]);
     expect(getPlacementItemSummaryCounts([gatewayItem]).gateway).toBe(1);
+  });
+  test("hides retired FCE items from the Orange group but keeps General and other Orange tests", () => {
+    const items = [
+      { platform: "orange", skill: "reading", testId: "1", badge: "KET", title: "KET-Reading" },
+      { platform: "orange", skill: "reading", testId: "2", badge: "FCE", title: "Reading & writing", subtitle: "FCE • Reading & Writing • Level Test Cty Bay" },
+      { platform: "general", skill: "reading", testId: "3", title: "Level Test Cty Bay", subtitle: "FCE • Reading" },
+    ];
+    expect(filterRetiredPlacementItems(items).map((item) => item.testId)).toEqual(["1", "3"]);
+    expect(filterRetiredPlacementItems(undefined)).toEqual([]);
   });
 });

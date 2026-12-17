@@ -229,6 +229,14 @@ export const comparePlacementItems = (platform, left, right) => {
   return Number(left?.sortOrder || 0) - Number(right?.sortOrder || 0);
 };
 
+// FCE đã chuyển sang General; bài FCE cũ còn nằm trong gói placement (nhóm Orange) thì không hiển thị nữa.
+const isRetiredPlacementItem = (item) =>
+  normalizePlacementGroupValue(item?.platform) === "orange" &&
+  [item?.testType, item?.badge, item?.subtitle].some((value) => /\bfce\b/i.test(normalizeText(value)));
+
+export const filterRetiredPlacementItems = (items) =>
+  (Array.isArray(items) ? items : []).filter((item) => !isRetiredPlacementItem(item));
+
 export const groupPlacementItems = (items) => {
   const buckets = {
     ix: [],

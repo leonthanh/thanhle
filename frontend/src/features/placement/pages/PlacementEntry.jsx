@@ -6,6 +6,7 @@ import {
   buildPlacementAttemptPath,
   buildPlacementSharePath,
   filterPlacementGroups,
+  filterRetiredPlacementItems,
   getPlacementSkillLabel,
   getPlacementItemSummaryCounts,
   groupPlacementItems,
@@ -108,7 +109,7 @@ const PlacementEntry = () => {
   }, [shareToken]);
 
   const selections = useMemo(
-    () => (Array.isArray(placementPackage?.items) ? placementPackage.items : []),
+    () => filterRetiredPlacementItems(placementPackage?.items),
     [placementPackage?.items]
   );
 

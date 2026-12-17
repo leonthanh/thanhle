@@ -778,3 +778,31 @@
     transition: none;
   }
 }
+/* Thẻ bài test: nền xanh (cùng màu nút Login), chữ trắng, không dùng ảnh logo. */
+.placement-entry-testCard.placement-entry-testCard {
+  background: linear-gradient(135deg, #0f3f94 0%, #2563eb 100%);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 16px 28px rgba(37, 99, 235, 0.22);
+  color: #ffffff;
+}
+
+.placement-entry-testCard.placement-entry-testCard::before {
+  content: none;
+}
+
+.placement-entry-testCard.placement-entry-testCard::after {
+  background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.16), transparent 40%);
+}
+
+.placement-entry-testCard.placement-entry-testCard .placement-entry-testTitle,
+.placement-entry-testCard.placement-entry-testCard .placement-entry-testSubtitle {
+  color: #ffffff;
+}
+
+.placement-entry-testCard.placement-entry-testCard .placement-entry-testBadge,
+.placement-entry-testCard.placement-entry-testCard .placement-entry-testNumber,
+.placement-entry-testCard.placement-entry-testCard .placement-entry-testMeta span {
+  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}

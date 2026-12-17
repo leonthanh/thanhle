@@ -51,6 +51,16 @@ const grammarFor = (gameId, band, label, loadUnits) =>
 const Ms1Grammar = grammarFor("ms1-grammar", "ms1", "Mindset for IX 1", () => import("../mindsetGrammarData").then((d) => d.MINDSET1_GRAMMAR_UNITS));
 const Ms2Grammar = grammarFor("ms2-grammar", "ms2", "Mindset for IX 2", () => import("../mindsetGrammarData").then((d) => d.MINDSET2_GRAMMAR_UNITS));
 const Ms3Grammar = grammarFor("ms3-grammar", "ms3", "Mindset for IX 3", () => import("../mindsetGrammarData").then((d) => d.MINDSET3_GRAMMAR_UNITS));
+const Pr1Grammar = grammarFor("pr1-grammar", "pr1", "Prepare 1", () => import("../prepare1GrammarData").then((d) => d.PREPARE1_GRAMMAR_UNITS));
+const Pr1Match = forBand(() => import("../components/VocabMatch"), "pr1");
+const Pr1GapFill = forBand(() => import("../components/GapFillQuiz"), "pr1");
+const Pr1Spelling = forBand(() => import("../components/SpellingScramble"), "pr1");
+const Pr1MistakeReview = forBand(() => import("../components/MistakeReview"), "pr1");
+const Pr2Grammar = grammarFor("pr2-grammar", "pr2", "Prepare 2", () => import("../prepare2GrammarData").then((d) => d.PREPARE2_GRAMMAR_UNITS));
+const Pr2Match = forBand(() => import("../components/VocabMatch"), "pr2");
+const Pr2GapFill = forBand(() => import("../components/GapFillQuiz"), "pr2");
+const Pr2Spelling = forBand(() => import("../components/SpellingScramble"), "pr2");
+const Pr2MistakeReview = forBand(() => import("../components/MistakeReview"), "pr2");
 const Pr3Grammar = grammarFor("pr3-grammar", "pr3", "Prepare 3", () => import("../prepare3GrammarData").then((d) => d.PREPARE3_GRAMMAR_UNITS));
 const Pr3Match = forBand(() => import("../components/VocabMatch"), "pr3");
 const Pr3GapFill = forBand(() => import("../components/GapFillQuiz"), "pr3");
@@ -61,6 +71,11 @@ const Pr4Match = forBand(() => import("../components/VocabMatch"), "pr4");
 const Pr4GapFill = forBand(() => import("../components/GapFillQuiz"), "pr4");
 const Pr4Spelling = forBand(() => import("../components/SpellingScramble"), "pr4");
 const Pr4MistakeReview = forBand(() => import("../components/MistakeReview"), "pr4");
+const Pr5Grammar = grammarFor("pr5-grammar", "pr5", "Prepare 5", () => import("../prepare5GrammarData").then((d) => d.PREPARE5_GRAMMAR_UNITS));
+const Pr5Match = forBand(() => import("../components/VocabMatch"), "pr5");
+const Pr5GapFill = forBand(() => import("../components/GapFillQuiz"), "pr5");
+const Pr5Spelling = forBand(() => import("../components/SpellingScramble"), "pr5");
+const Pr5MistakeReview = forBand(() => import("../components/MistakeReview"), "pr5");
 const Ms1Match = forBand(() => import("../components/VocabMatch"), "ms1");
 const Ms1GapFill = forBand(() => import("../components/GapFillQuiz"), "ms1");
 const Ms1Spelling = forBand(() => import("../components/SpellingScramble"), "ms1");
@@ -74,6 +89,16 @@ const Ms3GapFill = forBand(() => import("../components/GapFillQuiz"), "ms3");
 const Ms3Spelling = forBand(() => import("../components/SpellingScramble"), "ms3");
 const Ms3MistakeReview = forBand(() => import("../components/MistakeReview"), "ms3");
 const GAME_COMPONENTS = {
+  "pr1-vocab-match": Pr1Match,
+  "pr1-gap-fill": Pr1GapFill,
+  "pr1-spelling": Pr1Spelling,
+  "pr1-mistake-review": Pr1MistakeReview,
+  "pr1-grammar": Pr1Grammar,
+  "pr2-vocab-match": Pr2Match,
+  "pr2-gap-fill": Pr2GapFill,
+  "pr2-spelling": Pr2Spelling,
+  "pr2-mistake-review": Pr2MistakeReview,
+  "pr2-grammar": Pr2Grammar,
   "pr3-vocab-match": Pr3Match,
   "pr3-gap-fill": Pr3GapFill,
   "pr3-spelling": Pr3Spelling,
@@ -84,6 +109,11 @@ const GAME_COMPONENTS = {
   "pr4-spelling": Pr4Spelling,
   "pr4-mistake-review": Pr4MistakeReview,
   "pr4-grammar": Pr4Grammar,
+  "pr5-vocab-match": Pr5Match,
+  "pr5-gap-fill": Pr5GapFill,
+  "pr5-spelling": Pr5Spelling,
+  "pr5-mistake-review": Pr5MistakeReview,
+  "pr5-grammar": Pr5Grammar,
   "ms1-grammar": Ms1Grammar,
   "ms2-grammar": Ms2Grammar,
   "ms3-grammar": Ms3Grammar,
