@@ -6,6 +6,7 @@ import { PREPARE1_GRAMMAR_UNITS } from "../prepare1GrammarData";
 import { PREPARE2_GRAMMAR_UNITS } from "../prepare2GrammarData";
 import { PREPARE3_GRAMMAR_UNITS } from "../prepare3GrammarData";
 import { PREPARE4_GRAMMAR_UNITS } from "../prepare4GrammarData";
+import { PREPARE5_GRAMMAR_UNITS } from "../prepare5GrammarData";
 import { MINDSET1_GRAMMAR_UNITS, MINDSET2_GRAMMAR_UNITS, MINDSET3_GRAMMAR_UNITS } from "../mindsetGrammarData";
 
 jest.mock("../rewards/progressApi", () => ({
@@ -59,6 +60,7 @@ describe.each([
   [2, PREPARE2_GRAMMAR_UNITS],
   [3, PREPARE3_GRAMMAR_UNITS],
   [4, PREPARE4_GRAMMAR_UNITS],
+  [5, PREPARE5_GRAMMAR_UNITS],
 ])("Prepare %s grammar data", (book, units) => {
   test("has 20 units of 10 unique, well-formed sentences and is listed under its book", () => {
     expect(units).toHaveLength(20);

@@ -13,6 +13,7 @@ import { PREPARE1_UNITS } from "../prepare1Data";
 import { PREPARE2_UNITS } from "../prepare2Data";
 import { PREPARE3_UNITS } from "../prepare3Data";
 import { PREPARE4_UNITS } from "../prepare4Data";
+import { PREPARE5_UNITS } from "../prepare5Data";
 import {
   buildGapQuestion,
   buildGapRound,
@@ -48,6 +49,7 @@ describe.each([
   ["Prepare 2", PREPARE2_UNITS, 20],
   ["Prepare 3", PREPARE3_UNITS, 20],
   ["Prepare 4", PREPARE4_UNITS, 20],
+  ["Prepare 5", PREPARE5_UNITS, 20],
 ])("%s vocabulary data", (_label, units, unitCount) => {
   test("has the expected units with usable examples", () => {
     expect(units).toHaveLength(unitCount);
@@ -67,7 +69,7 @@ describe.each([
 });
 
 describe("global vocabulary uniqueness", () => {
-  test.each([["ix35", IX_BAND_35_UNITS], ["ix45", IX_BAND_45_UNITS], ["ix56", IX_BAND_56_UNITS], ["ix67", IX_BAND_67_UNITS], ["gwb1", GATEWAY_B1_UNITS], ["ms1", MINDSET1_UNITS], ["ms2", MINDSET2_UNITS], ["ms3", MINDSET3_UNITS], ["pr1", PREPARE1_UNITS], ["pr2", PREPARE2_UNITS], ["pr3", PREPARE3_UNITS], ["pr4", PREPARE4_UNITS]])(
+  test.each([["ix35", IX_BAND_35_UNITS], ["ix45", IX_BAND_45_UNITS], ["ix56", IX_BAND_56_UNITS], ["ix67", IX_BAND_67_UNITS], ["gwb1", GATEWAY_B1_UNITS], ["ms1", MINDSET1_UNITS], ["ms2", MINDSET2_UNITS], ["ms3", MINDSET3_UNITS], ["pr1", PREPARE1_UNITS], ["pr2", PREPARE2_UNITS], ["pr3", PREPARE3_UNITS], ["pr4", PREPARE4_UNITS], ["pr5", PREPARE5_UNITS]])(
     "no word appears in two units of %s (mistake keys must be unique)",
     (_band, units) => {
       const all = units.flatMap((unit) => unit.words.map((w) => w.word.toLowerCase()));

@@ -10,11 +10,13 @@ import { PREPARE1_UNITS } from "./prepare1Data";
 import { PREPARE2_UNITS } from "./prepare2Data";
 import { PREPARE3_UNITS } from "./prepare3Data";
 import { PREPARE4_UNITS } from "./prepare4Data";
+import { PREPARE5_UNITS } from "./prepare5Data";
 
 // Mỗi band có bộ unit riêng. id cũng là tiền tố khóa trong sổ lỗi sai ("ix35:word").
 export const VOCAB_BANDS = Object.freeze({
   ms1: { id: "ms1", label: "Mindset for IX 1", units: MINDSET1_UNITS },
   pr4: { id: "pr4", label: "Prepare 4", units: PREPARE4_UNITS },
+  pr5: { id: "pr5", label: "Prepare 5", units: PREPARE5_UNITS },
   pr1: { id: "pr1", label: "Prepare 1", units: PREPARE1_UNITS },
   pr2: { id: "pr2", label: "Prepare 2", units: PREPARE2_UNITS },
   pr3: { id: "pr3", label: "Prepare 3", units: PREPARE3_UNITS },
