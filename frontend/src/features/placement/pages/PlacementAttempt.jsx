@@ -8,6 +8,7 @@ import {
   buildPlacementSharePath,
   filterPlacementGroups,
   getPlacementSkillLabel,
+  filterRetiredPlacementItems,
   getPlacementItemSummaryCounts,
   groupPlacementItems,
 } from "../../../shared/utils/placementTests";
@@ -82,7 +83,7 @@ const PlacementAttempt = () => {
     };
   }, [attemptToken]);
 
-  const items = Array.isArray(attempt?.items) ? attempt.items : [];
+  const items = useMemo(() => filterRetiredPlacementItems(attempt?.items), [attempt?.items]);
   const summary = useMemo(() => {
     const fallbackSummary = getPlacementItemSummaryCounts(items);
     if (!attempt?.summary || typeof attempt.summary !== "object") {
