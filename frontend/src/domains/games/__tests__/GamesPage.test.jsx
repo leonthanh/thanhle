@@ -74,9 +74,10 @@ describe("Games page", () => {
     fireEvent.click(within(levelNav).getByRole("button", { name: /Band 3.5-4.5/ }));
     expect(screen.getByRole("heading", { name: "IX · Band 3.5-4.5" })).toBeInTheDocument();
     fireEvent.click(within(levelNav).getByRole("button", { name: /^Prepare/ }));
-    expect(within(levelNav).getByRole("button", { name: "Prepare 1 0" })).toBeInTheDocument();
+    expect(within(levelNav).getByRole("button", { name: "Prepare 1 4" })).toBeInTheDocument();
     expect(within(levelNav).queryByRole("button", { name: /Starters/ })).not.toBeInTheDocument();
-    fireEvent.click(within(levelNav).getByRole("button", { name: "Prepare 1 0" }));
+    fireEvent.click(within(levelNav).getByRole("button", { name: /^Orange/ }));
+    fireEvent.click(within(levelNav).getByRole("button", { name: "KET 0" }));
     expect(screen.getByRole("heading", { name: "No games here yet" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "View all games" }));
     fireEvent.click(screen.getByRole("link", { name: "Play Weather Memory Match" }));

@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import GrammarBuilder from "../components/GrammarBuilder";
 import { GAMES, getGamesForLevel } from "../gameCatalog";
+import { PREPARE1_GRAMMAR_UNITS } from "../prepare1GrammarData";
 import { PREPARE2_GRAMMAR_UNITS } from "../prepare2GrammarData";
 import { PREPARE3_GRAMMAR_UNITS } from "../prepare3GrammarData";
 import { PREPARE4_GRAMMAR_UNITS } from "../prepare4GrammarData";
@@ -54,6 +55,7 @@ describe("Mindset grammar game", () => {
 });
 
 describe.each([
+  [1, PREPARE1_GRAMMAR_UNITS],
   [2, PREPARE2_GRAMMAR_UNITS],
   [3, PREPARE3_GRAMMAR_UNITS],
   [4, PREPARE4_GRAMMAR_UNITS],
