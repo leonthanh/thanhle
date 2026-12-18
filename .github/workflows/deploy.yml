@@ -163,11 +163,18 @@ jobs:
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          # --ignore-time: chỉ tải file mới hoặc đổi kích thước (file Vite có tên băm theo nội dung),
+          # tránh tải lại toàn bộ build mỗi lần nên ít bị đứt kết nối FTP hơn.
+          # index.html không có tên băm và có thể giữ nguyên kích thước, nên luôn được tải lên riêng ở cuối.
+          deploy_timeout=900
           for attempt in 1 2 3; do
-            if lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_HOST" <<'LFTP_CMDS'
+            echo "Frontend deploy attempt $attempt/3"
+            status=0
+            timeout "$deploy_timeout" lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_HOST" <<'LFTP_CMDS' || status=$?
           set cmd:fail-exit true
-          set net:max-retries 5
+          set net:max-retries 10
+          set net:persist-retries 3
           set net:timeout 40
           set net:reconnect-interval-base 5
           set net:reconnect-interval-max 30
@@ -177,17 +184,26 @@ jobs:
           set ftp:ssl-protect-data true
           set ftp:ssl-protect-list true
           set ssl:verify-certificate yes
-          mirror -R --continue --delete --verbose=1 --parallel=1 \
+          mirror -R --continue --ignore-time --delete --verbose=1 --parallel=1 \
             -x '(^|/).*\.map$' \
             -x '(^|/).*\.txt$' \
             -x '(^|/)LICENSE$' \
             -x '(^|/).*\.webp$' \
             -x '(^|/).*\.svg$' \
+            -x '^index\.html$' \
             frontend/dist/ /ix.star-siec.edu.vn/frontend/build/
+          put -O /ix.star-siec.edu.vn/frontend/build/ frontend/dist/index.html
           bye
           LFTP_CMDS
-            then
+            if [ "$status" -eq 0 ]; then
+              echo "Frontend deploy succeeded on attempt $attempt."
               break
+            fi
+
+            if [ "$status" -eq 124 ]; then
+              echo "Frontend deploy attempt $attempt timed out after ${deploy_timeout}s."
+            else
+              echo "Frontend deploy attempt $attempt failed with exit code $status."
             fi
 
             if [ "$attempt" -eq 3 ]; then
