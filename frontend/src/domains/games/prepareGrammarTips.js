@@ -55,6 +55,9 @@ export const PREPARE_TIPS = {
   purposeClause: ["to, in order to, so that", "to / in order to + V: để làm gì; so that + mệnh đề: để có thể."],
   twoObjects: ["Verbs with two objects", "give, send, show, tell + người + vật, hoặc vật + to / for + người: give me a book = give a book to me."],
   nonDefining: ["Non-defining relative clauses", "Mệnh đề thêm thông tin, đặt giữa hai dấu phẩy, dùng who / which (không dùng that): My uncle, who lives in Paris, ..."],
+  secondConditional: ["Second conditional", "If + quá khứ đơn, would + V: điều không có thật hoặc khó xảy ra ở hiện tại."],
+  relative: ["who, which, that, where", "who: người; which: vật; that: người hoặc vật; where: nơi chốn. Đứng sau danh từ để nói rõ danh từ đó."],
+  enough: ["enough", "tính từ + enough (tall enough); enough + danh từ (enough money): đủ."],
   gerund: ["Verb + -ing", "enjoy, finish, hate, keep, mind, suggest + V-ing."],
   infinitive: ["Verb + to infinitive", "want, decide, hope, plan, learn, need, agree + to + V."],
 };
