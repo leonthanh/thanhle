@@ -88,7 +88,57 @@ const Ms3Match = forBand(() => import("../components/VocabMatch"), "ms3");
 const Ms3GapFill = forBand(() => import("../components/GapFillQuiz"), "ms3");
 const Ms3Spelling = forBand(() => import("../components/SpellingScramble"), "ms3");
 const Ms3MistakeReview = forBand(() => import("../components/MistakeReview"), "ms3");
+const OstGrammar = grammarFor("ost-grammar", "ost", "Orange Starters", () => import("../orangeStartersGrammarData").then((d) => d.ORANGE_STARTERS_GRAMMAR_UNITS));
+const OstMatch = forBand(() => import("../components/VocabMatch"), "ost");
+const OstGapFill = forBand(() => import("../components/GapFillQuiz"), "ost");
+const OstSpelling = forBand(() => import("../components/SpellingScramble"), "ost");
+const OstMistakeReview = forBand(() => import("../components/MistakeReview"), "ost");
+const OmvGrammar = grammarFor("omv-grammar", "omv", "Orange Movers", () => import("../orangeMoversGrammarData").then((d) => d.ORANGE_MOVERS_GRAMMAR_UNITS));
+const OmvMatch = forBand(() => import("../components/VocabMatch"), "omv");
+const OmvGapFill = forBand(() => import("../components/GapFillQuiz"), "omv");
+const OmvSpelling = forBand(() => import("../components/SpellingScramble"), "omv");
+const OmvMistakeReview = forBand(() => import("../components/MistakeReview"), "omv");
+const OflGrammar = grammarFor("ofl-grammar", "ofl", "Orange Flyers", () => import("../orangeFlyersGrammarData").then((d) => d.ORANGE_FLYERS_GRAMMAR_UNITS));
+const OflMatch = forBand(() => import("../components/VocabMatch"), "ofl");
+const OflGapFill = forBand(() => import("../components/GapFillQuiz"), "ofl");
+const OflSpelling = forBand(() => import("../components/SpellingScramble"), "ofl");
+const OflMistakeReview = forBand(() => import("../components/MistakeReview"), "ofl");
+const OkeGrammar = grammarFor("oke-grammar", "oke", "Orange KET", () => import("../orangeKetGrammarData").then((d) => d.ORANGE_KET_GRAMMAR_UNITS));
+const OkeMatch = forBand(() => import("../components/VocabMatch"), "oke");
+const OkeGapFill = forBand(() => import("../components/GapFillQuiz"), "oke");
+const OkeSpelling = forBand(() => import("../components/SpellingScramble"), "oke");
+const OkeMistakeReview = forBand(() => import("../components/MistakeReview"), "oke");
+const OpeGrammar = grammarFor("ope-grammar", "ope", "Orange PET", () => import("../orangePetGrammarData").then((d) => d.ORANGE_PET_GRAMMAR_UNITS));
+const OpeMatch = forBand(() => import("../components/VocabMatch"), "ope");
+const OpeGapFill = forBand(() => import("../components/GapFillQuiz"), "ope");
+const OpeSpelling = forBand(() => import("../components/SpellingScramble"), "ope");
+const OpeMistakeReview = forBand(() => import("../components/MistakeReview"), "ope");
 const GAME_COMPONENTS = {
+  "ost-vocab-match": OstMatch,
+  "ost-gap-fill": OstGapFill,
+  "ost-spelling": OstSpelling,
+  "ost-mistake-review": OstMistakeReview,
+  "ost-grammar": OstGrammar,
+  "omv-vocab-match": OmvMatch,
+  "omv-gap-fill": OmvGapFill,
+  "omv-spelling": OmvSpelling,
+  "omv-mistake-review": OmvMistakeReview,
+  "omv-grammar": OmvGrammar,
+  "ofl-vocab-match": OflMatch,
+  "ofl-gap-fill": OflGapFill,
+  "ofl-spelling": OflSpelling,
+  "ofl-mistake-review": OflMistakeReview,
+  "ofl-grammar": OflGrammar,
+  "oke-vocab-match": OkeMatch,
+  "oke-gap-fill": OkeGapFill,
+  "oke-spelling": OkeSpelling,
+  "oke-mistake-review": OkeMistakeReview,
+  "oke-grammar": OkeGrammar,
+  "ope-vocab-match": OpeMatch,
+  "ope-gap-fill": OpeGapFill,
+  "ope-spelling": OpeSpelling,
+  "ope-mistake-review": OpeMistakeReview,
+  "ope-grammar": OpeGrammar,
   "pr1-vocab-match": Pr1Match,
   "pr1-gap-fill": Pr1GapFill,
   "pr1-spelling": Pr1Spelling,

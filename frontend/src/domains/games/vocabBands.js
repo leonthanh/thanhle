@@ -11,9 +11,19 @@ import { PREPARE2_UNITS } from "./prepare2Data";
 import { PREPARE3_UNITS } from "./prepare3Data";
 import { PREPARE4_UNITS } from "./prepare4Data";
 import { PREPARE5_UNITS } from "./prepare5Data";
+import { ORANGE_STARTERS_UNITS } from "./orangeStartersData";
+import { ORANGE_MOVERS_UNITS } from "./orangeMoversData";
+import { ORANGE_FLYERS_UNITS } from "./orangeFlyersData";
+import { ORANGE_KET_UNITS } from "./orangeKetData";
+import { ORANGE_PET_UNITS } from "./orangePetData";
 
 // Mỗi band có bộ unit riêng. id cũng là tiền tố khóa trong sổ lỗi sai ("ix35:word").
 export const VOCAB_BANDS = Object.freeze({
+  ost: { id: "ost", label: "Orange Starters", units: ORANGE_STARTERS_UNITS },
+  omv: { id: "omv", label: "Orange Movers", units: ORANGE_MOVERS_UNITS },
+  ofl: { id: "ofl", label: "Orange Flyers", units: ORANGE_FLYERS_UNITS },
+  oke: { id: "oke", label: "Orange KET", units: ORANGE_KET_UNITS },
+  ope: { id: "ope", label: "Orange PET", units: ORANGE_PET_UNITS },
   ms1: { id: "ms1", label: "Mindset for IX 1", units: MINDSET1_UNITS },
   pr4: { id: "pr4", label: "Prepare 4", units: PREPARE4_UNITS },
   pr5: { id: "pr5", label: "Prepare 5", units: PREPARE5_UNITS },

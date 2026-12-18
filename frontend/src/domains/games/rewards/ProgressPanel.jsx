@@ -25,6 +25,11 @@ const NOTEBOOK_BANDS = [
   { id: "pr3", label: "Prepare 3", name: "Prepare 3" },
   { id: "pr4", label: "Prepare 4", name: "Prepare 4" },
   { id: "pr5", label: "Prepare 5", name: "Prepare 5" },
+  { id: "ost", label: "Starters", name: "Orange Starters" },
+  { id: "omv", label: "Movers", name: "Orange Movers" },
+  { id: "ofl", label: "Flyers", name: "Orange Flyers" },
+  { id: "oke", label: "KET", name: "Orange KET" },
+  { id: "ope", label: "PET", name: "Orange PET" },
 ];
 
 const RING_RADIUS = 52;

@@ -189,8 +189,6 @@ jobs:
             -x '(^|/).*\.map$' \
             -x '(^|/).*\.txt$' \
             -x '(^|/)LICENSE$' \
-            -x '(^|/).*\.webp$' \
-            -x '(^|/).*\.svg$' \
             -x '^index\.html$' \
             frontend/dist/ /ix.star-siec.edu.vn/frontend/build/
           put -O /ix.star-siec.edu.vn/frontend/build/ frontend/dist/index.html

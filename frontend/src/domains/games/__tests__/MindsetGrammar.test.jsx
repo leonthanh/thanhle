@@ -7,6 +7,11 @@ import { PREPARE2_GRAMMAR_UNITS } from "../prepare2GrammarData";
 import { PREPARE3_GRAMMAR_UNITS } from "../prepare3GrammarData";
 import { PREPARE4_GRAMMAR_UNITS } from "../prepare4GrammarData";
 import { PREPARE5_GRAMMAR_UNITS } from "../prepare5GrammarData";
+import { ORANGE_STARTERS_GRAMMAR_UNITS } from "../orangeStartersGrammarData";
+import { ORANGE_MOVERS_GRAMMAR_UNITS } from "../orangeMoversGrammarData";
+import { ORANGE_FLYERS_GRAMMAR_UNITS } from "../orangeFlyersGrammarData";
+import { ORANGE_KET_GRAMMAR_UNITS } from "../orangeKetGrammarData";
+import { ORANGE_PET_GRAMMAR_UNITS } from "../orangePetGrammarData";
 import { MINDSET1_GRAMMAR_UNITS, MINDSET2_GRAMMAR_UNITS, MINDSET3_GRAMMAR_UNITS } from "../mindsetGrammarData";
 
 jest.mock("../rewards/progressApi", () => ({
@@ -74,5 +79,27 @@ describe.each([
     });
     const ids = getGamesForLevel(GAMES, `prepare-${book}`).map((g) => g.id);
     expect(ids).toEqual(["vocab-match", "gap-fill", "spelling", "grammar"].map((game) => `pr${book}-${game}`));
+  });
+});
+
+describe.each([
+  ["ost", "starters", ORANGE_STARTERS_GRAMMAR_UNITS],
+  ["omv", "movers", ORANGE_MOVERS_GRAMMAR_UNITS],
+  ["ofl", "flyers", ORANGE_FLYERS_GRAMMAR_UNITS],
+  ["oke", "ket", ORANGE_KET_GRAMMAR_UNITS],
+  ["ope", "pet", ORANGE_PET_GRAMMAR_UNITS],
+])("Orange %s grammar data", (band, sublevel, units) => {
+  test("has 8 units of 10 unique, well-formed sentences and is listed under its level", () => {
+    expect(units).toHaveLength(8);
+    units.forEach((unit) => expect(unit.words).toHaveLength(10));
+    const sentences = units.flatMap((unit) => unit.words);
+    expect(new Set(sentences.map((s) => s.text)).size).toBe(sentences.length);
+    sentences.forEach((s) => {
+      expect(s.text).toMatch(/^[A-Z][^']*[.?]$/);
+      expect(s.text).not.toMatch(/\s{2,}/);
+      expect(s.vi && s.point && s.tip).toBeTruthy();
+    });
+    const ids = getGamesForLevel(GAMES, `orange-${sublevel}`).map((g) => g.id);
+    expect(ids).toEqual(expect.arrayContaining(["vocab-match", "gap-fill", "spelling", "grammar"].map((game) => `${band}-${game}`)));
   });
 });
