@@ -184,6 +184,7 @@ jobs:
           set ftp:ssl-protect-data true
           set ftp:ssl-protect-list true
           set ssl:verify-certificate yes
+          debug 3
           mirror -R --continue --ignore-time --delete --verbose=1 --parallel=1 \
             -x '(^|/).*\.map$' \
             -x '(^|/).*\.txt$' \
