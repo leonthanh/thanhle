@@ -194,7 +194,7 @@ const Question = ({ item, onResult }) => {
       {type === "odd" && <p className="sx-question__text">Which one is different?</p>}
       {(type === "tick" || type === "odd") && <Choices item={item} chosen={chosen} onChoose={choose} pictures />}
       {type === "odd" && done && <p className="sx-script">{item.why}</p>}
-      {type === "define" && (
+      {(type === "define" || type === "gap") && (
         <>
           <p className="sx-question__text">{item.text}</p>
           <Choices item={item} chosen={chosen} onChoose={choose} />

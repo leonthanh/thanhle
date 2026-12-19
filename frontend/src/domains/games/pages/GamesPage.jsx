@@ -42,6 +42,7 @@ const SnowyMemoryGame = lazy(() => import("../components/SnowyMemoryGame"));
 const StartersExam = lazy(() => import("../components/StartersExam"));
 const MoversExam = lazy(() => import("../components/MoversExam"));
 const FlyersExam = lazy(() => import("../components/FlyersExam"));
+const KetExam = lazy(() => import("../components/KetExam"));
 // Game ngữ pháp: bộ câu nạp riêng theo từng sách (loadUnits trả về mảng unit).
 const grammarFor = (gameId, band, label, loadUnits) =>
   lazy(() =>
@@ -187,6 +188,7 @@ const GAME_COMPONENTS = {
   "starters-exam": StartersExam,
   "movers-exam": MoversExam,
   "flyers-exam": FlyersExam,
+  "ket-exam": KetExam,
   "gwb1-grammar": GrammarBuilder,
   "gwb1-vocab-match": GatewayMatch,
   "gwb1-gap-fill": GatewayGapFill,
