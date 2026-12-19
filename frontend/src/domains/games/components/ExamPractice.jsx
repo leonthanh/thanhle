@@ -26,10 +26,16 @@ export const describePicture = ({ img, n, place, holds, than }) => {
 const Picture = ({ spec, plain }) => {
   const { img, n = 1, place, holds, than } = spec;
   const art = useContext(ArtContext);
-  if (art[img]) {
+  // Tranh vẽ đúng cả câu mô tả (vd "ball under the chair") được ưu tiên; hỏi số lượng thì lặp tranh của từ.
+  // Chưa có tranh cho vị trí / đồ cầm tay / so sánh thì ghép icon như cũ, để không sai đáp án.
+  const scene = art[describePicture(spec)] || (!place && !holds && !than && art[img]);
+  if (scene) {
+    const count = art[describePicture(spec)] ? 1 : n;
     return (
       <span className="sx-picture sx-picture--art" role="img" aria-label={describePicture(spec)}>
-        <img src={art[img]} alt="" draggable="false" />
+        <span className={`sx-tiles sx-tiles--${count}`}>
+          {Array.from({ length: count }, (_, i) => <img key={i} src={scene} alt="" draggable="false" />)}
+        </span>
       </span>
     );
   }
