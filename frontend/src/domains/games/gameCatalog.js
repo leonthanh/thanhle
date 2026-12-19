@@ -1140,7 +1140,7 @@ export const GAMES = [
     icon: "file-check",
     accent: "sky",
     previewLabel: "Learn words and play",
-    countLabel: "1 test",
+    countLabel: "4 tests",
     activityLabel: "Exam practice",
   },
   {

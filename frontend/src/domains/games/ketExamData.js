@@ -78,7 +78,7 @@ export const KET_TESTS = [
     words: ["hairdresser", "journalist", "mechanic", "receptionist", "shop assistant", "engineer", "explorer", "guide", "customer", "purse", "wallet", "pharmacy"],
     tick: [
       tick("My sister doesn't want to be a doctor. She wants to cut people's hair. She's going to be a hairdresser.", "What does the sister want to be?", pics("journalist", "hairdresser", "receptionist"), 1),
-      tick("The car is making a strange noise, so I'm taking it to a mechanic.", "Who is going to check the car?", pics("mechanic", "engineer", "guide"), 0),
+      tick("My motorbike is making a strange noise, so I'm taking it to a mechanic.", "Who is going to check the motorbike?", pics("mechanic", "engineer", "guide"), 0),
       tick("I can't find my money. It isn't in my wallet. Oh, I left my purse in the car!", "What did the speaker leave in the car?", pics("wallet", "customer", "purse"), 2),
       tick("I've got a bad cold. Can you go to the pharmacy and get me something?", "Where should the friend go?", pics("explorer", "pharmacy", "hairdresser"), 1),
       tick("Ask the woman at the front desk. The receptionist will give you your key.", "Who has the key?", pics("receptionist", "shop assistant", "journalist"), 0),
