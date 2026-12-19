@@ -39,6 +39,7 @@ const GatewayMistakeReview = forBand(() => import("../components/MistakeReview")
 const GrammarBuilder = lazy(() => import("../components/GrammarBuilder"));
 const BuildAMonster = lazy(() => import("../components/BuildAMonster"));
 const SnowyMemoryGame = lazy(() => import("../components/SnowyMemoryGame"));
+const StartersExam = lazy(() => import("../components/StartersExam"));
 // Game ngữ pháp: bộ câu nạp riêng theo từng sách (loadUnits trả về mảng unit).
 const grammarFor = (gameId, band, label, loadUnits) =>
   lazy(() =>
@@ -181,6 +182,7 @@ const GAME_COMPONENTS = {
   "ms1-mistake-review": Ms1MistakeReview,
   "monster-body-parts": BuildAMonster,
   "snowy-memory-game": SnowyMemoryGame,
+  "starters-exam": StartersExam,
   "gwb1-grammar": GrammarBuilder,
   "gwb1-vocab-match": GatewayMatch,
   "gwb1-gap-fill": GatewayGapFill,

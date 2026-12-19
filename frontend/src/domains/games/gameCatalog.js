@@ -1132,6 +1132,18 @@ export const GAMES = [
     activityLabel: "Body parts",
   },
   {
+    id: "starters-exam",
+    title: "Starters Test Practice",
+    description: "Practise exam-style questions: listening, reading, writing and speaking, with pictures of animals, food and clothes.",
+    level: "orange",
+    sublevel: "starters",
+    icon: "file-check",
+    accent: "violet",
+    previewLabel: "Listen, read and speak",
+    countLabel: "4 tests",
+    activityLabel: "Exam practice",
+  },
+  {
     id: "snowy-memory-game",
     title: "Snowy Memory Game",
     description: "Flip cards and match two pictures that are the same. Listen and say the words.",
