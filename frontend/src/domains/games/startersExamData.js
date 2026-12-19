@@ -1,6 +1,6 @@
 // Luyện dạng đề Starters (Listening, Reading & Writing). Toàn bộ câu hỏi do đội dự án tự soạn,
 // KHÔNG lấy từ sách/đề có bản quyền. CHƯA có giáo viên duyệt.
-// Hình: xem startersExamImages.js.
+// Hình: xem examImages.js. `words` là danh sách từ được học trước khi làm đề.
 // Mô tả hình: { img, n } (lặp n lần) | { img, place: "on" | "under" | "next" } (so với cái ghế)
 // | { img, holds } (người cầm đồ vật).
 
@@ -22,6 +22,7 @@ export const STARTERS_TESTS = [
   {
     id: 1,
     title: "Test 1",
+    words: ["ball", "car", "chair", "book", "dog", "teddy bear", "bike", "baby", "dad", "mom", "brother", "sister"],
     tick: [
       tick("Where is the ball? The ball is under the chair.", "Where is the ball?",
         [{ img: "ball", place: "on" }, { img: "ball", place: "under" }, { img: "ball", place: "next" }], 1),
@@ -64,6 +65,7 @@ export const STARTERS_TESTS = [
   {
     id: 2,
     title: "Test 2",
+    words: ["ball", "dog", "bike", "truck", "car", "pencil", "book", "heart", "circle", "rectangle", "teddy bear", "baby"],
     tick: [
       tick("Where is the dog? The dog is next to the chair.", "Where is the dog?",
         [{ img: "dog", place: "next" }, { img: "dog", place: "on" }, { img: "dog", place: "under" }], 0),
@@ -106,6 +108,7 @@ export const STARTERS_TESTS = [
   {
     id: 3,
     title: "Test 3 · Animals",
+    words: ["cat", "monkey", "elephant", "giraffe", "tiger", "zebra", "frog", "duck", "horse", "spider", "fish", "bird"],
     tick: [
       tick("What is Lucy's favourite animal? Her favourite animal is the elephant.", "What is Lucy's favourite animal?",
         [{ img: "giraffe" }, { img: "elephant" }, { img: "horse" }], 1),
@@ -148,6 +151,7 @@ export const STARTERS_TESTS = [
   {
     id: 4,
     title: "Test 4 · Food and clothes",
+    words: ["apple", "banana", "bread", "cake", "egg", "rice", "milk", "watermelon", "dress", "shirt", "shoe", "socks"],
     tick: [
       tick("What does May want for lunch? She wants rice.", "What does May want for lunch?",
         [{ img: "bread" }, { img: "rice" }, { img: "egg" }], 1),
@@ -190,5 +194,5 @@ export const STARTERS_TESTS = [
 ];
 
 // Câu hỏi của một đề theo đúng thứ tự: 4 phần có chấm điểm rồi tới Speaking.
-export const examQuestions = (test) =>
-  EXAM_PARTS.flatMap((part) => test[part.id].map((item) => ({ ...item, part })));
+export const examQuestions = (test, parts = EXAM_PARTS) =>
+  parts.flatMap((part) => test[part.id].map((item) => ({ ...item, part })));

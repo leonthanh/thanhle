@@ -28,6 +28,7 @@
 .sx-stage { width: min(230px, 60vw); }
 .sx-picture { display: block; width: 100%; aspect-ratio: 1; }
 .sx-picture img { display: block; object-fit: contain; }
+.sx-pictures--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sx-many { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; width: 100%; height: 100%; }
 .sx-many img { width: 33%; height: 33%; }
 .sx-many--1 img { width: 90%; height: 90%; }
@@ -91,3 +92,19 @@
 @media (prefers-reduced-motion: reduce) {
   .sx-stage .sx-picture, .sx .sh-recorder__dot { animation: none !important; }
 }
+
+.sx-picture--sea { background: linear-gradient(#bae6fd 0 34%, #38bdf8 34%, #1d4ed8); }
+.sx-picture--plain { background: #f5f3ff; }
+.sx-scene__big { left: 0; top: 8%; width: 70%; height: 70%; }
+.sx-scene__small { right: 0; bottom: 4%; width: 32%; height: 32%; }
+
+.sx-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sx-word { display: grid; justify-items: center; gap: 2px; width: 100%; padding: 8px 4px; border: 3px solid #ddd6fe; border-radius: 16px; background: #fff; color: #1e1b4b; font-size: 16px; box-shadow: 0 4px 0 #ddd6fe; cursor: pointer; }
+.sx-word img { width: 62px; height: 62px; object-fit: contain; }
+.sx-word:active { transform: translateY(3px); box-shadow: none; }
+
+@media (max-width: 560px) {
+  .sx-pictures--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sx-words { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.sx-scores b { flex: none; white-space: nowrap; }

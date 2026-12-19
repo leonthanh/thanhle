@@ -1132,6 +1132,18 @@ export const GAMES = [
     activityLabel: "Body parts",
   },
   {
+    id: "movers-exam",
+    title: "Movers Test Practice",
+    description: "Learn the words with pictures, then listen, read, spell, find the odd one out and speak.",
+    level: "orange",
+    sublevel: "movers",
+    icon: "file-check",
+    accent: "teal",
+    previewLabel: "Learn words and play",
+    countLabel: "4 tests",
+    activityLabel: "Exam practice",
+  },
+  {
     id: "starters-exam",
     title: "Starters Test Practice",
     description: "Practise exam-style questions: listening, reading, writing and speaking, with pictures of animals, food and clothes.",

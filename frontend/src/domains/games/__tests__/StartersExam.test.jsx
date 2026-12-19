@@ -2,7 +2,7 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import StartersExam from "../components/StartersExam";
 import { EXAM_PARTS, STARTERS_TESTS, examQuestions } from "../startersExamData";
-import { EXAM_IMAGES } from "../startersExamImages";
+import { EXAM_IMAGES } from "../examImages";
 import { GAMES, getGamesForLevel } from "../gameCatalog";
 
 jest.mock("../rewards/useGameReward", () => ({
@@ -40,7 +40,8 @@ describe("Starters exam game", () => {
 
   test("playing a whole test with correct answers scores 20 / 20, speaking not counted", () => {
     render(<StartersExam />);
-    fireEvent.click(screen.getByRole("button", { name: /Test 1$|Test 1 20/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Test 1/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Start the test/ }));
     examQuestions(STARTERS_TESTS[0]).forEach((q) => {
       answerCorrectly(q);
       expect(screen.getByText(q.part.id === "speak" ? "Good speaking!" : "Well done!")).toBeInTheDocument();
@@ -51,7 +52,8 @@ describe("Starters exam game", () => {
 
   test("a wrong answer is marked and the listening script is shown", () => {
     render(<StartersExam />);
-    fireEvent.click(screen.getByRole("button", { name: /Test 1$|Test 1 20/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Test 1/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Start the test/ }));
     fireEvent.click(screen.getByRole("button", { name: /^Picture A:/ }));
     expect(screen.getByText(/Not quite/)).toBeInTheDocument();
     expect(screen.getByText(STARTERS_TESTS[0].tick[0].say)).toBeInTheDocument();
