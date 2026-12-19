@@ -3,6 +3,7 @@ import { DEFAULT_BAND, getBand } from "../vocabBands";
 import { useGameReward } from "../rewards/useGameReward";
 import RewardSummary from "../rewards/RewardSummary";
 import Confetti from "./Confetti";
+import VoiceTip from "./VoiceTip";
 import GameIcon from "../ui/GameIcon";
 import { canEarnXp, logMistakes } from "../rewards/progressApi";
 import { mistakeKey } from "../vocabGameUtils";
@@ -62,6 +63,7 @@ const VocabGameShell = ({ gameId, band = DEFAULT_BAND, label, units: customUnits
       <section className="vocab-game" aria-label={title}>
         <h1 className="vocab-game__title">{title}</h1>
         <p className="vocab-game__intro">{intro} <small>({bandLabel})</small></p>
+        <VoiceTip />
         <h2 className="vocab-game__subtitle">Choose a unit</h2>
         <div className="vocab-game__units">
           {units.map((unit) => (

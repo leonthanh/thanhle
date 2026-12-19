@@ -7,6 +7,7 @@ import { useGameReward } from "../rewards/useGameReward";
 import RewardSummary from "../rewards/RewardSummary";
 import GameIcon from "../ui/GameIcon";
 import Confetti from "./Confetti";
+import VoiceTip from "./VoiceTip";
 import "./VocabGames.css";
 import "./ExamPractice.css";
 
@@ -157,6 +158,7 @@ const Question = ({ item, onResult }) => {
   const [chosen, setChosen] = useState(null);
   const [right, setRight] = useState(null); // null: chưa trả lời
   const [noSound, setNoSound] = useState(false);
+  const art = useContext(ArtContext);
   const done = right !== null;
   const type = item.part.id;
   const listening = type === "tick" || type === "note" || type === "speak";
@@ -197,7 +199,7 @@ const Question = ({ item, onResult }) => {
           <p className="sx-question__text">{item.text}</p>
           <Choices item={item} chosen={chosen} onChoose={choose} />
           {/* Trả lời xong thì hiện hình của từ đúng (nếu có) để học sinh nhớ từ. */}
-          {done && EXAM_IMAGES[item.options[item.answer]] && (
+          {done && (art[item.options[item.answer]] || EXAM_IMAGES[item.options[item.answer]]) && (
             <div className="sx-stage"><Picture spec={{ img: item.options[item.answer] }} /></div>
           )}
         </>
@@ -242,6 +244,7 @@ const Words = ({ words, art, onStart }) => (
   <>
     <h2 className="sx-part">Learn the words</h2>
     <p className="sx-instruction">Tap a picture. Listen and say the word.</p>
+    <VoiceTip />
     <ul className="sx-words">
       {words.map((word) => (
         <li key={word}>
@@ -296,6 +299,7 @@ const ExamPractice = ({ gameId, title, level, intro, tests, parts }) => {
     body = (
       <>
         <p className="vocab-game__intro">{intro} <small>({level})</small></p>
+        <VoiceTip />
         <div className="vocab-game__units">
           {tests.map((item) => (
             <button key={item.id} type="button" className="vocab-game__unit" onClick={() => start(item)}>
