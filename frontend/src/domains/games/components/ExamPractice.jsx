@@ -7,6 +7,7 @@ import { useGameReward } from "../rewards/useGameReward";
 import RewardSummary from "../rewards/RewardSummary";
 import GameIcon from "../ui/GameIcon";
 import Confetti from "./Confetti";
+import VoiceTip from "./VoiceTip";
 import "./VocabGames.css";
 import "./ExamPractice.css";
 
@@ -25,10 +26,16 @@ export const describePicture = ({ img, n, place, holds, than }) => {
 const Picture = ({ spec, plain }) => {
   const { img, n = 1, place, holds, than } = spec;
   const art = useContext(ArtContext);
-  if (art[img]) {
+  // Tranh vẽ đúng cả câu mô tả (vd "ball under the chair") được ưu tiên; hỏi số lượng thì lặp tranh của từ.
+  // Chưa có tranh cho vị trí / đồ cầm tay / so sánh thì ghép icon như cũ, để không sai đáp án.
+  const scene = art[describePicture(spec)] || (!place && !holds && !than && art[img]);
+  if (scene) {
+    const count = art[describePicture(spec)] ? 1 : n;
     return (
       <span className="sx-picture sx-picture--art" role="img" aria-label={describePicture(spec)}>
-        <img src={art[img]} alt="" draggable="false" />
+        <span className={`sx-tiles sx-tiles--${count}`}>
+          {Array.from({ length: count }, (_, i) => <img key={i} src={scene} alt="" draggable="false" />)}
+        </span>
       </span>
     );
   }
@@ -157,6 +164,7 @@ const Question = ({ item, onResult }) => {
   const [chosen, setChosen] = useState(null);
   const [right, setRight] = useState(null); // null: chưa trả lời
   const [noSound, setNoSound] = useState(false);
+  const art = useContext(ArtContext);
   const done = right !== null;
   const type = item.part.id;
   const listening = type === "tick" || type === "note" || type === "speak";
@@ -192,12 +200,12 @@ const Question = ({ item, onResult }) => {
       {type === "odd" && <p className="sx-question__text">Which one is different?</p>}
       {(type === "tick" || type === "odd") && <Choices item={item} chosen={chosen} onChoose={choose} pictures />}
       {type === "odd" && done && <p className="sx-script">{item.why}</p>}
-      {type === "define" && (
+      {(type === "define" || type === "gap") && (
         <>
           <p className="sx-question__text">{item.text}</p>
           <Choices item={item} chosen={chosen} onChoose={choose} />
           {/* Trả lời xong thì hiện hình của từ đúng (nếu có) để học sinh nhớ từ. */}
-          {done && EXAM_IMAGES[item.options[item.answer]] && (
+          {done && (art[item.options[item.answer]] || EXAM_IMAGES[item.options[item.answer]]) && (
             <div className="sx-stage"><Picture spec={{ img: item.options[item.answer] }} /></div>
           )}
         </>
@@ -242,6 +250,7 @@ const Words = ({ words, art, onStart }) => (
   <>
     <h2 className="sx-part">Learn the words</h2>
     <p className="sx-instruction">Tap a picture. Listen and say the word.</p>
+    <VoiceTip />
     <ul className="sx-words">
       {words.map((word) => (
         <li key={word}>
@@ -296,6 +305,7 @@ const ExamPractice = ({ gameId, title, level, intro, tests, parts }) => {
     body = (
       <>
         <p className="vocab-game__intro">{intro} <small>({level})</small></p>
+        <VoiceTip />
         <div className="vocab-game__units">
           {tests.map((item) => (
             <button key={item.id} type="button" className="vocab-game__unit" onClick={() => start(item)}>

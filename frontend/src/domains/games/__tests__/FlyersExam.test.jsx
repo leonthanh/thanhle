@@ -24,13 +24,13 @@ describe("Flyers exam data", () => {
     exam.note.forEach((q) => expect(new Set(q.options).size).toBe(q.options.length));
   });
 
-  test("Jobs and places uses scene pictures only", () => {
-    const [first] = FLYERS_TESTS;
-    const names = examQuestions(first, FLYERS_PARTS)
+  // Tranh cảnh không ghép được số lượng, vị trí hay so sánh, nên đề dùng tranh chỉ được gọi hình đơn.
+  test.each(FLYERS_TESTS.filter((exam) => exam.art))("$title uses its scene pictures only", (exam) => {
+    const pictures = examQuestions(exam, FLYERS_PARTS)
       .filter((q) => q.part.id !== "define")
-      .flatMap((q) => (q.options && q.part.id !== "note" ? q.options : [q.picture]))
-      .map((picture) => picture.img);
-    [...first.words, ...names].forEach((name) => expect(Object.keys(first.art)).toContain(name));
+      .flatMap((q) => (q.options && q.part.id !== "note" ? q.options : [q.picture]));
+    pictures.forEach((picture) => expect(Object.keys(picture)).toEqual(["img"]));
+    [...exam.words, ...pictures.map((picture) => picture.img)].forEach((name) => expect(Object.keys(exam.art)).toContain(name));
   });
 
   test("is listed under Orange Flyers", () => {

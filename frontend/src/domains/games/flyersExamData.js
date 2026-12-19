@@ -2,7 +2,7 @@
 // KHÔNG lấy từ sách/đề có bản quyền. CHƯA có giáo viên duyệt.
 // Mô tả hình giống startersExamData.js / moversExamData.js.
 import { MOVERS_PARTS } from "./moversExamData";
-import { JOBS_AND_PLACES_SCENES } from "./flyersScenes";
+import { JOBS_AND_PLACES_SCENES, NATURE_SCENES, TRIP_SCENES, SCHOOL_SCENES } from "./flyersScenes";
 
 const DEFINE_PART = { id: "define", title: "Reading · What is it?", instruction: "Read the sentence. Choose the word." };
 
@@ -69,14 +69,14 @@ export const FLYERS_TESTS = [
   {
     id: 2,
     title: "Test 2 · Nature and animals",
+    art: NATURE_SCENES,
     words: ["desert", "planet", "storm", "ice", "volcano", "butterfly", "octopus", "swan", "insect", "dinosaur", "eagle", "camel"],
     tick: [
       tick("What did Oliver see in the garden? He saw a beautiful butterfly.", "What did Oliver see?", pics("swan", "butterfly", "eagle"), 1),
       tick("Which animal can carry people across the desert? A camel can.", "Which animal is it?", pics("camel", "dinosaur", "octopus"), 0),
       tick("What was the weather like last night? There was a big storm.", "What was the weather like?", pics("ice", "volcano", "storm"), 2),
       tick("Katy's project is not about animals. It is about a planet.", "What is Katy's project about?", pics("dinosaur", "planet", "insect"), 1),
-      tick("How many swans were on the lake? There were four swans.", "How many swans were there?",
-        [{ img: "swan", n: 4 }, { img: "swan", n: 3 }, { img: "swan", n: 2 }], 0),
+      tick("Grandpa saw a big white bird on the lake. It was a swan.", "What did Grandpa see on the lake?", pics("swan", "eagle", "butterfly"), 0),
     ],
     note: [
       note("The volcano is called Mount Kirk. K, I, R, K.", "What is the volcano's name?", { img: "volcano" }, ["Mount Park", "Mount Kirk", "Mount Kite", "Mount Bird"], 1),
@@ -88,8 +88,8 @@ export const FLYERS_TESTS = [
     yesno: [
       yesno({ img: "eagle" }, "This is a swan.", false),
       yesno({ img: "desert" }, "It is usually very hot and dry in this place.", true),
-      yesno({ img: "dinosaur", than: "insect" }, "The insect is bigger than the dinosaur.", false),
-      yesno({ img: "butterfly", n: 3 }, "There are three butterflies.", true),
+      yesno({ img: "swan" }, "The swan is black.", false),
+      yesno({ img: "camel" }, "The camel has got two humps.", true),
       yesno({ img: "octopus" }, "This animal lives in the sea.", true),
     ],
     define: [
@@ -101,7 +101,7 @@ export const FLYERS_TESTS = [
     ],
     odd: [
       odd(["swan", "eagle", "butterfly", "camel"], 3, "A camel cannot fly."),
-      odd(["desert", "volcano", "planet", "spoon"], 3, "A spoon is not part of nature."),
+      odd(["desert", "volcano", "ice", "dinosaur"], 3, "A dinosaur is an animal."),
       odd(["octopus", "storm", "dinosaur", "insect"], 1, "A storm is not an animal."),
       odd(["eagle", "swan", "camel", "ice"], 3, "Ice is not an animal."),
       odd(["butterfly", "insect", "eagle", "volcano"], 3, "A volcano is not alive."),
@@ -110,21 +110,21 @@ export const FLYERS_TESTS = [
     speak: [
       speak("What is the weather like in this picture?", { img: "storm" }, "There is a storm with rain and lightning."),
       speak("Have you ever seen a swan? Where?", { img: "swan" }, "Yes, I have. I saw one on a lake."),
-      speak("Which is more dangerous, a dinosaur or a butterfly?", { img: "dinosaur", than: "butterfly" }, "A dinosaur is more dangerous than a butterfly."),
+      speak("Would you like to meet a dinosaur? Why?", { img: "dinosaur" }, "No, I wouldn't, because it is enormous."),
       speak("What would you take to the desert?", { img: "desert" }, "I would take a lot of water and a hat."),
     ],
   },
   {
     id: 3,
     title: "Test 3 · Things for a trip",
+    art: TRIP_SCENES,
     words: ["backpack", "suitcase", "tent", "umbrella", "glove", "key", "knife", "spoon", "scissors", "envelope", "newspaper", "map"],
     tick: [
       tick("What has Sarah forgotten? She has forgotten her umbrella.", "What has Sarah forgotten?", pics("glove", "umbrella", "backpack"), 1),
-      tick("Where did the family sleep? They slept in a tent.", "Where did they sleep?", pics("tent", "castle", "factory"), 0),
+      tick("Where did the family sleep? They slept in a tent.", "Where did they sleep?", pics("tent", "suitcase", "map"), 0),
       tick("George couldn't open the door because he had lost his key.", "What had George lost?", pics("knife", "map", "key"), 2),
       tick("What is Dad reading? He is reading the newspaper.", "What is Dad reading?", pics("envelope", "newspaper", "map"), 1),
-      tick("Where is the backpack? It is under the chair.", "Where is the backpack?",
-        [{ img: "backpack", place: "under" }, { img: "backpack", place: "on" }, { img: "backpack", place: "next" }], 0),
+      tick("What did Tom take to school? He took his backpack.", "What did Tom take to school?", pics("backpack", "suitcase", "envelope"), 0),
     ],
     note: [
       note("The suitcase belongs to Mr Brook. B, R, O, O, K.", "Whose suitcase is it?", { img: "suitcase" }, ["Mr Book", "Mr Brook", "Mr Black", "Mr Brown"], 1),
@@ -137,8 +137,8 @@ export const FLYERS_TESTS = [
       yesno({ img: "suitcase" }, "This is a backpack.", false),
       yesno({ img: "scissors" }, "You can cut paper with these.", true),
       yesno({ img: "glove" }, "You wear this on your foot.", false),
-      yesno({ img: "sister", holds: "umbrella" }, "The girl has got an umbrella.", true),
-      yesno({ img: "spoon", place: "on" }, "The spoon is on the chair.", true),
+      yesno({ img: "umbrella" }, "The girl is holding a red umbrella.", true),
+      yesno({ img: "newspaper" }, "The man is reading a book.", false),
     ],
     define: [
       define("You use this to open a locked door.", ["comb", "key", "glue"], 1),
@@ -151,8 +151,8 @@ export const FLYERS_TESTS = [
       odd(["knife", "spoon", "scissors", "newspaper"], 3, "A newspaper is not made of metal."),
       odd(["backpack", "suitcase", "key", "envelope"], 2, "You cannot put things inside a key."),
       odd(["newspaper", "map", "envelope", "glove"], 3, "A glove is not made of paper."),
-      odd(["umbrella", "glove", "scarf", "knife"], 3, "A knife does not keep you warm or dry."),
-      odd(["tent", "castle", "spoon", "factory"], 2, "You cannot go inside a spoon."),
+      odd(["umbrella", "glove", "tent", "knife"], 3, "A knife does not keep you warm or dry."),
+      odd(["suitcase", "backpack", "envelope", "umbrella"], 3, "You do not put things inside an umbrella."),
     ],
     spell: [spell("tent"), spell("knife"), spell("glove"), spell("umbrella"), spell("scissors")],
     speak: [
@@ -165,6 +165,7 @@ export const FLYERS_TESTS = [
   {
     id: 4,
     title: "Test 4 · School, food and hobbies",
+    art: SCHOOL_SCENES,
     words: ["calendar", "dictionary", "diary", "geography", "science", "butter", "honey", "salt", "cheese", "chess", "drum", "violin"],
     tick: [
       tick("Which instrument does Lucy play? She plays the violin.", "Which instrument does Lucy play?", pics("drum", "violin", "chess"), 1),
@@ -185,7 +186,7 @@ export const FLYERS_TESTS = [
       yesno({ img: "violin" }, "This is a musical instrument.", true),
       yesno({ img: "salt" }, "This food is very sweet.", false),
       yesno({ img: "honey" }, "Bees make this.", true),
-      yesno({ img: "brother", holds: "drum" }, "The boy has got a drum.", true),
+      yesno({ img: "drum" }, "The boy is playing a drum.", true),
     ],
     define: [
       define("A book that tells you what words mean.", ["diary", "calendar", "dictionary"], 2),
@@ -196,10 +197,10 @@ export const FLYERS_TESTS = [
     ],
     odd: [
       odd(["butter", "honey", "cheese", "violin"], 3, "You cannot eat a violin."),
-      odd(["drum", "violin", "salt", "guitar"], 2, "Salt is not a musical instrument."),
-      odd(["diary", "dictionary", "honey", "newspaper"], 2, "You cannot read honey."),
-      odd(["science", "geography", "dictionary", "tent"], 3, "A tent is not for school lessons."),
-      odd(["butter", "cheese", "chess", "milk"], 2, "Chess is a game, not food."),
+      odd(["chess", "drum", "violin", "calendar"], 3, "You cannot play a calendar."),
+      odd(["diary", "dictionary", "honey", "calendar"], 2, "You cannot read honey."),
+      odd(["science", "geography", "dictionary", "cheese"], 3, "Cheese is not for school lessons."),
+      odd(["butter", "cheese", "chess", "honey"], 2, "Chess is a game, not food."),
     ],
     spell: [spell("honey"), spell("butter"), spell("chess"), spell("violin"), spell("diary")],
     speak: [

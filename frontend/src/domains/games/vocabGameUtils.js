@@ -60,6 +60,34 @@ export const normalizeAnswer = (text) => text.replace(/\s+/g, "").toLowerCase();
 export const isSpellingCorrect = (word, placedLetters) =>
   normalizeAnswer(word) === normalizeAnswer(placedLetters.join(""));
 
+// Giọng nữ tiếng Anh, xếp từ hay đến thường. Thiết bị có giọng nào thì dùng giọng tốt nhất trong số đó.
+const FEMALE_VOICE = /female|woman|sonia|libby|maisie|aria|jenny|ava|emma|michelle|natasha|samantha|serena|kate|martha|karen|moira|tessa|zira|hazel|susan/i;
+const voiceScore = (voice, lang) => {
+  const name = voice.name || "";
+  const female = FEMALE_VOICE.test(name) || /^google us english$/i.test(name);
+  let score = 0;
+  if (female) {
+    score += 100;
+    if (/natural|neural/i.test(name)) score += 60; // Edge: "... Online (Natural)"
+    else if (/premium|enhanced|siri/i.test(name)) score += 50; // bản giọng tải thêm của Apple
+    else if (/google/i.test(name)) score += 40;
+    else if (/samantha|serena|kate|martha/i.test(name)) score += 30;
+    if (/sonia/i.test(name)) score += 10; // giọng giáo viên chọn
+  }
+  const code = String(voice.lang || "").replace("_", "-").toLowerCase();
+  if (code === lang.toLowerCase()) score += 5;
+  else if (code === "en-gb" || code === "en-us") score += 3;
+  return score;
+};
+
+export const pickEnglishVoice = (voices, lang = "en-GB") =>
+  voices
+    .filter((v) => /^en/i.test(v.lang))
+    .sort((a, b) => voiceScore(b, lang) - voiceScore(a, lang))[0] || null;
+
+// Trình duyệt nạp danh sách giọng chậm: gọi sớm một lần để lần bấm đầu tiên đã có giọng hay.
+if (typeof window !== "undefined") window.speechSynthesis?.getVoices?.();
+
 export const speakWord = (text, rate = 0.85, lang = "en-GB") => {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return false;
   try {
@@ -67,10 +95,7 @@ export const speakWord = (text, rate = 0.85, lang = "en-GB") => {
     const utterance = new window.SpeechSynthesisUtterance(text);
     utterance.lang = lang;
     utterance.rate = rate;
-    const voices = window.speechSynthesis.getVoices?.() || [];
-    const voice =
-      voices.find((v) => /^en/i.test(v.lang) && /female|zira|samantha|susan|hazel|libby|sonia/i.test(v.name)) ||
-      voices.find((v) => /^en/i.test(v.lang));
+    const voice = pickEnglishVoice(window.speechSynthesis.getVoices?.() || [], lang);
     if (voice) utterance.voice = voice;
     window.speechSynthesis.speak(utterance);
     return true;
