@@ -164,3 +164,7 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-19: `ket-exam` đã có Đề 2. Tranh Đề 3 đã tạo trong Canva, chờ anh tải về `H:\orange-games\KET\ket-unit3`.
 - 2026-12-19: `ket-exam` đã có Đề 1-3. Tranh Đề 4 đã tạo trong Canva, chờ anh tải về `H:\orange-games\KET\ket-unit4`; sau đó làm PET.
 - 2026-12-19: `ket-exam` đủ 4 đề. Bắt đầu PET: `petExamData.js` (mới có Đề 1, CHƯA gắn vào game); tranh Đề 1 đã tạo trong Canva, chờ anh tải về `H:\orange-games\PET\pet-unit1`. Đề 2-4 PET: Technology and school; Food and travel; Health and sport.
+- 2026-12-19: Game `pet-exam` đã gắn vào web với Đề 1 (`PetExam.jsx`, `petScenes.js`, cùng cách với KET). Câu hỏi Đề 2 đã viết; tranh Đề 2 đã đặt trong Canva, chờ anh tải về `H:\orange-games\PET\pet-unit2`. Còn viết Đề 3 (Food and travel) và Đề 4 (Health and sport).
+- 2026-12-19: `pet-exam` đã có Đề 1-2. Câu hỏi Đề 3 (Food and travel) và Đề 4 (Health and sport) đã viết; tranh Đề 3 đã tạo trong Canva, chờ anh tải về `H:\orange-games\PET\pet-unit3`; sau đó tạo tranh Đề 4.
+- 2026-12-19: `pet-exam` đã có Đề 1-3. Tranh Đề 4 đã đặt trong Canva, chờ anh tải về `H:\orange-games\PET\pet-unit4`.
+- 2026-12-19: `pet-exam` đủ 4 đề. Orange đã có exam practice cho cả Starters, Movers, Flyers, KET, PET. Nội dung CHƯA giáo viên duyệt.

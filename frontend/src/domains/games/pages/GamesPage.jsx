@@ -43,6 +43,7 @@ const StartersExam = lazy(() => import("../components/StartersExam"));
 const MoversExam = lazy(() => import("../components/MoversExam"));
 const FlyersExam = lazy(() => import("../components/FlyersExam"));
 const KetExam = lazy(() => import("../components/KetExam"));
+const PetExam = lazy(() => import("../components/PetExam"));
 // Game ngữ pháp: bộ câu nạp riêng theo từng sách (loadUnits trả về mảng unit).
 const grammarFor = (gameId, band, label, loadUnits) =>
   lazy(() =>
@@ -189,6 +190,7 @@ const GAME_COMPONENTS = {
   "movers-exam": MoversExam,
   "flyers-exam": FlyersExam,
   "ket-exam": KetExam,
+  "pet-exam": PetExam,
   "gwb1-grammar": GrammarBuilder,
   "gwb1-vocab-match": GatewayMatch,
   "gwb1-gap-fill": GatewayGapFill,

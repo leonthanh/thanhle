@@ -1132,6 +1132,18 @@ export const GAMES = [
     activityLabel: "Body parts",
   },
   {
+    id: "pet-exam",
+    title: "PET Test Practice",
+    description: "Learn the words with pictures, then listen, read, complete sentences, spell and speak.",
+    level: "orange",
+    sublevel: "pet",
+    icon: "file-check",
+    accent: "rose",
+    previewLabel: "Learn words and play",
+    countLabel: "4 tests",
+    activityLabel: "Exam practice",
+  },
+  {
     id: "ket-exam",
     title: "KET Test Practice",
     description: "Learn the words with pictures, then listen, read, complete sentences, spell and speak.",
