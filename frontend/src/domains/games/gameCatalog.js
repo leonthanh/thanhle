@@ -1132,6 +1132,18 @@ export const GAMES = [
     activityLabel: "Body parts",
   },
   {
+    id: "flyers-exam",
+    title: "Flyers Test Practice",
+    description: "Learn the words with pictures, then listen, read the meanings, spell, find the odd one out and speak.",
+    level: "orange",
+    sublevel: "flyers",
+    icon: "file-check",
+    accent: "violet",
+    previewLabel: "Learn words and play",
+    countLabel: "4 tests",
+    activityLabel: "Exam practice",
+  },
+  {
     id: "movers-exam",
     title: "Movers Test Practice",
     description: "Learn the words with pictures, then listen, read, spell, find the odd one out and speak.",

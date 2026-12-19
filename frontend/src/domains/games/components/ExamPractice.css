@@ -108,3 +108,15 @@
   .sx-words { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .sx-scores b { flex: none; white-space: nowrap; }
+
+/* Đề dùng tranh cảnh: hình to, phủ kín khung để thấy rõ chi tiết. */
+.sx-picture--art { padding: 0; }
+.sx-picture--art img { width: 100%; height: 100%; object-fit: cover; filter: none; }
+.sx--art .sx-stage { width: min(360px, 82vw); }
+.sx--art .sx-words { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.sx--art .sx-word { padding: 5px; }
+.sx--art .sx-word img { width: 100%; height: auto; aspect-ratio: 1; border-radius: 11px; }
+
+@media (max-width: 560px) {
+  .sx--art .sx-words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { examQuestions } from "../startersExamData";
 import { ANIMALS, EXAM_IMAGES, FOODS, SEA_ANIMALS } from "../examImages";
 import Recorder from "../../shadowing/Recorder";
@@ -9,6 +9,9 @@ import GameIcon from "../ui/GameIcon";
 import Confetti from "./Confetti";
 import "./VocabGames.css";
 import "./ExamPractice.css";
+
+// Đề có `art` thì dùng tranh cảnh của đề đó thay cho hình icon cùng tên.
+const ArtContext = React.createContext({});
 
 const PLACE_WORDS = { on: "on the chair", under: "under the chair", next: "next to the chair" };
 
@@ -21,6 +24,14 @@ export const describePicture = ({ img, n, place, holds, than }) => {
 
 const Picture = ({ spec, plain }) => {
   const { img, n = 1, place, holds, than } = spec;
+  const art = useContext(ArtContext);
+  if (art[img]) {
+    return (
+      <span className="sx-picture sx-picture--art" role="img" aria-label={describePicture(spec)}>
+        <img src={art[img]} alt="" draggable="false" />
+      </span>
+    );
+  }
   const image = (name, className) => <img className={className} src={EXAM_IMAGES[name]} alt="" draggable="false" />;
   let content;
   if (than) {
@@ -181,6 +192,16 @@ const Question = ({ item, onResult }) => {
       {type === "odd" && <p className="sx-question__text">Which one is different?</p>}
       {(type === "tick" || type === "odd") && <Choices item={item} chosen={chosen} onChoose={choose} pictures />}
       {type === "odd" && done && <p className="sx-script">{item.why}</p>}
+      {type === "define" && (
+        <>
+          <p className="sx-question__text">{item.text}</p>
+          <Choices item={item} chosen={chosen} onChoose={choose} />
+          {/* Trả lời xong thì hiện hình của từ đúng (nếu có) để học sinh nhớ từ. */}
+          {done && EXAM_IMAGES[item.options[item.answer]] && (
+            <div className="sx-stage"><Picture spec={{ img: item.options[item.answer] }} /></div>
+          )}
+        </>
+      )}
       {type === "note" && (
         <>
           <div className="sx-stage"><Picture spec={item.picture} /></div>
@@ -217,7 +238,7 @@ const Question = ({ item, onResult }) => {
 };
 
 // Học từ trước khi làm đề: chạm vào hình để nghe.
-const Words = ({ words, onStart }) => (
+const Words = ({ words, art, onStart }) => (
   <>
     <h2 className="sx-part">Learn the words</h2>
     <p className="sx-instruction">Tap a picture. Listen and say the word.</p>
@@ -225,7 +246,7 @@ const Words = ({ words, onStart }) => (
       {words.map((word) => (
         <li key={word}>
           <button type="button" className="sx-word" onClick={() => speakWord(word, 0.75)}>
-            <img src={EXAM_IMAGES[word]} alt="" draggable="false" />
+            <img src={art[word] || EXAM_IMAGES[word]} alt="" draggable="false" />
             <b>{word}</b>
           </button>
         </li>
@@ -293,7 +314,7 @@ const ExamPractice = ({ gameId, title, level, intro, tests, parts }) => {
           <button type="button" className="sx-back" onClick={() => setTest(null)}>Tests</button>
           <span>{test.title}</span>
         </header>
-        <Words words={test.words} onStart={() => setLearning(false)} />
+        <Words words={test.words} art={test.art || {}} onStart={() => setLearning(false)} />
       </div>
     );
   } else if (finished) {
@@ -340,10 +361,12 @@ const ExamPractice = ({ gameId, title, level, intro, tests, parts }) => {
   }
 
   return (
-    <section className="vocab-game sx" aria-label={title}>
-      <h1 className="vocab-game__title">{title}</h1>
-      {body}
-    </section>
+    <ArtContext.Provider value={test?.art || {}}>
+      <section className={`vocab-game sx${test?.art ? " sx--art" : ""}`} aria-label={title}>
+        <h1 className="vocab-game__title">{title}</h1>
+        {body}
+      </section>
+    </ArtContext.Provider>
   );
 };
 

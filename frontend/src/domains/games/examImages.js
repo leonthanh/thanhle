@@ -1,4 +1,4 @@
-// Hình của game luyện đề Starters và Movers: ảnh Snowy Memory (giáo viên tạo) + Fluent Emoji 3D của Microsoft
+// Hình của game luyện đề Starters, Movers và Flyers: ảnh Snowy Memory (giáo viên tạo) + Fluent Emoji 3D của Microsoft
 // (giấy phép MIT, xem public/licenses/fluentui-emoji-LICENSE.md).
 import { SNOWY_IMAGES } from "./snowyMemoryData";
 import appleImg from "./assets/starters-exam/apple.webp";
@@ -72,10 +72,57 @@ import ticketImg from "./assets/movers-exam/ticket.webp";
 import toothImg from "./assets/movers-exam/tooth.webp";
 import treasureImg from "./assets/movers-exam/treasure.webp";
 import whaleImg from "./assets/movers-exam/whale.webp";
+import airportImg from "./assets/flyers-exam/airport.webp";
+import backpackImg from "./assets/flyers-exam/backpack.webp";
+import butterImg from "./assets/flyers-exam/butter.webp";
+import butterflyImg from "./assets/flyers-exam/butterfly.webp";
+import calendarImg from "./assets/flyers-exam/calendar.webp";
+import camelImg from "./assets/flyers-exam/camel.webp";
+import castleImg from "./assets/flyers-exam/castle.webp";
+import chessImg from "./assets/flyers-exam/chess.webp";
+import circusImg from "./assets/flyers-exam/circus.webp";
+import cookImg from "./assets/flyers-exam/cook.webp";
+import desertImg from "./assets/flyers-exam/desert.webp";
+import diaryImg from "./assets/flyers-exam/diary.webp";
+import dictionaryImg from "./assets/flyers-exam/dictionary.webp";
+import dinosaurImg from "./assets/flyers-exam/dinosaur.webp";
+import drumImg from "./assets/flyers-exam/drum.webp";
+import eagleImg from "./assets/flyers-exam/eagle.webp";
+import envelopeImg from "./assets/flyers-exam/envelope.webp";
+import factoryImg from "./assets/flyers-exam/factory.webp";
+import geographyImg from "./assets/flyers-exam/geography.webp";
+import gloveImg from "./assets/flyers-exam/glove.webp";
+import guitarImg from "./assets/flyers-exam/guitar.webp";
+import honeyImg from "./assets/flyers-exam/honey.webp";
+import iceImg from "./assets/flyers-exam/ice.webp";
+import insectImg from "./assets/flyers-exam/insect.webp";
+import keyImg from "./assets/flyers-exam/key.webp";
+import knifeImg from "./assets/flyers-exam/knife.webp";
+import mechanicImg from "./assets/flyers-exam/mechanic.webp";
+import museumImg from "./assets/flyers-exam/museum.webp";
+import newspaperImg from "./assets/flyers-exam/newspaper.webp";
+import octopusImg from "./assets/flyers-exam/octopus.webp";
+import painterImg from "./assets/flyers-exam/painter.webp";
+import pilotImg from "./assets/flyers-exam/pilot.webp";
+import planetImg from "./assets/flyers-exam/planet.webp";
+import policemanImg from "./assets/flyers-exam/policeman.webp";
+import postOfficeImg from "./assets/flyers-exam/post-office.webp";
+import saltImg from "./assets/flyers-exam/salt.webp";
+import scienceImg from "./assets/flyers-exam/science.webp";
+import scissorsImg from "./assets/flyers-exam/scissors.webp";
+import singerImg from "./assets/flyers-exam/singer.webp";
+import spoonImg from "./assets/flyers-exam/spoon.webp";
+import stormImg from "./assets/flyers-exam/storm.webp";
+import suitcaseImg from "./assets/flyers-exam/suitcase.webp";
+import swanImg from "./assets/flyers-exam/swan.webp";
+import tentImg from "./assets/flyers-exam/tent.webp";
+import umbrellaImg from "./assets/flyers-exam/umbrella.webp";
+import violinImg from "./assets/flyers-exam/violin.webp";
+import volcanoImg from "./assets/flyers-exam/volcano.webp";
 
-export const ANIMALS = ["dog", "cat", "monkey", "elephant", "giraffe", "tiger", "zebra", "frog", "duck", "sheep", "cow", "horse", "spider", "crocodile", "fish", "bird", "parrot", "panda", "kangaroo", "rabbit", "lion", "bear"];
-export const SEA_ANIMALS = ["fish", "dolphin", "whale", "shark"];
-export const FOODS = ["apple", "banana", "bread", "cake", "egg", "ice cream", "milk", "rice", "tomato", "watermelon", "grapes", "soup", "pasta", "salad", "sandwich", "cheese", "coffee", "bowl"];
+export const ANIMALS = ["dog", "cat", "monkey", "elephant", "giraffe", "tiger", "zebra", "frog", "duck", "sheep", "cow", "horse", "spider", "crocodile", "fish", "bird", "parrot", "panda", "kangaroo", "rabbit", "lion", "bear", "butterfly", "swan", "insect", "dinosaur", "eagle", "camel"];
+export const SEA_ANIMALS = ["fish", "dolphin", "whale", "shark", "octopus"];
+export const FOODS = ["apple", "banana", "bread", "cake", "egg", "ice cream", "milk", "rice", "tomato", "watermelon", "grapes", "soup", "pasta", "salad", "sandwich", "cheese", "coffee", "bowl", "butter", "honey", "salt"];
 
 export const EXAM_IMAGES = {
   ...SNOWY_IMAGES,
@@ -150,4 +197,51 @@ export const EXAM_IMAGES = {
   "tomato": tomatoImg,
   "watermelon": watermelonImg,
   "zebra": zebraImg,
+  "airport": airportImg,
+  "backpack": backpackImg,
+  "butter": butterImg,
+  "butterfly": butterflyImg,
+  "calendar": calendarImg,
+  "camel": camelImg,
+  "castle": castleImg,
+  "chess": chessImg,
+  "circus": circusImg,
+  "cook": cookImg,
+  "desert": desertImg,
+  "diary": diaryImg,
+  "dictionary": dictionaryImg,
+  "dinosaur": dinosaurImg,
+  "drum": drumImg,
+  "eagle": eagleImg,
+  "envelope": envelopeImg,
+  "factory": factoryImg,
+  "geography": geographyImg,
+  "glove": gloveImg,
+  "guitar": guitarImg,
+  "honey": honeyImg,
+  "ice": iceImg,
+  "insect": insectImg,
+  "key": keyImg,
+  "knife": knifeImg,
+  "mechanic": mechanicImg,
+  "museum": museumImg,
+  "newspaper": newspaperImg,
+  "octopus": octopusImg,
+  "painter": painterImg,
+  "pilot": pilotImg,
+  "planet": planetImg,
+  "policeman": policemanImg,
+  "post office": postOfficeImg,
+  "salt": saltImg,
+  "science": scienceImg,
+  "scissors": scissorsImg,
+  "singer": singerImg,
+  "spoon": spoonImg,
+  "storm": stormImg,
+  "suitcase": suitcaseImg,
+  "swan": swanImg,
+  "tent": tentImg,
+  "umbrella": umbrellaImg,
+  "violin": violinImg,
+  "volcano": volcanoImg,
 };
