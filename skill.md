@@ -200,3 +200,7 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-20: Gắn tranh từ vựng Movers tấm 4 (`movers-words4`; xóa 2 bàn tay thừa sau thân cây ở ô 'climb'). Còn 14 từ Movers chưa có tranh.
 - 2026-12-20: Gắn tranh từ vựng Movers tấm 5 (`movers-words5`). Còn 2 từ (towel, trip).
 - 2026-12-20: Gắn `movers-words6`. **Movers đủ tranh 96/96 từ** (test `wordArt.test.jsx` chặn thiếu). Grammar Builder Movers vẫn dùng tranh của từ trong câu, chưa có tranh riêng từng câu. Flyers/KET/PET: 4 game từ vựng chưa có tranh.
+- 2026-12-20: 4 game từ vựng Orange Flyers đã dùng tranh (`flyersWordArt.js`): 39/96 từ lấy lại tranh của Flyers Test Practice. Còn 57 từ (5 tấm, `H:\orange-games\FLYERS\flyers-words1..5`).
+- 2026-12-20: Gắn `flyers-words2` (`assets/flyers-words/`). Flyers có tranh 51/96 từ.
+- 2026-12-20: Gắn `flyers-words1` và `flyers-words3`. Flyers có tranh 75/96 từ; còn `flyers-words4` và `flyers-words5`.
+- 2026-12-20: Gắn `flyers-words4` và `flyers-words5` (xóa chữ số méo trên bảng thời khóa biểu). **Flyers đủ tranh 96/96 từ** (test `wordArt.test.jsx` chặn thiếu). Tiếp theo: tranh từ vựng KET, PET. Giáo viên chưa test Flyers.

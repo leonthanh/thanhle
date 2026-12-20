@@ -1,8 +1,9 @@
 // Tranh cho các game từ vựng. Chỉ band có tranh đúng nghĩa mới dùng; từ chưa có tranh thì game hiện như cũ.
 import { STARTERS_ART } from "./startersScenes";
 import { STARTERS_SENTENCE_ART } from "./startersSentenceArt";
+import { FLYERS_ART } from "./flyersWordArt";
 
-const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART };
+const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART, ofl: FLYERS_ART };
 
 export const wordArt = (band, word) => {
   const art = ART_BY_BAND[band];
