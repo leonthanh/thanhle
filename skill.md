@@ -189,3 +189,5 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-20: Gắn `starters-words5` (tô bỏ chữ ZOO). **Starters đủ tranh 96/96 từ** (test `wordArt.test.jsx` chặn thiếu). Tiếp theo: Grammar Builder Starters mỗi câu một tranh (80 câu, khoảng 7 tấm); Movers còn 62 từ (khoảng 6 tấm).
 - 2026-12-20: Grammar Builder Starters có tranh riêng cho từng câu (`startersSentenceArt.js`, `assets/starters-grammar/`): tấm 1 xong 12/80 câu (đã xóa 2 nến thừa và chữ trên áo). Tiếp theo `starters-grammar2`.
 - 2026-12-20: Gắn `starters-grammar2` (24/80 câu có tranh riêng). Tấm 3 (câu 25-36) đã đặt, chờ anh tải về `starters-grammar3`; danh sách câu theo thứ tự trong `orangeStartersGrammarData.js`.
+- 2026-12-20: Gắn `starters-grammar3` (36/80 câu có tranh riêng). Tấm 4 (câu 37-48) đã đặt, chờ anh tải về `starters-grammar4`.
+- 2026-12-21: Gắn `starters-grammar4` (48/80 câu; ô 'no birds' ghép lại từ tranh chim + dấu X). Tấm 5 (câu 49-60) đã đặt, chờ anh tải về `starters-grammar5`.
