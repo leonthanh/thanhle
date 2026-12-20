@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
 import VocabGameShell from "./VocabGameShell";
+import WordPicture from "./WordPicture";
 import GameIcon from "../ui/GameIcon";
 import { isSpellingCorrect, pickWords, speakWord, toLetterTiles } from "../vocabGameUtils";
 
 const WORDS_PER_ROUND = 10;
 
-const ScrambleRound = ({ words, onFinish }) => {
+const ScrambleRound = ({ band, words, onFinish }) => {
   const round = useMemo(
     () => pickWords(words, WORDS_PER_ROUND).map((entry) => ({ entry, tiles: toLetterTiles(entry.word) })),
     [words]
@@ -64,6 +65,7 @@ const ScrambleRound = ({ words, onFinish }) => {
     <>
       <p className="vocab-game__counter">Word {index + 1}/{round.length} · {cleanCount} perfect</p>
       <div className="vocab-spell__clue">
+        <WordPicture band={band} word={entry.word} />
         <b>{entry.vi}</b>
         <span>{entry.definition}</span>
         <button type="button" className="vocab-game__ghost" onClick={() => speakWord(entry.word)} aria-label="Listen to the word"><GameIcon name="sound" size={18} /> Listen</button>
@@ -108,7 +110,7 @@ const SpellingScramble = ({ band = "ix35" }) => (
     band={band}
     title="Spelling Scramble"
     intro="Put the letters in order to spell the word. Use the Vietnamese clue and listen to the sound."
-    renderGame={({ key, words, onFinish }) => <ScrambleRound key={key} words={words} onFinish={onFinish} />}
+    renderGame={({ key, words, onFinish }) => <ScrambleRound key={key} band={band} words={words} onFinish={onFinish} />}
   />
 );
 

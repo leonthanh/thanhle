@@ -5,6 +5,7 @@ import { canEarnXp, fetchDueMistakes, logMistakes } from "../rewards/progressApi
 import { useGameReward } from "../rewards/useGameReward";
 import RewardSummary from "../rewards/RewardSummary";
 import Confetti from "./Confetti";
+import WordPicture from "./WordPicture";
 import GameIcon from "../ui/GameIcon";
 import { mistakeKey, pickWords, shuffle, speakWord } from "../vocabGameUtils";
 import "./VocabGames.css";
@@ -162,6 +163,7 @@ const MistakeReview = ({ band = DEFAULT_BAND }) => {
             <GameIcon name={chosen === current.entry.word ? "check-circle" : "x-circle"} size={20} />
             {chosen === current.entry.word ? "Great memory!" : `It is "${current.entry.word}".`}
           </p>
+          <WordPicture band={bandId} word={current.entry.word} />
           <p><i>{current.entry.example}</i></p>
           <button type="button" className="vocab-game__primary" onClick={next}>
             {index + 1 >= queue.length ? <>Finish <GameIcon name="trophy" size={18} /></> : <>Next <GameIcon name="arrow-right" size={18} /></>}

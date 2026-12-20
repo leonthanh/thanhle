@@ -130,6 +130,66 @@ import hatImg from "./assets/starters-exam/scenes/hat.webp";
 import sisterWithAPresentImg from "./assets/starters-exam/scenes/sister-with-a-present.webp";
 import kiteNextToTheChairImg from "./assets/starters-exam/scenes/kite-next-to-the-chair.webp";
 import sandwichUnderTheChairImg from "./assets/starters-exam/scenes/sandwich-under-the-chair.webp";
+import armImg from "./assets/starters-exam/scenes/arm.webp";
+import earImg from "./assets/starters-exam/scenes/ear.webp";
+import eyeImg from "./assets/starters-exam/scenes/eye.webp";
+import faceImg from "./assets/starters-exam/scenes/face.webp";
+import footImg from "./assets/starters-exam/scenes/foot.webp";
+import hairImg from "./assets/starters-exam/scenes/hair.webp";
+import handImg from "./assets/starters-exam/scenes/hand.webp";
+import headImg from "./assets/starters-exam/scenes/head.webp";
+import kneeImg from "./assets/starters-exam/scenes/knee.webp";
+import legImg from "./assets/starters-exam/scenes/leg.webp";
+import mouthImg from "./assets/starters-exam/scenes/mouth.webp";
+import noseImg from "./assets/starters-exam/scenes/nose.webp";
+import boyImg from "./assets/starters-exam/scenes/boy.webp";
+import girlImg from "./assets/starters-exam/scenes/girl.webp";
+import cousinImg from "./assets/starters-exam/scenes/cousin.webp";
+import fatherImg from "./assets/starters-exam/scenes/father.webp";
+import motherImg from "./assets/starters-exam/scenes/mother.webp";
+import grandfatherImg from "./assets/starters-exam/scenes/grandfather.webp";
+import grandmotherImg from "./assets/starters-exam/scenes/grandmother.webp";
+import friendImg from "./assets/starters-exam/scenes/friend.webp";
+import crocodileImg from "./assets/starters-exam/scenes/crocodile.webp";
+import iceCreamImg from "./assets/starters-exam/scenes/ice-cream.webp";
+import juiceImg from "./assets/starters-exam/scenes/juice.webp";
+import sausageImg from "./assets/starters-exam/scenes/sausage.webp";
+import bathroomImg from "./assets/starters-exam/scenes/bathroom.webp";
+import bedroomImg from "./assets/starters-exam/scenes/bedroom.webp";
+import kitchenImg from "./assets/starters-exam/scenes/kitchen.webp";
+import gardenImg from "./assets/starters-exam/scenes/garden.webp";
+import bedImg from "./assets/starters-exam/scenes/bed.webp";
+import tableImg from "./assets/starters-exam/scenes/table.webp";
+import sofaImg from "./assets/starters-exam/scenes/sofa.webp";
+import lampImg from "./assets/starters-exam/scenes/lamp.webp";
+import doorImg from "./assets/starters-exam/scenes/door.webp";
+import windowImg from "./assets/starters-exam/scenes/window.webp";
+import wallImg from "./assets/starters-exam/scenes/wall.webp";
+import cupboardImg from "./assets/starters-exam/scenes/cupboard.webp";
+import teacherImg from "./assets/starters-exam/scenes/teacher.webp";
+import deskImg from "./assets/starters-exam/scenes/desk.webp";
+import boardImg from "./assets/starters-exam/scenes/board.webp";
+import penImg from "./assets/starters-exam/scenes/pen.webp";
+import crayonImg from "./assets/starters-exam/scenes/crayon.webp";
+import rulerImg from "./assets/starters-exam/scenes/ruler.webp";
+import eraserImg from "./assets/starters-exam/scenes/eraser.webp";
+import bagImg from "./assets/starters-exam/scenes/bag.webp";
+import libraryImg from "./assets/starters-exam/scenes/library.webp";
+import homeworkImg from "./assets/starters-exam/scenes/homework.webp";
+import jacketImg from "./assets/starters-exam/scenes/jacket.webp";
+import skirtImg from "./assets/starters-exam/scenes/skirt.webp";
+import sockImg from "./assets/starters-exam/scenes/sock.webp";
+import greenImg from "./assets/starters-exam/scenes/green.webp";
+import pinkImg from "./assets/starters-exam/scenes/pink.webp";
+import purpleImg from "./assets/starters-exam/scenes/purple.webp";
+import yellowImg from "./assets/starters-exam/scenes/yellow.webp";
+import dollImg from "./assets/starters-exam/scenes/doll.webp";
+import robotImg from "./assets/starters-exam/scenes/robot.webp";
+import guitarImg from "./assets/starters-exam/scenes/guitar.webp";
+import pianoImg from "./assets/starters-exam/scenes/piano.webp";
+import parkImg from "./assets/starters-exam/scenes/park.webp";
+import zooImg from "./assets/starters-exam/scenes/zoo.webp";
+import playgroundImg from "./assets/starters-exam/scenes/playground.webp";
 
 export const STARTERS_ART = {
   cat: catImg,
@@ -262,6 +322,66 @@ export const STARTERS_ART = {
   "sister with a present": sisterWithAPresentImg,
   "kite next to the chair": kiteNextToTheChairImg,
   "sandwich under the chair": sandwichUnderTheChairImg,
+  arm: armImg,
+  ear: earImg,
+  eye: eyeImg,
+  face: faceImg,
+  foot: footImg,
+  hair: hairImg,
+  hand: handImg,
+  head: headImg,
+  knee: kneeImg,
+  leg: legImg,
+  mouth: mouthImg,
+  nose: noseImg,
+  boy: boyImg,
+  girl: girlImg,
+  cousin: cousinImg,
+  father: fatherImg,
+  mother: motherImg,
+  grandfather: grandfatherImg,
+  grandmother: grandmotherImg,
+  friend: friendImg,
+  crocodile: crocodileImg,
+  "ice cream": iceCreamImg,
+  juice: juiceImg,
+  sausage: sausageImg,
+  bathroom: bathroomImg,
+  bedroom: bedroomImg,
+  kitchen: kitchenImg,
+  garden: gardenImg,
+  bed: bedImg,
+  table: tableImg,
+  sofa: sofaImg,
+  lamp: lampImg,
+  door: doorImg,
+  window: windowImg,
+  wall: wallImg,
+  cupboard: cupboardImg,
+  teacher: teacherImg,
+  desk: deskImg,
+  board: boardImg,
+  pen: penImg,
+  crayon: crayonImg,
+  ruler: rulerImg,
+  eraser: eraserImg,
+  bag: bagImg,
+  library: libraryImg,
+  homework: homeworkImg,
+  jacket: jacketImg,
+  skirt: skirtImg,
+  sock: sockImg,
+  green: greenImg,
+  pink: pinkImg,
+  purple: purpleImg,
+  yellow: yellowImg,
+  doll: dollImg,
+  robot: robotImg,
+  guitar: guitarImg,
+  piano: pianoImg,
+  park: parkImg,
+  zoo: zooImg,
+  playground: playgroundImg,
 };
 
 // Đề nào đủ tranh cho mọi từ cần học thì chuyển sang tranh.

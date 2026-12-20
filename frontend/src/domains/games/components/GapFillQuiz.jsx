@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
 import VocabGameShell from "./VocabGameShell";
+import WordPicture from "./WordPicture";
 import GameIcon from "../ui/GameIcon";
 import { buildGapRound, speakWord } from "../vocabGameUtils";
 
 const QUESTIONS_PER_ROUND = 10;
 
-const QuizRound = ({ words, onFinish }) => {
+const QuizRound = ({ band, words, onFinish }) => {
   const questions = useMemo(() => buildGapRound(words, QUESTIONS_PER_ROUND), [words]);
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState(null);
@@ -55,6 +56,7 @@ const QuizRound = ({ words, onFinish }) => {
       </div>
       {answered && (
         <div className="vocab-quiz__feedback" role="status">
+          <WordPicture band={band} word={question.word} />
           <p className={`vocab-quiz__verdict ${chosen === question.word ? "is-right" : "is-miss"}`}>
             <GameIcon name={chosen === question.word ? "check-circle" : "x-circle"} size={20} />
             {chosen === question.word ? "Correct!" : `The answer is "${question.word}".`} <i>{question.word} = {question.vi}</i>
@@ -74,7 +76,7 @@ const GapFillQuiz = ({ band = "ix35" }) => (
     band={band}
     title="Fill the Gap"
     intro="Choose the right word to finish each sentence."
-    renderGame={({ key, words, onFinish }) => <QuizRound key={key} words={words} onFinish={onFinish} />}
+    renderGame={({ key, words, onFinish }) => <QuizRound key={key} band={band} words={words} onFinish={onFinish} />}
   />
 );
 
