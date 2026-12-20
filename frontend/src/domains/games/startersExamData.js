@@ -168,7 +168,7 @@ export const STARTERS_TESTS = [
       note("How many eggs does Mum want? She wants six eggs.", "How many eggs does Mum want?",
         { img: "egg" }, ["4", "5", "6", "7"], 2),
       note("How old is Tom today? Tom is eight.", "How old is Tom?",
-        { img: "cake" }, ["6", "7", "8", "9"], 2),
+        { img: "brother" }, ["6", "7", "8", "9"], 2),
       note("Look at the boy with the hat. His name is Nick. N, I, C, K.", "What is the boy's name?",
         { img: "brother", holds: "hat" }, ["Nick", "Bill", "Ben", "Sam"], 0),
       note("How many bananas has the monkey got? It has got two bananas.", "How many bananas has the monkey got?",

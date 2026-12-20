@@ -174,3 +174,5 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-20: Đã thay tranh khỉ (`starters-monkey`). Tấm 3 Starters (12 từ Đề 1) đã đặt trong Canva, chờ anh tải về `H:\orange-games\STARTERS\starters-unit3`.
 - 2026-12-20: Gắn tấm 3 Starters (Đề 1 đã chuyển sang tranh; vài câu hình khối/đồ cầm tay còn icon). Tấm 4 đã đặt trong Canva, chờ anh tải về `H:\orange-games\STARTERS\starters-unit4`.
 - 2026-12-20: Production báo lỗi đỏ khi nghe lại bản thu Speaking do CSP thiếu `media-src blob:` → đã thêm trong `backend/server.js` (cần deploy + Restart app). Gắn tấm 4 Starters; tấm 5 đã đặt trong Canva, chờ anh tải về `starters-unit5`.
+- 2026-12-20: Gắn tấm 5 Starters (cảnh ghế, bạn cầm đồ). Tấm 6 (12 từ Đề 4) đã đặt trong Canva, chờ anh tải về `starters-unit6`. Sau đó còn jeans, coat, grapes và 5 tấm Movers.
+- 2026-12-20: Starters đủ tranh (gắn tấm 6; câu hỏi tuổi Tom đổi hình bánh kem 3 nến sang bạn trai). MoversExam đã dùng chung kho tranh (`withStartersArt`); tấm Movers 1 đã đặt, chờ anh tải về `H:\orange-games\MOVERS\movers-unit1`.

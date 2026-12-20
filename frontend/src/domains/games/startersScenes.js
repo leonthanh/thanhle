@@ -60,6 +60,18 @@ import brotherWithAHatImg from "./assets/starters-exam/scenes/brother-with-a-hat
 import monkeyWithABananaImg from "./assets/starters-exam/scenes/monkey-with-a-banana.webp";
 import sisterWithAIceCreamImg from "./assets/starters-exam/scenes/sister-with-a-ice-cream.webp";
 import brotherWithAWatermelonImg from "./assets/starters-exam/scenes/brother-with-a-watermelon.webp";
+import appleImg from "./assets/starters-exam/scenes/apple.webp";
+import bananaImg from "./assets/starters-exam/scenes/banana.webp";
+import breadImg from "./assets/starters-exam/scenes/bread.webp";
+import cakeImg from "./assets/starters-exam/scenes/cake.webp";
+import eggImg from "./assets/starters-exam/scenes/egg.webp";
+import riceImg from "./assets/starters-exam/scenes/rice.webp";
+import milkImg from "./assets/starters-exam/scenes/milk.webp";
+import watermelonImg from "./assets/starters-exam/scenes/watermelon.webp";
+import dressImg from "./assets/starters-exam/scenes/dress.webp";
+import shirtImg from "./assets/starters-exam/scenes/shirt.webp";
+import shoeImg from "./assets/starters-exam/scenes/shoe.webp";
+import socksImg from "./assets/starters-exam/scenes/socks.webp";
 
 export const STARTERS_ART = {
   cat: catImg,
@@ -122,6 +134,18 @@ export const STARTERS_ART = {
   "monkey with a banana": monkeyWithABananaImg,
   "sister with a ice cream": sisterWithAIceCreamImg,
   "brother with a watermelon": brotherWithAWatermelonImg,
+  apple: appleImg,
+  banana: bananaImg,
+  bread: breadImg,
+  cake: cakeImg,
+  egg: eggImg,
+  rice: riceImg,
+  milk: milkImg,
+  watermelon: watermelonImg,
+  dress: dressImg,
+  shirt: shirtImg,
+  shoe: shoeImg,
+  socks: socksImg,
 };
 
 // Đề nào đủ tranh cho mọi từ cần học thì chuyển sang tranh.
