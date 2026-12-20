@@ -12,6 +12,54 @@ import monkeyImg from "./assets/starters-exam/scenes/monkey.webp";
 import spiderImg from "./assets/starters-exam/scenes/spider.webp";
 import tigerImg from "./assets/starters-exam/scenes/tiger.webp";
 import zebraImg from "./assets/starters-exam/scenes/zebra.webp";
+import sheepImg from "./assets/starters-exam/scenes/sheep.webp";
+import cowImg from "./assets/starters-exam/scenes/cow.webp";
+import catUnderTheChairImg from "./assets/starters-exam/scenes/cat-under-the-chair.webp";
+import catOnTheChairImg from "./assets/starters-exam/scenes/cat-on-the-chair.webp";
+import catNextToTheChairImg from "./assets/starters-exam/scenes/cat-next-to-the-chair.webp";
+import frogOnTheChairImg from "./assets/starters-exam/scenes/frog-on-the-chair.webp";
+import monkeyNextToTheChairImg from "./assets/starters-exam/scenes/monkey-next-to-the-chair.webp";
+import sisterWithACatImg from "./assets/starters-exam/scenes/sister-with-a-cat.webp";
+import ballUnderTheChairImg from "./assets/starters-exam/scenes/ball-under-the-chair.webp";
+import ballOnTheChairImg from "./assets/starters-exam/scenes/ball-on-the-chair.webp";
+import ballNextToTheChairImg from "./assets/starters-exam/scenes/ball-next-to-the-chair.webp";
+import dogNextToTheChairImg from "./assets/starters-exam/scenes/dog-next-to-the-chair.webp";
+import ballImg from "./assets/starters-exam/scenes/ball.webp";
+import carImg from "./assets/starters-exam/scenes/car.webp";
+import chairImg from "./assets/starters-exam/scenes/chair.webp";
+import bookImg from "./assets/starters-exam/scenes/book.webp";
+import dogImg from "./assets/starters-exam/scenes/dog.webp";
+import teddyBearImg from "./assets/starters-exam/scenes/teddy-bear.webp";
+import bikeImg from "./assets/starters-exam/scenes/bike.webp";
+import babyImg from "./assets/starters-exam/scenes/baby.webp";
+import dadImg from "./assets/starters-exam/scenes/dad.webp";
+import momImg from "./assets/starters-exam/scenes/mom.webp";
+import brotherImg from "./assets/starters-exam/scenes/brother.webp";
+import sisterImg from "./assets/starters-exam/scenes/sister.webp";
+import truckImg from "./assets/starters-exam/scenes/truck.webp";
+import pencilImg from "./assets/starters-exam/scenes/pencil.webp";
+import heartImg from "./assets/starters-exam/scenes/heart.webp";
+import circleImg from "./assets/starters-exam/scenes/circle.webp";
+import rectangleImg from "./assets/starters-exam/scenes/rectangle.webp";
+import squareImg from "./assets/starters-exam/scenes/square.webp";
+import triangleImg from "./assets/starters-exam/scenes/triangle.webp";
+import bookOnTheChairImg from "./assets/starters-exam/scenes/book-on-the-chair.webp";
+import brotherWithABallImg from "./assets/starters-exam/scenes/brother-with-a-ball.webp";
+import brotherWithABookImg from "./assets/starters-exam/scenes/brother-with-a-book.webp";
+import brotherWithACarImg from "./assets/starters-exam/scenes/brother-with-a-car.webp";
+import brotherWithADogImg from "./assets/starters-exam/scenes/brother-with-a-dog.webp";
+import teddyBearOnTheChairImg from "./assets/starters-exam/scenes/teddy-bear-on-the-chair.webp";
+import carUnderTheChairImg from "./assets/starters-exam/scenes/car-under-the-chair.webp";
+import dogOnTheChairImg from "./assets/starters-exam/scenes/dog-on-the-chair.webp";
+import dogUnderTheChairImg from "./assets/starters-exam/scenes/dog-under-the-chair.webp";
+import shoeOnTheChairImg from "./assets/starters-exam/scenes/shoe-on-the-chair.webp";
+import shoeNextToTheChairImg from "./assets/starters-exam/scenes/shoe-next-to-the-chair.webp";
+import shoeUnderTheChairImg from "./assets/starters-exam/scenes/shoe-under-the-chair.webp";
+import sisterWithABookImg from "./assets/starters-exam/scenes/sister-with-a-book.webp";
+import brotherWithAHatImg from "./assets/starters-exam/scenes/brother-with-a-hat.webp";
+import monkeyWithABananaImg from "./assets/starters-exam/scenes/monkey-with-a-banana.webp";
+import sisterWithAIceCreamImg from "./assets/starters-exam/scenes/sister-with-a-ice-cream.webp";
+import brotherWithAWatermelonImg from "./assets/starters-exam/scenes/brother-with-a-watermelon.webp";
 
 export const STARTERS_ART = {
   cat: catImg,
@@ -26,6 +74,54 @@ export const STARTERS_ART = {
   spider: spiderImg,
   fish: fishImg,
   bird: birdImg,
+  sheep: sheepImg,
+  cow: cowImg,
+  "cat under the chair": catUnderTheChairImg,
+  "cat on the chair": catOnTheChairImg,
+  "cat next to the chair": catNextToTheChairImg,
+  "frog on the chair": frogOnTheChairImg,
+  "monkey next to the chair": monkeyNextToTheChairImg,
+  "sister with a cat": sisterWithACatImg,
+  "ball under the chair": ballUnderTheChairImg,
+  "ball on the chair": ballOnTheChairImg,
+  "ball next to the chair": ballNextToTheChairImg,
+  "dog next to the chair": dogNextToTheChairImg,
+  ball: ballImg,
+  car: carImg,
+  chair: chairImg,
+  book: bookImg,
+  dog: dogImg,
+  "teddy bear": teddyBearImg,
+  bike: bikeImg,
+  baby: babyImg,
+  dad: dadImg,
+  mom: momImg,
+  brother: brotherImg,
+  sister: sisterImg,
+  truck: truckImg,
+  pencil: pencilImg,
+  heart: heartImg,
+  circle: circleImg,
+  rectangle: rectangleImg,
+  square: squareImg,
+  triangle: triangleImg,
+  "book on the chair": bookOnTheChairImg,
+  "brother with a ball": brotherWithABallImg,
+  "brother with a book": brotherWithABookImg,
+  "brother with a car": brotherWithACarImg,
+  "brother with a dog": brotherWithADogImg,
+  "teddy bear on the chair": teddyBearOnTheChairImg,
+  "car under the chair": carUnderTheChairImg,
+  "dog on the chair": dogOnTheChairImg,
+  "dog under the chair": dogUnderTheChairImg,
+  "shoe on the chair": shoeOnTheChairImg,
+  "shoe next to the chair": shoeNextToTheChairImg,
+  "shoe under the chair": shoeUnderTheChairImg,
+  "sister with a book": sisterWithABookImg,
+  "brother with a hat": brotherWithAHatImg,
+  "monkey with a banana": monkeyWithABananaImg,
+  "sister with a ice cream": sisterWithAIceCreamImg,
+  "brother with a watermelon": brotherWithAWatermelonImg,
 };
 
 // Đề nào đủ tranh cho mọi từ cần học thì chuyển sang tranh.
