@@ -176,3 +176,8 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-20: Production báo lỗi đỏ khi nghe lại bản thu Speaking do CSP thiếu `media-src blob:` → đã thêm trong `backend/server.js` (cần deploy + Restart app). Gắn tấm 4 Starters; tấm 5 đã đặt trong Canva, chờ anh tải về `starters-unit5`.
 - 2026-12-20: Gắn tấm 5 Starters (cảnh ghế, bạn cầm đồ). Tấm 6 (12 từ Đề 4) đã đặt trong Canva, chờ anh tải về `starters-unit6`. Sau đó còn jeans, coat, grapes và 5 tấm Movers.
 - 2026-12-20: Starters đủ tranh (gắn tấm 6; câu hỏi tuổi Tom đổi hình bánh kem 3 nến sang bạn trai). MoversExam đã dùng chung kho tranh (`withStartersArt`); tấm Movers 1 đã đặt, chờ anh tải về `H:\orange-games\MOVERS\movers-unit1`.
+- 2026-12-20: Gắn tấm Movers 1 (Movers Đề 1 đã chuyển sang tranh). Tấm Movers 2 đã đặt trong Canva, chờ anh tải về `H:\orange-games\MOVERS\movers-unit2`.
+- 2026-12-20: Gắn tấm Movers 2 (Đề 1 đủ tranh). Tấm Movers 3 (12 từ Đề 2) đã đặt, chờ anh tải về `H:\orange-games\MOVERS\movers-unit3`.
+- 2026-12-20: Gắn tấm Movers 3 (Đề 2 đã chuyển sang tranh; còn thiếu balloon). Tấm Movers 4 (đồ ăn) đã đặt, chờ anh tải về `H:\orange-games\MOVERS\movers-unit4`.
+- 2026-12-20: Gắn tấm Movers 4 (Đề 3 chuyển sang tranh; ô 'sandwich under the chair' AI vẽ nhầm thành trên ghế nên không dùng, vẽ lại trong tấm 5). Tấm Movers 5 (cuối) đã đặt, chờ anh tải về `H:\orange-games\MOVERS\movers-unit5`.
+- 2026-12-20: Gắn tấm Movers 5. **Starters và Movers đủ tranh hoạt hình cả 8 đề** (`__tests__/StartersScenes.test.js` chặn thiếu tranh). Icon emoji cũ còn trong `assets/{starters,movers}-exam/*.webp` và `examImages.js`, chưa gỡ. Việc tiếp theo: thêm hình cho 4 game từ vựng Orange, bắt đầu từ Starters.

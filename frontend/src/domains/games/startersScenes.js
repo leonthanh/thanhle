@@ -72,6 +72,64 @@ import dressImg from "./assets/starters-exam/scenes/dress.webp";
 import shirtImg from "./assets/starters-exam/scenes/shirt.webp";
 import shoeImg from "./assets/starters-exam/scenes/shoe.webp";
 import socksImg from "./assets/starters-exam/scenes/socks.webp";
+import dolphinImg from "./assets/starters-exam/scenes/dolphin.webp";
+import whaleImg from "./assets/starters-exam/scenes/whale.webp";
+import sharkImg from "./assets/starters-exam/scenes/shark.webp";
+import parrotImg from "./assets/starters-exam/scenes/parrot.webp";
+import pandaImg from "./assets/starters-exam/scenes/panda.webp";
+import kangarooImg from "./assets/starters-exam/scenes/kangaroo.webp";
+import rabbitImg from "./assets/starters-exam/scenes/rabbit.webp";
+import lionImg from "./assets/starters-exam/scenes/lion.webp";
+import bearImg from "./assets/starters-exam/scenes/bear.webp";
+import jeansImg from "./assets/starters-exam/scenes/jeans.webp";
+import coatImg from "./assets/starters-exam/scenes/coat.webp";
+import grapesImg from "./assets/starters-exam/scenes/grapes.webp";
+import rabbitNextToTheChairImg from "./assets/starters-exam/scenes/rabbit-next-to-the-chair.webp";
+import rabbitUnderTheChairImg from "./assets/starters-exam/scenes/rabbit-under-the-chair.webp";
+import rabbitOnTheChairImg from "./assets/starters-exam/scenes/rabbit-on-the-chair.webp";
+import aBigWhaleAndASmallFrogImg from "./assets/starters-exam/scenes/a-big-whale-and-a-small-frog.webp";
+import aBigElephantAndASmallRabbitImg from "./assets/starters-exam/scenes/a-big-elephant-and-a-small-rabbit.webp";
+import aBigBearAndASmallRabbitImg from "./assets/starters-exam/scenes/a-big-bear-and-a-small-rabbit.webp";
+import mapOnTheChairImg from "./assets/starters-exam/scenes/map-on-the-chair.webp";
+import mapUnderTheChairImg from "./assets/starters-exam/scenes/map-under-the-chair.webp";
+import mapNextToTheChairImg from "./assets/starters-exam/scenes/map-next-to-the-chair.webp";
+import aBigMountainAndASmallRockImg from "./assets/starters-exam/scenes/a-big-mountain-and-a-small-rock.webp";
+import sisterWithAKiteImg from "./assets/starters-exam/scenes/sister-with-a-kite.webp";
+import ticketImg from "./assets/starters-exam/scenes/ticket.webp";
+import bankImg from "./assets/starters-exam/scenes/bank.webp";
+import hospitalImg from "./assets/starters-exam/scenes/hospital.webp";
+import schoolImg from "./assets/starters-exam/scenes/school.webp";
+import stationImg from "./assets/starters-exam/scenes/station.webp";
+import supermarketImg from "./assets/starters-exam/scenes/supermarket.webp";
+import rainbowImg from "./assets/starters-exam/scenes/rainbow.webp";
+import mountainImg from "./assets/starters-exam/scenes/mountain.webp";
+import islandImg from "./assets/starters-exam/scenes/island.webp";
+import rockImg from "./assets/starters-exam/scenes/rock.webp";
+import leafImg from "./assets/starters-exam/scenes/leaf.webp";
+import mapImg from "./assets/starters-exam/scenes/map.webp";
+import kiteImg from "./assets/starters-exam/scenes/kite.webp";
+import soupImg from "./assets/starters-exam/scenes/soup.webp";
+import pastaImg from "./assets/starters-exam/scenes/pasta.webp";
+import saladImg from "./assets/starters-exam/scenes/salad.webp";
+import sandwichImg from "./assets/starters-exam/scenes/sandwich.webp";
+import cheeseImg from "./assets/starters-exam/scenes/cheese.webp";
+import coffeeImg from "./assets/starters-exam/scenes/coffee.webp";
+import bowlImg from "./assets/starters-exam/scenes/bowl.webp";
+import tomatoImg from "./assets/starters-exam/scenes/tomato.webp";
+import aBigWatermelonAndASmallEggImg from "./assets/starters-exam/scenes/a-big-watermelon-and-a-small-egg.webp";
+import brotherWithABowlImg from "./assets/starters-exam/scenes/brother-with-a-bowl.webp";
+import balloonImg from "./assets/starters-exam/scenes/balloon.webp";
+import headacheImg from "./assets/starters-exam/scenes/headache.webp";
+import temperatureImg from "./assets/starters-exam/scenes/temperature.webp";
+import coughImg from "./assets/starters-exam/scenes/cough.webp";
+import toothImg from "./assets/starters-exam/scenes/tooth.webp";
+import presentImg from "./assets/starters-exam/scenes/present.webp";
+import scarfImg from "./assets/starters-exam/scenes/scarf.webp";
+import treasureImg from "./assets/starters-exam/scenes/treasure.webp";
+import hatImg from "./assets/starters-exam/scenes/hat.webp";
+import sisterWithAPresentImg from "./assets/starters-exam/scenes/sister-with-a-present.webp";
+import kiteNextToTheChairImg from "./assets/starters-exam/scenes/kite-next-to-the-chair.webp";
+import sandwichUnderTheChairImg from "./assets/starters-exam/scenes/sandwich-under-the-chair.webp";
 
 export const STARTERS_ART = {
   cat: catImg,
@@ -146,6 +204,64 @@ export const STARTERS_ART = {
   shirt: shirtImg,
   shoe: shoeImg,
   socks: socksImg,
+  dolphin: dolphinImg,
+  whale: whaleImg,
+  shark: sharkImg,
+  parrot: parrotImg,
+  panda: pandaImg,
+  kangaroo: kangarooImg,
+  rabbit: rabbitImg,
+  lion: lionImg,
+  bear: bearImg,
+  jeans: jeansImg,
+  coat: coatImg,
+  grapes: grapesImg,
+  "rabbit next to the chair": rabbitNextToTheChairImg,
+  "rabbit under the chair": rabbitUnderTheChairImg,
+  "rabbit on the chair": rabbitOnTheChairImg,
+  "a big whale and a small frog": aBigWhaleAndASmallFrogImg,
+  "a big elephant and a small rabbit": aBigElephantAndASmallRabbitImg,
+  "a big bear and a small rabbit": aBigBearAndASmallRabbitImg,
+  "map on the chair": mapOnTheChairImg,
+  "map under the chair": mapUnderTheChairImg,
+  "map next to the chair": mapNextToTheChairImg,
+  "a big mountain and a small rock": aBigMountainAndASmallRockImg,
+  "sister with a kite": sisterWithAKiteImg,
+  ticket: ticketImg,
+  bank: bankImg,
+  hospital: hospitalImg,
+  school: schoolImg,
+  station: stationImg,
+  supermarket: supermarketImg,
+  rainbow: rainbowImg,
+  mountain: mountainImg,
+  island: islandImg,
+  rock: rockImg,
+  leaf: leafImg,
+  map: mapImg,
+  kite: kiteImg,
+  soup: soupImg,
+  pasta: pastaImg,
+  salad: saladImg,
+  sandwich: sandwichImg,
+  cheese: cheeseImg,
+  coffee: coffeeImg,
+  bowl: bowlImg,
+  tomato: tomatoImg,
+  "a big watermelon and a small egg": aBigWatermelonAndASmallEggImg,
+  "brother with a bowl": brotherWithABowlImg,
+  balloon: balloonImg,
+  headache: headacheImg,
+  temperature: temperatureImg,
+  cough: coughImg,
+  tooth: toothImg,
+  present: presentImg,
+  scarf: scarfImg,
+  treasure: treasureImg,
+  hat: hatImg,
+  "sister with a present": sisterWithAPresentImg,
+  "kite next to the chair": kiteNextToTheChairImg,
+  "sandwich under the chair": sandwichUnderTheChairImg,
 };
 
 // Đề nào đủ tranh cho mọi từ cần học thì chuyển sang tranh.
