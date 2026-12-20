@@ -2,8 +2,10 @@
 import { STARTERS_ART } from "./startersScenes";
 import { STARTERS_SENTENCE_ART } from "./startersSentenceArt";
 import { FLYERS_ART } from "./flyersWordArt";
+import { KET_ART } from "./ketWordArt";
+import { PET_ART } from "./petWordArt";
 
-const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART, ofl: FLYERS_ART };
+const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART, ofl: FLYERS_ART, oke: KET_ART, ope: PET_ART };
 
 export const wordArt = (band, word) => {
   const art = ART_BY_BAND[band];

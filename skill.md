@@ -204,3 +204,12 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-20: Gắn `flyers-words2` (`assets/flyers-words/`). Flyers có tranh 51/96 từ.
 - 2026-12-20: Gắn `flyers-words1` và `flyers-words3`. Flyers có tranh 75/96 từ; còn `flyers-words4` và `flyers-words5`.
 - 2026-12-20: Gắn `flyers-words4` và `flyers-words5` (xóa chữ số méo trên bảng thời khóa biểu). **Flyers đủ tranh 96/96 từ** (test `wordArt.test.jsx` chặn thiếu). Tiếp theo: tranh từ vựng KET, PET. Giáo viên chưa test Flyers.
+- 2026-12-20: 4 game từ vựng Orange KET/PET đã dùng tranh (`ketWordArt.js` 53/96, `petWordArt.js` 52/96, lấy lại tranh đề luyện thi). Còn 43 từ KET và 44 từ PET, mỗi level 4 tấm (`ket-words1..4`, `pet-words1..4`).
+- 2026-12-20: Gắn tranh KET tấm 1 (file `ket-word1.jpeg`, `assets/ket-words/`). KET còn 31 từ.
+- 2026-12-20: Gắn `ket-word2`. KET còn 19 từ.
+- 2026-12-20: Gắn `ket-word3`. KET còn 7 từ (`ket-word4`).
+- 2026-12-20: Gắn `ket-word4` (xóa 2 bàn tay thừa ở ô 'rent'). **KET đủ tranh 96/96 từ.** Tiếp theo PET (44 từ, `pet-words1..4`).
+- 2026-12-20: Gắn `pet-words1`. PET còn 32 từ.
+- 2026-12-20: Gắn `pet-words2`. PET còn 20 từ.
+- 2026-12-20: Gắn `pet-words3`. PET còn 8 từ (`pet-words4`).
+- 2026-12-20: Gắn `pet-words4`. **Cả 5 level Orange đủ tranh từ vựng 96/96** (test `wordArt.test.jsx` chặn thiếu). Grammar Builder chỉ Starters có tranh riêng từng câu. Chờ giáo viên test Flyers/KET/PET.
