@@ -2,6 +2,7 @@ import { ORANGE_STARTERS_GRAMMAR_UNITS } from "../orangeStartersGrammarData";
 import { STARTERS_SENTENCE_ART } from "../startersSentenceArt";
 import { sentenceArt, wordArt } from "../wordArt";
 import { ORANGE_STARTERS_UNITS } from "../orangeStartersData";
+import { ORANGE_MOVERS_UNITS } from "../orangeMoversData";
 
 test("only Orange Starters and Movers use the children's cartoon art", () => {
   expect(wordArt("ost", "elephant")).toBeTruthy();
@@ -13,6 +14,11 @@ test("only Orange Starters and Movers use the children's cartoon art", () => {
 test("every Orange Starters word has a picture", () => {
   const words = ORANGE_STARTERS_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
   expect(words.filter((word) => !wordArt("ost", word))).toEqual([]);
+});
+
+test("every Orange Movers word has a picture", () => {
+  const words = ORANGE_MOVERS_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("omv", word))).toEqual([]);
 });
 
 test("a grammar sentence shows the pictures of the words in it, in order", () => {

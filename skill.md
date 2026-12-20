@@ -194,3 +194,9 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-20: Gắn `starters-grammar5` (60/80 câu có tranh riêng). Canva hết lượt AI đến 3/1/2027 nên tấm này tạo bằng CapCut, mô hình GPT Image 2.5 (4:3, 2K); đã xóa 2 bàn tay thừa. Tiếp theo `starters-grammar6` (câu 61-72).
 - 2026-12-20: Gắn `starters-grammar6` (72/80 câu có tranh riêng; tạo bằng CapCut GPT Image 2.5, thêm yêu cầu kiểu 3D nên gần với Canva). Còn `starters-grammar7` (câu 73-80).
 - 2026-12-20: Gắn `starters-grammar7`. **Grammar Builder Starters đủ tranh 80/80 câu** (test `wordArt.test.jsx` chặn thiếu). Tiếp theo: tranh từ vựng Movers (62 từ).
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 1 (`movers-words1`, CapCut 4K; nơi chốn, thú cưng, lake, river). Còn 50 từ Movers chưa có tranh.
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 2 (`movers-words2`; ô 'jungle' AI vẽ khỉ thừa chân đuôi nên ghép lại bỏ khỉ). Còn 38 từ Movers chưa có tranh.
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 3 (`movers-words3`). Còn 26 từ Movers chưa có tranh.
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 4 (`movers-words4`; xóa 2 bàn tay thừa sau thân cây ở ô 'climb'). Còn 14 từ Movers chưa có tranh.
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 5 (`movers-words5`). Còn 2 từ (towel, trip).
+- 2026-12-20: Gắn `movers-words6`. **Movers đủ tranh 96/96 từ** (test `wordArt.test.jsx` chặn thiếu). Grammar Builder Movers vẫn dùng tranh của từ trong câu, chưa có tranh riêng từng câu. Flyers/KET/PET: 4 game từ vựng chưa có tranh.

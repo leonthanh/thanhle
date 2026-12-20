@@ -190,6 +190,68 @@ import pianoImg from "./assets/starters-exam/scenes/piano.webp";
 import parkImg from "./assets/starters-exam/scenes/park.webp";
 import zooImg from "./assets/starters-exam/scenes/zoo.webp";
 import playgroundImg from "./assets/starters-exam/scenes/playground.webp";
+import busStationImg from "./assets/starters-exam/scenes/bus-station.webp";
+import cityImg from "./assets/starters-exam/scenes/city.webp";
+import cinemaImg from "./assets/starters-exam/scenes/cinema.webp";
+import marketImg from "./assets/starters-exam/scenes/market.webp";
+import sportsCentreImg from "./assets/starters-exam/scenes/sports-centre.webp";
+import villageImg from "./assets/starters-exam/scenes/village.webp";
+import shoppingCentreImg from "./assets/starters-exam/scenes/shopping-centre.webp";
+import kittenImg from "./assets/starters-exam/scenes/kitten.webp";
+import puppyImg from "./assets/starters-exam/scenes/puppy.webp";
+import cageImg from "./assets/starters-exam/scenes/cage.webp";
+import lakeImg from "./assets/starters-exam/scenes/lake.webp";
+import riverImg from "./assets/starters-exam/scenes/river.webp";
+import stomachAcheImg from "./assets/starters-exam/scenes/stomach-ache.webp";
+import toothacheImg from "./assets/starters-exam/scenes/toothache.webp";
+import earacheImg from "./assets/starters-exam/scenes/earache.webp";
+import neckImg from "./assets/starters-exam/scenes/neck.webp";
+import shoulderImg from "./assets/starters-exam/scenes/shoulder.webp";
+import nurseImg from "./assets/starters-exam/scenes/nurse.webp";
+import doctorImg from "./assets/starters-exam/scenes/doctor.webp";
+import hurtImg from "./assets/starters-exam/scenes/hurt.webp";
+import forestImg from "./assets/starters-exam/scenes/forest.webp";
+import waterfallImg from "./assets/starters-exam/scenes/waterfall.webp";
+import jungleImg from "./assets/starters-exam/scenes/jungle.webp";
+import snowImg from "./assets/starters-exam/scenes/snow.webp";
+import vegetableImg from "./assets/starters-exam/scenes/vegetable.webp";
+import bottleImg from "./assets/starters-exam/scenes/bottle.webp";
+import plateImg from "./assets/starters-exam/scenes/plate.webp";
+import cupImg from "./assets/starters-exam/scenes/cup.webp";
+import cookImg from "./assets/starters-exam/scenes/cook.webp";
+import windyImg from "./assets/starters-exam/scenes/windy.webp";
+import cleverImg from "./assets/starters-exam/scenes/clever.webp";
+import naughtyImg from "./assets/starters-exam/scenes/naughty.webp";
+import famousImg from "./assets/starters-exam/scenes/famous.webp";
+import terribleImg from "./assets/starters-exam/scenes/terrible.webp";
+import quietImg from "./assets/starters-exam/scenes/quiet.webp";
+import strongImg from "./assets/starters-exam/scenes/strong.webp";
+import weakImg from "./assets/starters-exam/scenes/weak.webp";
+import thinImg from "./assets/starters-exam/scenes/thin.webp";
+import prettyImg from "./assets/starters-exam/scenes/pretty.webp";
+import safeImg from "./assets/starters-exam/scenes/safe.webp";
+import wetImg from "./assets/starters-exam/scenes/wet.webp";
+import tiredImg from "./assets/starters-exam/scenes/tired.webp";
+import climbImg from "./assets/starters-exam/scenes/climb.webp";
+import carryImg from "./assets/starters-exam/scenes/carry.webp";
+import catchImg from "./assets/starters-exam/scenes/catch.webp";
+import shoutImg from "./assets/starters-exam/scenes/shout.webp";
+import skipImg from "./assets/starters-exam/scenes/skip.webp";
+import hideImg from "./assets/starters-exam/scenes/hide.webp";
+import waitImg from "./assets/starters-exam/scenes/wait.webp";
+import inviteImg from "./assets/starters-exam/scenes/invite.webp";
+import loseImg from "./assets/starters-exam/scenes/lose.webp";
+import dropImg from "./assets/starters-exam/scenes/drop.webp";
+import bringImg from "./assets/starters-exam/scenes/bring.webp";
+import travelImg from "./assets/starters-exam/scenes/travel.webp";
+import partyImg from "./assets/starters-exam/scenes/party.webp";
+import picnicImg from "./assets/starters-exam/scenes/picnic.webp";
+import holidayImg from "./assets/starters-exam/scenes/holiday.webp";
+import weekendImg from "./assets/starters-exam/scenes/weekend.webp";
+import messageImg from "./assets/starters-exam/scenes/message.webp";
+import sweaterImg from "./assets/starters-exam/scenes/sweater.webp";
+import towelImg from "./assets/starters-exam/scenes/towel.webp";
+import tripImg from "./assets/starters-exam/scenes/trip.webp";
 
 export const STARTERS_ART = {
   cat: catImg,
@@ -382,6 +444,68 @@ export const STARTERS_ART = {
   park: parkImg,
   zoo: zooImg,
   playground: playgroundImg,
+  "bus station": busStationImg,
+  city: cityImg,
+  cinema: cinemaImg,
+  market: marketImg,
+  "sports centre": sportsCentreImg,
+  village: villageImg,
+  "shopping centre": shoppingCentreImg,
+  kitten: kittenImg,
+  puppy: puppyImg,
+  cage: cageImg,
+  lake: lakeImg,
+  river: riverImg,
+  "stomach-ache": stomachAcheImg,
+  toothache: toothacheImg,
+  earache: earacheImg,
+  neck: neckImg,
+  shoulder: shoulderImg,
+  nurse: nurseImg,
+  doctor: doctorImg,
+  hurt: hurtImg,
+  forest: forestImg,
+  waterfall: waterfallImg,
+  jungle: jungleImg,
+  snow: snowImg,
+  vegetable: vegetableImg,
+  bottle: bottleImg,
+  plate: plateImg,
+  cup: cupImg,
+  cook: cookImg,
+  windy: windyImg,
+  clever: cleverImg,
+  naughty: naughtyImg,
+  famous: famousImg,
+  terrible: terribleImg,
+  quiet: quietImg,
+  strong: strongImg,
+  weak: weakImg,
+  thin: thinImg,
+  pretty: prettyImg,
+  safe: safeImg,
+  wet: wetImg,
+  tired: tiredImg,
+  climb: climbImg,
+  carry: carryImg,
+  catch: catchImg,
+  shout: shoutImg,
+  skip: skipImg,
+  hide: hideImg,
+  wait: waitImg,
+  invite: inviteImg,
+  lose: loseImg,
+  drop: dropImg,
+  bring: bringImg,
+  travel: travelImg,
+  party: partyImg,
+  picnic: picnicImg,
+  holiday: holidayImg,
+  weekend: weekendImg,
+  message: messageImg,
+  sweater: sweaterImg,
+  towel: towelImg,
+  trip: tripImg,
 };
 
 // Đề nào đủ tranh cho mọi từ cần học thì chuyển sang tranh.
