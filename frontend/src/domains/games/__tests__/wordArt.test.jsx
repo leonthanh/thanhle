@@ -2,12 +2,20 @@ import { ORANGE_STARTERS_GRAMMAR_UNITS } from "../orangeStartersGrammarData";
 import { STARTERS_SENTENCE_ART } from "../startersSentenceArt";
 import { sentenceArt, wordArt } from "../wordArt";
 import { ORANGE_STARTERS_UNITS } from "../orangeStartersData";
+import { ORANGE_PET_UNITS } from "../orangePetData";
+import { ORANGE_KET_UNITS } from "../orangeKetData";
+import { ORANGE_FLYERS_UNITS } from "../orangeFlyersData";
+import { ORANGE_MOVERS_UNITS } from "../orangeMoversData";
 
-test("only Orange Starters and Movers use the children's cartoon art", () => {
+test("each Orange level uses its own cartoon art", () => {
   expect(wordArt("ost", "elephant")).toBeTruthy();
   expect(wordArt("omv", "teddy bear")).toBeTruthy();
   expect(wordArt("pr1", "elephant")).toBeUndefined();
   expect(wordArt("ost", "constructor")).toBeUndefined();
+  expect(wordArt("ofl", "policeman")).toBeTruthy();
+  expect(wordArt("ofl", "elephant")).toBeUndefined();
+  expect(wordArt("oke", "passport")).toBeTruthy();
+  expect(wordArt("ope", "blouse")).toBeTruthy();
 });
 
 test("every Orange Starters word has a picture", () => {
@@ -15,8 +23,28 @@ test("every Orange Starters word has a picture", () => {
   expect(words.filter((word) => !wordArt("ost", word))).toEqual([]);
 });
 
+test("every Orange Movers word has a picture", () => {
+  const words = ORANGE_MOVERS_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("omv", word))).toEqual([]);
+});
+
+test("every Orange Flyers word has a picture", () => {
+  const words = ORANGE_FLYERS_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("ofl", word))).toEqual([]);
+});
+
+test("every Orange KET word has a picture", () => {
+  const words = ORANGE_KET_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("oke", word))).toEqual([]);
+});
+
+test("every Orange PET word has a picture", () => {
+  const words = ORANGE_PET_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("ope", word))).toEqual([]);
+});
+
 test("a grammar sentence shows the pictures of the words in it, in order", () => {
-  expect(sentenceArt("ost", "The cat is under the chair.").map((item) => item.word)).toEqual(["cat", "chair"]);
+  expect(sentenceArt("ost", "A cat and a chair.").map((item) => item.word)).toEqual(["cat", "chair"]);
   expect(sentenceArt("ost", "I can see two dogs.").map((item) => item.word)).toEqual(["dog"]);
   expect(sentenceArt("ost", "I am happy.")).toEqual([]);
   expect(sentenceArt("pr1", "The cat is here.")).toEqual([]);
@@ -30,4 +58,9 @@ test("a sentence with its own picture shows just that picture, only for Starters
 test("every sentence picture belongs to a real Starters sentence", () => {
   const sentences = ORANGE_STARTERS_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
   expect(Object.keys(STARTERS_SENTENCE_ART).filter((text) => !sentences.includes(text))).toEqual([]);
+});
+
+test("every Orange Starters grammar sentence has its own picture", () => {
+  const sentences = ORANGE_STARTERS_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(sentences.filter((text) => !STARTERS_SENTENCE_ART[text])).toEqual([]);
 });

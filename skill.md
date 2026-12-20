@@ -189,3 +189,27 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-20: Gắn `starters-words5` (tô bỏ chữ ZOO). **Starters đủ tranh 96/96 từ** (test `wordArt.test.jsx` chặn thiếu). Tiếp theo: Grammar Builder Starters mỗi câu một tranh (80 câu, khoảng 7 tấm); Movers còn 62 từ (khoảng 6 tấm).
 - 2026-12-20: Grammar Builder Starters có tranh riêng cho từng câu (`startersSentenceArt.js`, `assets/starters-grammar/`): tấm 1 xong 12/80 câu (đã xóa 2 nến thừa và chữ trên áo). Tiếp theo `starters-grammar2`.
 - 2026-12-20: Gắn `starters-grammar2` (24/80 câu có tranh riêng). Tấm 3 (câu 25-36) đã đặt, chờ anh tải về `starters-grammar3`; danh sách câu theo thứ tự trong `orangeStartersGrammarData.js`.
+- 2026-12-20: Gắn `starters-grammar3` (36/80 câu có tranh riêng). Tấm 4 (câu 37-48) đã đặt, chờ anh tải về `starters-grammar4`.
+- 2026-12-21: Gắn `starters-grammar4` (48/80 câu; ô 'no birds' ghép lại từ tranh chim + dấu X). Tấm 5 (câu 49-60) đã đặt, chờ anh tải về `starters-grammar5`.
+- 2026-12-20: Gắn `starters-grammar5` (60/80 câu có tranh riêng). Canva hết lượt AI đến 3/1/2027 nên tấm này tạo bằng CapCut, mô hình GPT Image 2.5 (4:3, 2K); đã xóa 2 bàn tay thừa. Tiếp theo `starters-grammar6` (câu 61-72).
+- 2026-12-20: Gắn `starters-grammar6` (72/80 câu có tranh riêng; tạo bằng CapCut GPT Image 2.5, thêm yêu cầu kiểu 3D nên gần với Canva). Còn `starters-grammar7` (câu 73-80).
+- 2026-12-20: Gắn `starters-grammar7`. **Grammar Builder Starters đủ tranh 80/80 câu** (test `wordArt.test.jsx` chặn thiếu). Tiếp theo: tranh từ vựng Movers (62 từ).
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 1 (`movers-words1`, CapCut 4K; nơi chốn, thú cưng, lake, river). Còn 50 từ Movers chưa có tranh.
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 2 (`movers-words2`; ô 'jungle' AI vẽ khỉ thừa chân đuôi nên ghép lại bỏ khỉ). Còn 38 từ Movers chưa có tranh.
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 3 (`movers-words3`). Còn 26 từ Movers chưa có tranh.
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 4 (`movers-words4`; xóa 2 bàn tay thừa sau thân cây ở ô 'climb'). Còn 14 từ Movers chưa có tranh.
+- 2026-12-20: Gắn tranh từ vựng Movers tấm 5 (`movers-words5`). Còn 2 từ (towel, trip).
+- 2026-12-20: Gắn `movers-words6`. **Movers đủ tranh 96/96 từ** (test `wordArt.test.jsx` chặn thiếu). Grammar Builder Movers vẫn dùng tranh của từ trong câu, chưa có tranh riêng từng câu. Flyers/KET/PET: 4 game từ vựng chưa có tranh.
+- 2026-12-20: 4 game từ vựng Orange Flyers đã dùng tranh (`flyersWordArt.js`): 39/96 từ lấy lại tranh của Flyers Test Practice. Còn 57 từ (5 tấm, `H:\orange-games\FLYERS\flyers-words1..5`).
+- 2026-12-20: Gắn `flyers-words2` (`assets/flyers-words/`). Flyers có tranh 51/96 từ.
+- 2026-12-20: Gắn `flyers-words1` và `flyers-words3`. Flyers có tranh 75/96 từ; còn `flyers-words4` và `flyers-words5`.
+- 2026-12-20: Gắn `flyers-words4` và `flyers-words5` (xóa chữ số méo trên bảng thời khóa biểu). **Flyers đủ tranh 96/96 từ** (test `wordArt.test.jsx` chặn thiếu). Tiếp theo: tranh từ vựng KET, PET. Giáo viên chưa test Flyers.
+- 2026-12-20: 4 game từ vựng Orange KET/PET đã dùng tranh (`ketWordArt.js` 53/96, `petWordArt.js` 52/96, lấy lại tranh đề luyện thi). Còn 43 từ KET và 44 từ PET, mỗi level 4 tấm (`ket-words1..4`, `pet-words1..4`).
+- 2026-12-20: Gắn tranh KET tấm 1 (file `ket-word1.jpeg`, `assets/ket-words/`). KET còn 31 từ.
+- 2026-12-20: Gắn `ket-word2`. KET còn 19 từ.
+- 2026-12-20: Gắn `ket-word3`. KET còn 7 từ (`ket-word4`).
+- 2026-12-20: Gắn `ket-word4` (xóa 2 bàn tay thừa ở ô 'rent'). **KET đủ tranh 96/96 từ.** Tiếp theo PET (44 từ, `pet-words1..4`).
+- 2026-12-20: Gắn `pet-words1`. PET còn 32 từ.
+- 2026-12-20: Gắn `pet-words2`. PET còn 20 từ.
+- 2026-12-20: Gắn `pet-words3`. PET còn 8 từ (`pet-words4`).
+- 2026-12-20: Gắn `pet-words4`. **Cả 5 level Orange đủ tranh từ vựng 96/96** (test `wordArt.test.jsx` chặn thiếu). Grammar Builder chỉ Starters có tranh riêng từng câu. Chờ giáo viên test Flyers/KET/PET.
