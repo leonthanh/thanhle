@@ -1,0 +1,33 @@
+import { ORANGE_STARTERS_GRAMMAR_UNITS } from "../orangeStartersGrammarData";
+import { STARTERS_SENTENCE_ART } from "../startersSentenceArt";
+import { sentenceArt, wordArt } from "../wordArt";
+import { ORANGE_STARTERS_UNITS } from "../orangeStartersData";
+
+test("only Orange Starters and Movers use the children's cartoon art", () => {
+  expect(wordArt("ost", "elephant")).toBeTruthy();
+  expect(wordArt("omv", "teddy bear")).toBeTruthy();
+  expect(wordArt("pr1", "elephant")).toBeUndefined();
+  expect(wordArt("ost", "constructor")).toBeUndefined();
+});
+
+test("every Orange Starters word has a picture", () => {
+  const words = ORANGE_STARTERS_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("ost", word))).toEqual([]);
+});
+
+test("a grammar sentence shows the pictures of the words in it, in order", () => {
+  expect(sentenceArt("ost", "The cat is under the chair.").map((item) => item.word)).toEqual(["cat", "chair"]);
+  expect(sentenceArt("ost", "I can see two dogs.").map((item) => item.word)).toEqual(["dog"]);
+  expect(sentenceArt("ost", "I am happy.")).toEqual([]);
+  expect(sentenceArt("pr1", "The cat is here.")).toEqual([]);
+});
+
+test("a sentence with its own picture shows just that picture, only for Starters", () => {
+  expect(sentenceArt("ost", "I am seven years old.").map((item) => item.word)).toEqual(["sentence"]);
+  expect(sentenceArt("pr1", "I am seven years old.")).toEqual([]);
+});
+
+test("every sentence picture belongs to a real Starters sentence", () => {
+  const sentences = ORANGE_STARTERS_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(Object.keys(STARTERS_SENTENCE_ART).filter((text) => !sentences.includes(text))).toEqual([]);
+});

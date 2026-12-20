@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from "react";
 import VocabGameShell from "./VocabGameShell";
+import WordPicture from "./WordPicture";
+import { wordArt } from "../wordArt";
 import GameIcon from "../ui/GameIcon";
 import { pickWords, shuffle, speakWord } from "../vocabGameUtils";
 
 const PAIRS_PER_ROUND = 10;
 
-const MatchRound = ({ words, onFinish }) => {
+const MatchRound = ({ band, words, onFinish }) => {
   const pairs = useMemo(() => pickWords(words, PAIRS_PER_ROUND), [words]);
   const rightOrder = useMemo(() => shuffle(pairs.map((item) => item.word)), [pairs]);
   const [selected, setSelected] = useState(null);
@@ -44,12 +46,14 @@ const MatchRound = ({ words, onFinish }) => {
   };
 
   const meaningOf = (word) => pairs.find((item) => item.word === word)?.vi;
+  // Có tranh: từ tiếng Anh xếp hàng ở trên, tranh to bên dưới. Không có tranh: hai cột như cũ.
+  const pictured = pairs.some((item) => wordArt(band, item.word));
 
   return (
     <>
-      <p className="vocab-game__hint"><GameIcon name="sound" size={18} /> Tap an English word, then tap its Vietnamese meaning. You will hear the word.</p>
-      <div className="vocab-match">
-        <ul className="vocab-match__col" aria-label="English words">
+      <p className="vocab-game__hint"><GameIcon name="sound" size={18} /> {pictured ? "Tap an English word, then tap its picture." : "Tap an English word, then tap its Vietnamese meaning."} You will hear the word.</p>
+      <div className={pictured ? "vocab-pairs" : "vocab-match"}>
+        <ul className={pictured ? "vocab-pairs__words" : "vocab-match__col"} aria-label="English words">
           {pairs.map((item) => (
             <li key={item.word}>
               <button
@@ -64,16 +68,17 @@ const MatchRound = ({ words, onFinish }) => {
             </li>
           ))}
         </ul>
-        <ul className="vocab-match__col" aria-label="Vietnamese meanings">
+        <ul className={pictured ? "vocab-pairs__pictures" : "vocab-match__col"} aria-label="Vietnamese meanings">
           {rightOrder.map((word) => (
             <li key={word}>
               <button
                 type="button"
-                className={`vocab-card${matched.has(word) ? " is-matched" : ""}${wrong === word ? " is-wrong" : ""}`}
+                className={`vocab-card${pictured ? " vocab-picture" : ""}${matched.has(word) ? " is-matched" : ""}${wrong === word ? " is-wrong" : ""}`}
                 disabled={matched.has(word)}
                 onClick={() => chooseRight(word)}
               >
-                {meaningOf(word)}
+                {pictured && <WordPicture band={band} word={word} size="card" />}
+                <span>{meaningOf(word)}</span>
                 {matched.has(word) && <GameIcon name="check" size={18} strokeWidth={3} />}
               </button>
             </li>
@@ -91,7 +96,7 @@ const VocabMatch = ({ band = "ix35" }) => (
     band={band}
     title="Word Match"
     intro="Match each English word with its Vietnamese meaning."
-    renderGame={({ key, words, onFinish }) => <MatchRound key={key} words={words} onFinish={onFinish} />}
+    renderGame={({ key, words, onFinish }) => <MatchRound key={key} band={band} words={words} onFinish={onFinish} />}
   />
 );
 

@@ -456,6 +456,8 @@ app.use(
           'https://www.facebook.com',
         ],
         "img-src": ["'self'", "data:", "https:", "blob:"],
+        // blob: cho phép nghe lại bản thu micro (Speaking, Shadowing).
+        "media-src": ["'self'", "blob:"],
       },
     },
     crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },

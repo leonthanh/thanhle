@@ -1,6 +1,9 @@
 import React from "react";
 import ExamPractice from "./ExamPractice";
 import { MOVERS_PARTS, MOVERS_TESTS } from "../moversExamData";
+import { withStartersArt } from "../startersScenes";
+
+const TESTS = withStartersArt(MOVERS_TESTS);
 
 const MoversExam = () => (
   <ExamPractice
@@ -8,7 +11,7 @@ const MoversExam = () => (
     title="Movers Test Practice"
     level="Orange Movers"
     intro="Learn the words, then practise like the Movers exam."
-    tests={MOVERS_TESTS}
+    tests={TESTS}
     parts={MOVERS_PARTS}
   />
 );

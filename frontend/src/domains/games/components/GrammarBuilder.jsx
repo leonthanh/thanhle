@@ -4,11 +4,12 @@ import { GATEWAY_B1_GRAMMAR_UNITS } from "../gatewayB1GrammarData";
 import { pickWords, speakWord } from "../vocabGameUtils";
 import { checkSentence, toWordTiles } from "../grammarUtils";
 import GameIcon from "../ui/GameIcon";
+import { sentenceArt } from "../wordArt";
 
 const SENTENCES_PER_ROUND = 10;
 const MISSES_BEFORE_ANSWER = 2;
 
-const BuilderRound = ({ sentences, onFinish }) => {
+const BuilderRound = ({ band, sentences, onFinish }) => {
   const round = useMemo(
     () => pickWords(sentences, SENTENCES_PER_ROUND).map((entry) => ({ entry, tiles: toWordTiles(entry.text) })),
     [sentences]
@@ -92,6 +93,11 @@ const BuilderRound = ({ sentences, onFinish }) => {
       <p className="vocab-game__counter">Sentence {index + 1}/{round.length} · Score {score}</p>
 
       <div className="vocab-spell__clue">
+        <div className="vocab-art-row">
+          {sentenceArt(band, entry.text).map((picture) => (
+            <img key={picture.word} className="vocab-art vocab-art--large" src={picture.src} alt="" draggable="false" data-testid={`art-${picture.word}`} />
+          ))}
+        </div>
         <small className="grammar__point">{entry.point}</small>
         <b className="grammar__meaning">{entry.vi}</b>
       </div>
@@ -156,7 +162,7 @@ const GrammarBuilder = ({ gameId = "gwb1-grammar", band = "gwb1", label, units =
     units={units}
     title="Grammar Builder"
     intro="Put the words in order to make a correct sentence. Learn one grammar point at a time."
-    renderGame={({ key, words, onFinish }) => <BuilderRound key={key} sentences={words} onFinish={onFinish} />}
+    renderGame={({ key, words, onFinish }) => <BuilderRound key={key} band={band} sentences={words} onFinish={onFinish} />}
   />
 );
 
