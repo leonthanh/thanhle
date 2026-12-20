@@ -191,3 +191,6 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-20: Gắn `starters-grammar2` (24/80 câu có tranh riêng). Tấm 3 (câu 25-36) đã đặt, chờ anh tải về `starters-grammar3`; danh sách câu theo thứ tự trong `orangeStartersGrammarData.js`.
 - 2026-12-20: Gắn `starters-grammar3` (36/80 câu có tranh riêng). Tấm 4 (câu 37-48) đã đặt, chờ anh tải về `starters-grammar4`.
 - 2026-12-21: Gắn `starters-grammar4` (48/80 câu; ô 'no birds' ghép lại từ tranh chim + dấu X). Tấm 5 (câu 49-60) đã đặt, chờ anh tải về `starters-grammar5`.
+- 2026-12-20: Gắn `starters-grammar5` (60/80 câu có tranh riêng). Canva hết lượt AI đến 3/1/2027 nên tấm này tạo bằng CapCut, mô hình GPT Image 2.5 (4:3, 2K); đã xóa 2 bàn tay thừa. Tiếp theo `starters-grammar6` (câu 61-72).
+- 2026-12-20: Gắn `starters-grammar6` (72/80 câu có tranh riêng; tạo bằng CapCut GPT Image 2.5, thêm yêu cầu kiểu 3D nên gần với Canva). Còn `starters-grammar7` (câu 73-80).
+- 2026-12-20: Gắn `starters-grammar7`. **Grammar Builder Starters đủ tranh 80/80 câu** (test `wordArt.test.jsx` chặn thiếu). Tiếp theo: tranh từ vựng Movers (62 từ).

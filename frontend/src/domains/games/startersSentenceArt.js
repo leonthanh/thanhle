@@ -47,6 +47,38 @@ import s45 from "./assets/starters-grammar/a-baby-cannot-walk.webp";
 import s46 from "./assets/starters-grammar/i-cannot-see-the-board.webp";
 import s47 from "./assets/starters-grammar/can-you-ride-a-bike.webp";
 import s48 from "./assets/starters-grammar/can-he-draw-a-horse.webp";
+import s49 from "./assets/starters-grammar/can-i-have-some-water.webp";
+import s50 from "./assets/starters-grammar/can-you-open-the-door-please.webp";
+import s51 from "./assets/starters-grammar/i-like-apples.webp";
+import s52 from "./assets/starters-grammar/she-likes-ice-cream.webp";
+import s53 from "./assets/starters-grammar/we-like-playing-football.webp";
+import s54 from "./assets/starters-grammar/i-do-not-like-spiders.webp";
+import s55 from "./assets/starters-grammar/do-you-like-milk.webp";
+import s56 from "./assets/starters-grammar/does-he-like-fish.webp";
+import s57 from "./assets/starters-grammar/i-want-a-banana.webp";
+import s58 from "./assets/starters-grammar/he-wants-a-new-ball.webp";
+import s59 from "./assets/starters-grammar/what-do-you-want.webp";
+import s60 from "./assets/starters-grammar/i-would-like-some-juice-please.webp";
+import s61 from "./assets/starters-grammar/i-am-reading-a-book.webp";
+import s62 from "./assets/starters-grammar/she-is-drawing-a-picture.webp";
+import s63 from "./assets/starters-grammar/he-is-playing-the-guitar.webp";
+import s64 from "./assets/starters-grammar/we-are-eating-lunch.webp";
+import s65 from "./assets/starters-grammar/they-are-running-in-the-park.webp";
+import s66 from "./assets/starters-grammar/the-bird-is-flying.webp";
+import s67 from "./assets/starters-grammar/the-girl-is-not-sleeping.webp";
+import s68 from "./assets/starters-grammar/what-are-you-doing.webp";
+import s69 from "./assets/starters-grammar/is-he-swimming-in-the-sea.webp";
+import s70 from "./assets/starters-grammar/are-they-dancing.webp";
+import s71 from "./assets/starters-grammar/the-book-is-on-the-desk.webp";
+import s72 from "./assets/starters-grammar/the-cat-is-under-the-chair.webp";
+import s73 from "./assets/starters-grammar/the-ball-is-in-the-box.webp";
+import s74 from "./assets/starters-grammar/my-bag-is-next-to-the-door.webp";
+import s75 from "./assets/starters-grammar/the-lamp-is-behind-the-sofa.webp";
+import s76 from "./assets/starters-grammar/the-boy-is-between-his-mum-and-dad.webp";
+import s77 from "./assets/starters-grammar/where-is-my-pencil.webp";
+import s78 from "./assets/starters-grammar/the-bird-is-in-the-tree.webp";
+import s79 from "./assets/starters-grammar/the-picture-is-on-the-wall.webp";
+import s80 from "./assets/starters-grammar/where-are-my-shoes.webp";
 
 export const STARTERS_SENTENCE_ART = {
   "I am seven years old.": s1,
@@ -97,4 +129,36 @@ export const STARTERS_SENTENCE_ART = {
   "I cannot see the board.": s46,
   "Can you ride a bike?": s47,
   "Can he draw a horse?": s48,
+  "Can I have some water?": s49,
+  "Can you open the door, please?": s50,
+  "I like apples.": s51,
+  "She likes ice cream.": s52,
+  "We like playing football.": s53,
+  "I do not like spiders.": s54,
+  "Do you like milk?": s55,
+  "Does he like fish?": s56,
+  "I want a banana.": s57,
+  "He wants a new ball.": s58,
+  "What do you want?": s59,
+  "I would like some juice, please.": s60,
+  "I am reading a book.": s61,
+  "She is drawing a picture.": s62,
+  "He is playing the guitar.": s63,
+  "We are eating lunch.": s64,
+  "They are running in the park.": s65,
+  "The bird is flying.": s66,
+  "The girl is not sleeping.": s67,
+  "What are you doing?": s68,
+  "Is he swimming in the sea?": s69,
+  "Are they dancing?": s70,
+  "The book is on the desk.": s71,
+  "The cat is under the chair.": s72,
+  "The ball is in the box.": s73,
+  "My bag is next to the door.": s74,
+  "The lamp is behind the sofa.": s75,
+  "The boy is between his mum and dad.": s76,
+  "Where is my pencil?": s77,
+  "The bird is in the tree.": s78,
+  "The picture is on the wall.": s79,
+  "Where are my shoes?": s80,
 };
