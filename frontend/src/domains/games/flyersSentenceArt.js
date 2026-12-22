@@ -63,6 +63,22 @@ import s61 from "./assets/flyers-grammar/i-made-this-cake-myself.webp";
 import s62 from "./assets/flyers-grammar/she-looked-at-herself-in-the-mirror.webp";
 import s63 from "./assets/flyers-grammar/he-cut-himself-with-a-knife.webp";
 import s64 from "./assets/flyers-grammar/we-enjoyed-ourselves-at-the-party.webp";
+import s65 from "./assets/flyers-grammar/the-children-dressed-themselves.webp";
+import s66 from "./assets/flyers-grammar/they-help-each-other-with-homework.webp";
+import s67 from "./assets/flyers-grammar/the-two-girls-write-to-each-other.webp";
+import s68 from "./assets/flyers-grammar/whose-coat-is-this.webp";
+import s69 from "./assets/flyers-grammar/that-bike-is-mine.webp";
+import s70 from "./assets/flyers-grammar/the-red-umbrella-is-hers.webp";
+import s71 from "./assets/flyers-grammar/could-i-borrow-your-pencil-please.webp";
+import s72 from "./assets/flyers-grammar/may-i-sit-here.webp";
+import s73 from "./assets/flyers-grammar/could-you-open-the-window-please.webp";
+import s74 from "./assets/flyers-grammar/how-about-going-to-the-beach.webp";
+import s75 from "./assets/flyers-grammar/how-about-playing-chess.webp";
+import s76 from "./assets/flyers-grammar/shall-we-have-a-picnic-on-sunday.webp";
+import s77 from "./assets/flyers-grammar/you-could-ask-your-teacher-for-help.webp";
+import s78 from "./assets/flyers-grammar/i-could-swim-when-i-was-five.webp";
+import s79 from "./assets/flyers-grammar/she-cannot-find-her-glasses.webp";
+import s80 from "./assets/flyers-grammar/can-you-speak-english.webp";
 
 export const FLYERS_SENTENCE_ART = {
   "I have finished my homework.": s1,
@@ -129,4 +145,20 @@ export const FLYERS_SENTENCE_ART = {
   "She looked at herself in the mirror.": s62,
   "He cut himself with a knife.": s63,
   "We enjoyed ourselves at the party.": s64,
+  "The children dressed themselves.": s65,
+  "They help each other with homework.": s66,
+  "The two girls write to each other.": s67,
+  "Whose coat is this?": s68,
+  "That bike is mine.": s69,
+  "The red umbrella is hers.": s70,
+  "Could I borrow your pencil, please?": s71,
+  "May I sit here?": s72,
+  "Could you open the window, please?": s73,
+  "How about going to the beach?": s74,
+  "How about playing chess?": s75,
+  "Shall we have a picnic on Sunday?": s76,
+  "You could ask your teacher for help.": s77,
+  "I could swim when I was five.": s78,
+  "She cannot find her glasses.": s79,
+  "Can you speak English?": s80,
 };

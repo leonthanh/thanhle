@@ -787,3 +787,24 @@
   .games-page__hero > div:first-child { max-width: 58%; }
   .games-page__hero h1 { font-size: 30px; }
 }
+
+/* Nút "All games": nền xanh như nút Login, chữ trắng, vệt sáng chạy ngang kiểu navbar */
+@keyframes games-back-sheen { 0%, 10% { transform: translate3d(-260%, 0, 0) skewX(-22deg); opacity: 0; } 18%, 32% { opacity: 1; } 38%, 100% { transform: translate3d(360%, 0, 0) skewX(-22deg); opacity: 0; } }
+.games-page__backLink {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: 9px 18px; border-radius: 999px; color: #fff;
+  background: linear-gradient(135deg, #0f3f94 0%, #2563eb 100%);
+  box-shadow: 0 4px 0 #0b2f6f, 0 10px 18px -8px rgba(37, 99, 235, 0.6);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+.games-page__backLink > * { position: relative; z-index: 1; }
+.games-page__backLink::after {
+  content: ""; position: absolute; top: -42%; bottom: -42%; left: -18%; width: 38%; pointer-events: none; z-index: 0;
+  border-radius: 999px; opacity: 0; transform: translate3d(-260%, 0, 0) skewX(-22deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.22) 20%, rgba(255, 255, 255, 0.9) 50%, rgba(255, 255, 255, 0.24) 80%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.26);
+  animation: games-back-sheen 4.2s linear infinite;
+}
+.games-page__backLink:hover { color: #fff; transform: translateY(-2px); box-shadow: 0 6px 0 #0b2f6f, 0 14px 22px -8px rgba(37, 99, 235, 0.7); }
+.games-page__backLink:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .games-page__backLink::after { animation: none; } }

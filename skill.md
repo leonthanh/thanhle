@@ -226,3 +226,10 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-22: Gắn `flyers-grammar4` (Flyers 64/80 câu). Trang Games: thẻ tiến bộ/bảng xếp hạng (`.pp`) giới hạn 1320px canh giữa như thẻ hero và thư viện; XpChip bỏ tô đặc ngôi sao (icon line như cúp). Chờ ảnh hero mới (anh nhờ lệnh tạo).
 - 2026-12-22: Trang Games: thẻ hero dùng ảnh banner AI (`assets/games-banner.webp`, từ `H:\orange-games\games-banner.jpeg`), chữ bên trái nền tối, ảnh phải; hero thêm `box-sizing: border-box` để rộng đúng 1320px như thẻ tiến bộ và thư viện (trước rộng 1378px). Điện thoại bỏ ảnh.
 - 2026-12-22: Sửa thẻ tiến bộ `.pp` tràn 2 bên trên Edge (thiếu `box-sizing: border-box`, padding bị cộng thêm). Điện thoại: thẻ hero nay có ảnh banner bên phải (cao 190px) thay vì chỉ chữ.
+- 2026-12-22: Gắn `flyers-grammar5`. **Grammar Builder Flyers đủ tranh 80/80 câu** (test chặn thiếu). Tiếp theo KET (5 tấm), PET (5 tấm).
+- 2026-12-22: Giáo viên yêu cầu đổi màu nền game sang xanh như nút Login, chữ đen thành trắng: `VocabGames.css` đổi `--vg-a/--vg-b` thành #0f3f94 → #2563eb (gradient nút Login), thêm `--vg-card` (thẻ xanh đậm viền mờ), `--vg-ink` trắng; `ExamPractice.css` thẻ `.sx-card` cùng kiểu. Chưa đổi: Build-a-Monster, Christmas I-Spy, Snowy Memory, Weather Memory, IELTS Sentence Builder (CSS riêng). Mistake Review dùng chung nên đã đổi.
+- 2026-12-22: Gắn `ket-grammar1` (KET 16/80 câu, `ketSentenceArt.js`, `assets/ket-grammar/`); `wordArt.js` thêm `oke` vào `SENTENCE_ART_BY_BAND`.
+- 2026-12-22: Nút "All games" thành nút xanh gradient như Login, chữ trắng, vệt sáng chạy ngang (`GamesPage.css`); nút unit và "Change unit" của game cũng có vệt sáng (`VocabGames.css`, tôn trọng `prefers-reduced-motion`).
+- 2026-12-22: Gắn `ket-grammar2` (KET 32/80 câu). Ô 16 (hai khách sạn) AI vẽ thành 2 khung nhỏ nên ghép lại bỏ vạch trắng và tô bỏ chữ HOTEL.
+- 2026-12-22: Vệt sáng nút unit/"All games"/"Change unit" đổi sang dải sáng hẹp nghiêng, sáng rõ giống nút navbar (`studentNavbarControlSheen`), chu kỳ 4.2s, mỗi nút lệch nhịp.
+- 2026-12-22: Gắn `ket-grammar3` (KET 48/80 câu; xóa số 10 trên áo cầu thủ).
