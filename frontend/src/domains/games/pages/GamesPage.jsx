@@ -5,6 +5,7 @@ import StudentNavbar from "../../../shared/components/StudentNavbar";
 import { getStoredUser } from "../../../shared/utils/api";
 import { GAME_LEVELS, GAMES, getGameLevelLabel, getGamesForLevel, getVisibleGames } from "../gameCatalog";
 import ProgressPanel from "../rewards/ProgressPanel";
+import heroBanner from "../assets/games-banner.webp";
 import GameIcon from "../ui/GameIcon";
 import "./GamesPage.css";
 
@@ -289,7 +290,7 @@ const GamesPage = () => {
     <>
       <ShellNavbar />
       <main className="games-page">
-        <header className="games-page__hero">
+        <header className="games-page__hero" style={{ "--hero-img": `url(${heroBanner})` }}>
           <div>
             <span className="games-page__eyebrow">PLAY · PRACTISE · LEARN</span>
             <h1>Games</h1>

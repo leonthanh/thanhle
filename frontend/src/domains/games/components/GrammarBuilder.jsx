@@ -92,14 +92,16 @@ const BuilderRound = ({ band, sentences, onFinish }) => {
       </div>
       <p className="vocab-game__counter">Sentence {index + 1}/{round.length} · Score {score}</p>
 
-      <div className="vocab-spell__clue">
+      <div className="vocab-spell__clue vocab-spell__clue--grammar">
         <div className="vocab-art-row">
           {sentenceArt(band, entry.text).map((picture) => (
             <img key={picture.word} className="vocab-art vocab-art--large" src={picture.src} alt="" draggable="false" data-testid={`art-${picture.word}`} />
           ))}
         </div>
-        <small className="grammar__point">{entry.point}</small>
-        <b className="grammar__meaning">{entry.vi}</b>
+        <div className="grammar__text">
+          <small className="grammar__point">{entry.point}</small>
+          <b className="grammar__meaning">{entry.vi}</b>
+        </div>
       </div>
 
       <div className={`grammar__answer${wrongAt.size ? " is-wrong" : ""}${state === "solved" ? " is-solved" : ""}`} role="group" aria-label="Your sentence">

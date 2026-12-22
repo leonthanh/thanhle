@@ -124,3 +124,8 @@
 @media (max-width: 560px) {
   .sx--art .sx-words { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Máy tính: tranh đề luyện thi to hơn, canh giữa */
+@media (min-width: 760px) {
+  .sx--art .sx-stage { width: min(440px, 100%); margin: 0 auto; }
+}

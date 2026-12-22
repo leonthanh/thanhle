@@ -1,4 +1,8 @@
 import { ORANGE_STARTERS_GRAMMAR_UNITS } from "../orangeStartersGrammarData";
+import { ORANGE_MOVERS_GRAMMAR_UNITS } from "../orangeMoversGrammarData";
+import { MOVERS_SENTENCE_ART } from "../moversSentenceArt";
+import { ORANGE_FLYERS_GRAMMAR_UNITS } from "../orangeFlyersGrammarData";
+import { FLYERS_SENTENCE_ART } from "../flyersSentenceArt";
 import { STARTERS_SENTENCE_ART } from "../startersSentenceArt";
 import { sentenceArt, wordArt } from "../wordArt";
 import { ORANGE_STARTERS_UNITS } from "../orangeStartersData";
@@ -50,8 +54,9 @@ test("a grammar sentence shows the pictures of the words in it, in order", () =>
   expect(sentenceArt("pr1", "The cat is here.")).toEqual([]);
 });
 
-test("a sentence with its own picture shows just that picture, only for Starters", () => {
+test("a sentence with its own picture shows just that picture, only for levels that have them", () => {
   expect(sentenceArt("ost", "I am seven years old.").map((item) => item.word)).toEqual(["sentence"]);
+  expect(sentenceArt("omv", "I was at home yesterday.").map((item) => item.word)).toEqual(["sentence"]);
   expect(sentenceArt("pr1", "I am seven years old.")).toEqual([]);
 });
 
@@ -63,4 +68,19 @@ test("every sentence picture belongs to a real Starters sentence", () => {
 test("every Orange Starters grammar sentence has its own picture", () => {
   const sentences = ORANGE_STARTERS_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
   expect(sentences.filter((text) => !STARTERS_SENTENCE_ART[text])).toEqual([]);
+});
+
+test("every sentence picture belongs to a real Movers sentence", () => {
+  const sentences = ORANGE_MOVERS_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(Object.keys(MOVERS_SENTENCE_ART).filter((text) => !sentences.includes(text))).toEqual([]);
+});
+
+test("every Orange Movers grammar sentence has its own picture", () => {
+  const sentences = ORANGE_MOVERS_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(sentences.filter((text) => !MOVERS_SENTENCE_ART[text])).toEqual([]);
+});
+
+test("every sentence picture belongs to a real Flyers sentence", () => {
+  const sentences = ORANGE_FLYERS_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(Object.keys(FLYERS_SENTENCE_ART).filter((text) => !sentences.includes(text))).toEqual([]);
 });
