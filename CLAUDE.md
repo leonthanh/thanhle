@@ -31,7 +31,7 @@ Thông tin dự án (tech stack, API, DB, deploy, nhật ký) nằm trong file d
 - Frontend (`cd frontend`): `npm test`, `npm run lint`, `npm run build`.
 - Backend (`cd backend`): `npm test`.
 - Sửa Games thì chạy test cả `src/domains/games` và `src/app`.
-- Không còn test lỗi sẵn (2026-12-19: frontend 675 test, backend 220 test đều đạt). Test nào đỏ là do thay đổi mới.
+- Không còn test lỗi sẵn (2026-12-19: frontend 678 test, backend 220 test đều đạt). Test nào đỏ là do thay đổi mới.
 - `npm run lint` không còn lỗi (còn cảnh báo). Riêng file test đã tắt `testing-library/no-node-access` và `no-container` (cấu hình trong `frontend/package.json`).
 
 ## Việc tiếp theo

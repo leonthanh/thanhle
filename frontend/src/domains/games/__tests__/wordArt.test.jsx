@@ -4,6 +4,8 @@ import { MOVERS_SENTENCE_ART } from "../moversSentenceArt";
 import { ORANGE_FLYERS_GRAMMAR_UNITS } from "../orangeFlyersGrammarData";
 import { FLYERS_SENTENCE_ART } from "../flyersSentenceArt";
 import { ORANGE_KET_GRAMMAR_UNITS } from "../orangeKetGrammarData";
+import { ORANGE_PET_GRAMMAR_UNITS } from "../orangePetGrammarData";
+import { PET_SENTENCE_ART } from "../petSentenceArt";
 import { KET_SENTENCE_ART } from "../ketSentenceArt";
 import { STARTERS_SENTENCE_ART } from "../startersSentenceArt";
 import { sentenceArt, wordArt } from "../wordArt";
@@ -95,4 +97,19 @@ test("every Orange Flyers grammar sentence has its own picture", () => {
 test("every KET sentence picture belongs to a real KET sentence", () => {
   const sentences = ORANGE_KET_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
   expect(Object.keys(KET_SENTENCE_ART).filter((text) => !sentences.includes(text))).toEqual([]);
+});
+
+test("every Orange KET grammar sentence has its own picture", () => {
+  const sentences = ORANGE_KET_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(sentences.filter((text) => !KET_SENTENCE_ART[text])).toEqual([]);
+});
+
+test("every PET sentence picture belongs to a real PET sentence", () => {
+  const sentences = ORANGE_PET_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(Object.keys(PET_SENTENCE_ART).filter((text) => !sentences.includes(text))).toEqual([]);
+});
+
+test("every Orange PET grammar sentence has its own picture", () => {
+  const sentences = ORANGE_PET_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(sentences.filter((text) => !PET_SENTENCE_ART[text])).toEqual([]);
 });

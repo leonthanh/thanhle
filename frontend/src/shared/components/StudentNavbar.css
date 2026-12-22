@@ -1238,3 +1238,22 @@
     transform: translateX(0);
   }
 }
+
+/* Nút không tự kế thừa font của trang (mặc định Arial): ghi rõ để đồng bộ với các nút khác */
+.studentNavbar,
+.studentNavbar button,
+.studentNavbar input,
+.studentNavbar select {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* Đồng bộ cỡ chữ và độ đậm của mọi nút trên navbar (nút My Feedback / tài khoản trước đó dùng mặc định 13px thường) */
+.studentNavbar__link,
+.studentNavbar__moreToggle,
+.studentNavbar__notificationPill,
+.studentNavbar__user,
+.studentNavbar__logout {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}

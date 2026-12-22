@@ -47,6 +47,38 @@ import s45 from "./assets/ket-grammar/they-are-not-going-to-come-to-the-party.we
 import s46 from "./assets/ket-grammar/what-are-you-going-to-do-this-summer.webp";
 import s47 from "./assets/ket-grammar/i-think-it-will-be-sunny-tomorrow.webp";
 import s48 from "./assets/ket-grammar/i-will-carry-your-bag-for-you.webp";
+import s49 from "./assets/ket-grammar/will-you-help-me-with-my-homework.webp";
+import s50 from "./assets/ket-grammar/if-you-leave-now-you-will-catch-the-train.webp";
+import s51 from "./assets/ket-grammar/i-can-swim-but-i-cannot-ski.webp";
+import s52 from "./assets/ket-grammar/she-could-speak-french-when-she-was-ten.webp";
+import s53 from "./assets/ket-grammar/can-i-use-your-phone-please.webp";
+import s54 from "./assets/ket-grammar/could-you-tell-me-the-way-to-the-station.webp";
+import s55 from "./assets/ket-grammar/may-i-come-in.webp";
+import s56 from "./assets/ket-grammar/you-must-wear-a-seat-belt-in-the-car.webp";
+import s57 from "./assets/ket-grammar/we-have-to-leave-at-six-tomorrow.webp";
+import s58 from "./assets/ket-grammar/you-must-not-park-here.webp";
+import s59 from "./assets/ket-grammar/would-you-like-a-cup-of-tea.webp";
+import s60 from "./assets/ket-grammar/how-about-going-for-a-walk.webp";
+import s61 from "./assets/ket-grammar/how-many-students-are-in-your-class.webp";
+import s62 from "./assets/ket-grammar/how-much-does-this-jacket-cost.webp";
+import s63 from "./assets/ket-grammar/there-are-not-many-shops-in-my-village.webp";
+import s64 from "./assets/ket-grammar/we-do-not-have-much-time.webp";
+import s65 from "./assets/ket-grammar/i-would-like-some-milk-please.webp";
+import s66 from "./assets/ket-grammar/do-you-have-any-brothers-or-sisters.webp";
+import s67 from "./assets/ket-grammar/there-is-a-little-sugar-in-the-cup.webp";
+import s68 from "./assets/ket-grammar/only-a-few-people-came-to-the-meeting.webp";
+import s69 from "./assets/ket-grammar/he-has-a-lot-of-friends-at-school.webp";
+import s70 from "./assets/ket-grammar/there-is-too-much-traffic-in-the-city.webp";
+import s71 from "./assets/ket-grammar/i-have-visited-japan-twice.webp";
+import s72 from "./assets/ket-grammar/have-you-ever-eaten-snails.webp";
+import s73 from "./assets/ket-grammar/she-has-never-travelled-by-plane.webp";
+import s74 from "./assets/ket-grammar/he-has-just-finished-his-work.webp";
+import s75 from "./assets/ket-grammar/i-have-already-booked-the-tickets.webp";
+import s76 from "./assets/ket-grammar/they-have-not-arrived-yet.webp";
+import s77 from "./assets/ket-grammar/we-have-lived-here-for-ten-years.webp";
+import s78 from "./assets/ket-grammar/she-has-worked-in-the-bank-since.webp";
+import s79 from "./assets/ket-grammar/how-long-have-you-known-him.webp";
+import s80 from "./assets/ket-grammar/has-your-brother-been-to-london.webp";
 
 export const KET_SENTENCE_ART = {
   "My father works in a factory.": s1,
@@ -97,4 +129,36 @@ export const KET_SENTENCE_ART = {
   "What are you going to do this summer?": s46,
   "I think it will be sunny tomorrow.": s47,
   "I will carry your bag for you.": s48,
+  "Will you help me with my homework?": s49,
+  "If you leave now, you will catch the train.": s50,
+  "I can swim, but I cannot ski.": s51,
+  "She could speak French when she was ten.": s52,
+  "Can I use your phone, please?": s53,
+  "Could you tell me the way to the station?": s54,
+  "May I come in?": s55,
+  "You must wear a seat belt in the car.": s56,
+  "We have to leave at six tomorrow.": s57,
+  "You must not park here.": s58,
+  "Would you like a cup of tea?": s59,
+  "How about going for a walk?": s60,
+  "How many students are in your class?": s61,
+  "How much does this jacket cost?": s62,
+  "There are not many shops in my village.": s63,
+  "We do not have much time.": s64,
+  "I would like some milk, please.": s65,
+  "Do you have any brothers or sisters?": s66,
+  "There is a little sugar in the cup.": s67,
+  "Only a few people came to the meeting.": s68,
+  "He has a lot of friends at school.": s69,
+  "There is too much traffic in the city.": s70,
+  "I have visited Japan twice.": s71,
+  "Have you ever eaten snails?": s72,
+  "She has never travelled by plane.": s73,
+  "He has just finished his work.": s74,
+  "I have already booked the tickets.": s75,
+  "They have not arrived yet.": s76,
+  "We have lived here for ten years.": s77,
+  "She has worked in the bank since 2020.": s78,
+  "How long have you known him?": s79,
+  "Has your brother been to London?": s80,
 };
