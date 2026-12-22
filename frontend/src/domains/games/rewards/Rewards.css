@@ -28,12 +28,14 @@
   --pp-a: #4f46e5;
   --pp-b: #db2777;
   --pp-ink: #1e1b4b;
+  box-sizing: border-box;
   position: relative;
+  width: min(1320px, 100%);
   display: grid;
   grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   align-items: stretch;
   gap: 18px;
-  margin: 0 0 20px;
+  margin: 0 auto 20px;
   padding: 16px 16px 16px 22px;
   overflow: hidden;
   isolation: isolate;

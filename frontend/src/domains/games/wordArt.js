@@ -1,11 +1,17 @@
 // Tranh cho các game từ vựng. Chỉ band có tranh đúng nghĩa mới dùng; từ chưa có tranh thì game hiện như cũ.
 import { STARTERS_ART } from "./startersScenes";
 import { STARTERS_SENTENCE_ART } from "./startersSentenceArt";
+import { MOVERS_SENTENCE_ART } from "./moversSentenceArt";
+import { FLYERS_SENTENCE_ART } from "./flyersSentenceArt";
+import { KET_SENTENCE_ART } from "./ketSentenceArt";
 import { FLYERS_ART } from "./flyersWordArt";
 import { KET_ART } from "./ketWordArt";
 import { PET_ART } from "./petWordArt";
 
 const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART, ofl: FLYERS_ART, oke: KET_ART, ope: PET_ART };
+
+// Level nào đã có tranh riêng cho từng câu thì nằm ở đây.
+const SENTENCE_ART_BY_BAND = { ost: STARTERS_SENTENCE_ART, omv: MOVERS_SENTENCE_ART, ofl: FLYERS_SENTENCE_ART, oke: KET_SENTENCE_ART };
 
 export const wordArt = (band, word) => {
   const art = ART_BY_BAND[band];
@@ -14,7 +20,8 @@ export const wordArt = (band, word) => {
 
 // Tranh cho một câu ngữ pháp: ưu tiên tranh vẽ riêng cho câu đó, chưa có thì lấy tối đa 2 từ trong câu.
 export const sentenceArt = (band, sentence) => {
-  if (band === "ost" && STARTERS_SENTENCE_ART[sentence]) return [{ word: "sentence", src: STARTERS_SENTENCE_ART[sentence] }];
+  const own = SENTENCE_ART_BY_BAND[band]?.[sentence];
+  if (own) return [{ word: "sentence", src: own }];
   const text = ` ${sentence.toLowerCase().replace(/[^a-z' ]+/g, " ")} `;
   return Object.keys(ART_BY_BAND[band] || {})
     .filter((word) => text.includes(` ${word} `) || text.includes(` ${word}s `))
