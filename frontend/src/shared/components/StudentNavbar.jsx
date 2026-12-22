@@ -588,6 +588,7 @@ const StudentNavbar = () => {
     if (pathname.startsWith("/my-feedback")) return "feedback";
     if (pathname.startsWith("/games")) return "games";
     if (pathname.startsWith("/ta-assessment")) return "ta-handbook";
+    if (pathname.startsWith("/profile")) return "account";
     return "tests";
   };
 
@@ -675,6 +676,7 @@ const StudentNavbar = () => {
       key: "feedback",
       label: totalNotifications > 0 ? `My Feedback (${totalNotifications})` : "My Feedback",
     },
+    { key: "account", label: "Account" },
   ];
 
   const renderTaNotifications = () =>
@@ -907,8 +909,17 @@ const StudentNavbar = () => {
             item.iconName
           ))}
         </div>
+      </div>
+    </>
+  );
 
-        <div className="studentNavbar__mobileSectionTitle">Account</div>
+  const renderMobileAccount = () => (
+    <>
+      <div className="studentNavbar__mobileMenuTop">
+        <div className="studentNavbar__mobileMenuTitle">Account</div>
+        <div className="studentNavbar__mobileMenuHint">Your profile and sign out.</div>
+      </div>
+      <div className="studentNavbar__mobileMenuBody studentNavbar__mobileMenuBody--compact">
         {renderMobileQuickLink(
           "/profile",
           "Profile",
@@ -1061,6 +1072,7 @@ const StudentNavbar = () => {
     if (mobileDrawerTab === "games") return renderMobileGames();
     if (mobileDrawerTab === "ta-handbook") return renderMobileTaHandbook();
     if (mobileDrawerTab === "feedback") return renderMobileFeedback();
+    if (mobileDrawerTab === "account") return renderMobileAccount();
     return renderMobileTests();
   };
 
@@ -1098,6 +1110,10 @@ const StudentNavbar = () => {
                   <NavIcon name="close" />
                 </button>
               </div>
+
+              {user?.role === "student" ? (
+                <div className="studentNavbar__drawerXp"><XpChip /></div>
+              ) : null}
 
               {renderMobileTabs(mobileDrawerTabs, mobileDrawerTab, setMobileDrawerTab)}
 
@@ -1153,9 +1169,6 @@ const StudentNavbar = () => {
                 </span>
               )}
             </button>
-            {renderTaNotifications()}
-            {renderFeedbackButton()}
-            {renderAccountDropdown()}
           </div>
         </div>
 

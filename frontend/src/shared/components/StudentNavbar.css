@@ -1257,3 +1257,24 @@
   font-weight: 700;
   line-height: 1.25;
 }
+
+/* Drawer điện thoại: tab xuống dòng thay vì cuộn ngang (không bị cắt chữ); chip XP đầu menu */
+.studentNavbar__mobileTabs {
+  flex-wrap: wrap;
+  overflow-x: visible;
+}
+.studentNavbar__drawerXp {
+  display: flex;
+  padding: 10px 12px 0;
+}
+.studentNavbar__drawerXp .xpChip { max-width: 100%; }
+
+/* Thẻ trong drawer: width 100% + padding làm tràn ra ngoài nên bị che chữ */
+.studentNavbar__mobileQuickLink,
+.studentNavbar__mobileQuickAction,
+.studentNavbar__mobileLogout,
+.studentNavbar__mobileSummaryCard {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.studentNavbar__mobileQuickText { min-width: 0; }
