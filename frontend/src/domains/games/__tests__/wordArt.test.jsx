@@ -10,6 +10,8 @@ import { KET_SENTENCE_ART } from "../ketSentenceArt";
 import { STARTERS_SENTENCE_ART } from "../startersSentenceArt";
 import { sentenceArt, wordArt } from "../wordArt";
 import { ORANGE_STARTERS_UNITS } from "../orangeStartersData";
+import { PREPARE1_UNITS } from "../prepare1Data";
+import { PREPARE1_ART } from "../prepare1WordArt";
 import { ORANGE_PET_UNITS } from "../orangePetData";
 import { ORANGE_KET_UNITS } from "../orangeKetData";
 import { ORANGE_FLYERS_UNITS } from "../orangeFlyersData";
@@ -112,4 +114,15 @@ test("every PET sentence picture belongs to a real PET sentence", () => {
 test("every Orange PET grammar sentence has its own picture", () => {
   const sentences = ORANGE_PET_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
   expect(sentences.filter((text) => !PET_SENTENCE_ART[text])).toEqual([]);
+});
+
+test("every Prepare 1 picture belongs to a real Prepare 1 word", () => {
+  const words = PREPARE1_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(Object.keys(PREPARE1_ART).filter((word) => !words.includes(word))).toEqual([]);
+  expect(wordArt("pr1", "bag")).toBeTruthy();
+});
+
+// Prepare 1 đang được vẽ dần (15 tấm x 16 từ); khi đủ 240 từ, bỏ kiểm tra tạm này và dùng kiểm tra "đủ tranh".
+test("Prepare 1 words pictured so far", () => {
+  expect(Object.keys(PREPARE1_ART)).toHaveLength(128);
 });

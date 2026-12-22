@@ -729,7 +729,18 @@
 .vocab-game__unit:nth-child(3n + 2)::after { animation-delay: 0.5s; }
 .vocab-game__unit:nth-child(3n)::after { animation-delay: 1s; }
 .vocab-game__unit:hover::after, .vocab-game__unit:focus-visible::after { animation-duration: 1.1s; animation-delay: 0s; }
-@media (prefers-reduced-motion: reduce) { .vocab-game__unit::after, .vocab-game__link::after { animation: none; } }
+/* Vệt sáng nút unit chỉ là ánh sáng lướt nhẹ (không chuyển động mạnh) nên vẫn chạy khi máy bật giảm chuyển động,
+   giống vệt sáng trên navbar. Phải đặt sau và có độ ưu tiên cao hơn quy tắc tắt mọi animation của .vocab-game. */
+@media (prefers-reduced-motion: reduce) {
+  .vocab-game .vocab-game__unit::after,
+  .vocab-game .vocab-game__link::after {
+    animation: vg-sheen 3.2s linear infinite !important;
+  }
+  .vocab-game .vocab-game__unit:hover::after,
+  .vocab-game .vocab-game__link:hover::after {
+    animation-duration: 1.1s !important;
+  }
+}
 
 /* Font: dùng bộ font hệ thống hiển thị tiếng Việt đẹp; nút/ô nhập không tự kế thừa nên phải ghi rõ */
 .vocab-game,
