@@ -16,7 +16,7 @@
   isolation: isolate;
   border-radius: 28px;
   color: #fff;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   background: linear-gradient(120deg, var(--sb-a), #7c3aed 40%, var(--sb-b));
   background-size: 220% 220%;
   box-shadow: 0 24px 60px -20px rgba(79, 70, 229, 0.55);
@@ -506,3 +506,8 @@
 
 /* Không cho khung bị cuộn ngầm khi trình duyệt đưa nút vào tầm nhìn. */
 .sentence-builder { overflow: clip; }
+
+/* Nút/ô nhập kế thừa font của game (không dùng Arial mặc định) */
+.sentence-builder button,
+.sentence-builder input,
+.sentence-builder select { font-family: inherit; }

@@ -9,8 +9,8 @@
   background: rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(6px);
   color: #fff;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
   transition: transform 0.18s cubic-bezier(0.2, 1.4, 0.4, 1), background 0.2s;
@@ -72,3 +72,14 @@
 @media (prefers-reduced-motion: reduce) {
   .xpChip, .xpChip * { animation: none !important; transition: none !important; }
 }
+
+/* Vệt sáng chạy ngang chip Level/XP (giống các nút navbar); dùng background để không cắt thông báo XP nổi phía dưới */
+@keyframes xp-chip-sheen { 0%, 10% { background-position: 100% 0; } 38%, 100% { background-position: 0 0; } }
+.xpChip::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.75) 50%, transparent 62%) no-repeat;
+  background-size: 250% 100%; background-position: 100% 0;
+  animation: xp-chip-sheen 4.2s linear infinite;
+}
+.xpChip:hover::after { animation-duration: 1.4s; }
+@media (prefers-reduced-motion: reduce) { .xpChip::after { animation: none; } }

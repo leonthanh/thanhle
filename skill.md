@@ -233,3 +233,27 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-22: Gắn `ket-grammar2` (KET 32/80 câu). Ô 16 (hai khách sạn) AI vẽ thành 2 khung nhỏ nên ghép lại bỏ vạch trắng và tô bỏ chữ HOTEL.
 - 2026-12-22: Vệt sáng nút unit/"All games"/"Change unit" đổi sang dải sáng hẹp nghiêng, sáng rõ giống nút navbar (`studentNavbarControlSheen`), chu kỳ 4.2s, mỗi nút lệch nhịp.
 - 2026-12-22: Gắn `ket-grammar3` (KET 48/80 câu; xóa số 10 trên áo cầu thủ).
+- 2026-12-22: Gắn `ket-grammar4` (KET 64/80 câu). Font game: `.vocab-game` và nút/ô nhập dùng bộ font hệ thống (-apple-system, Segoe UI, Roboto…) vì nút không tự kế thừa font nên hiện Arial; IELTS Sentence Builder và Weather Memory cũng đổi, các game font riêng (Baloo) giữ nguyên.
+- 2026-12-22: Font hệ thống (-apple-system, Segoe UI, Roboto…) cũng áp cho StudentNavbar (nút My Feedback hết Arial) và cả Build-a-Monster, Christmas I-Spy, Snowy Memory (bỏ Baloo/Nunito); nút của IELTS Sentence Builder/Weather Memory kế thừa font game.
+- 2026-12-22: Gắn `ket-grammar5`. **Grammar Builder KET đủ tranh 80/80 câu** (test chặn thiếu). StudentNavbar: nút Tests/Games/My Feedback/tài khoản cùng 15px, đậm 700 (trước My Feedback/tài khoản dùng mặc định 13px thường, Tests 16px thường); XpChip 14px/700. Tiếp theo PET (`pet-grammar1..5`).
+- 2026-12-22: Gắn `pet-grammar1` (PET 16/80 câu, `petSentenceArt.js`, `assets/pet-grammar/`); `wordArt.js` thêm `ope`. AdminNavbar: nút Tests/Games/Submissions/Reports/tên giáo viên cùng font hệ thống, 15px, đậm 700 (trước Tests dùng Arial 13px, Reports và tên chữ thường 400).
+- 2026-12-22: Điện thoại (<=560px) trang Games: card game nhỏ gọn, 2 card trên một hàng (`GamesPage.css`: tỉ lệ hình 4:3, icon/tiêu đề/mô tả nhỏ lại, mô tả tối đa 2 dòng, ẩn caption và mũi tên).
+- 2026-12-22: Gắn `pet-grammar2` (PET 32/80 câu; xóa chữ F trên 2 lá cờ).
+- 2026-12-22: Gắn `pet-grammar3` (PET 48/80 câu).
+- 2026-12-22: AdminNavbar: bỏ quy tắc cũ cuối file `AdminNavbar.css` (`::after { display: none; animation: none }` của link/teacherName/bell/mobileTab) vốn tắt vệt sáng nên nút admin navbar không còn chạy vệt sáng; nút unit chu kỳ vệt sáng rút còn 3.2s.
+- 2026-12-22: Gắn `pet-grammar4` (PET 64/80 câu). Chip Level/XP trên StudentNavbar có vệt sáng chạy (`XpChip.css`, dùng background-position để không cắt thông báo XP); nút unit có vệt sáng nhanh khi rê chuột.
+- 2026-12-22: Gắn `pet-grammar5`. **Grammar Builder PET đủ tranh 80/80 câu**; cả Starters, Movers, Flyers, KET, PET đều có tranh riêng cho từng câu (test chặn thiếu). Vệt sáng nút unit/"Change unit" đổi sang kỹ thuật background-position (chạy chắc hơn trên mọi trình duyệt), rê chuột chạy nhanh.
+- 2026-12-22: StudentNavbar điện thoại: thanh chỉ còn logo + nút ☰ (như AdminNavbar); chip XP vào đầu drawer, tab Account riêng (Profile, Log Out), tab xuống dòng thay vì cuộn ngang, sửa thẻ drawer tràn do thiếu box-sizing (StudentNavbar.jsx/.css).
+- 2026-12-22: Điện thoại (<=560px) trang /select-test: nút nền tảng (IX, Gateway, Prepare, Orange, General) và nút kỹ năng/level thành ô vuông 3 cột, thẻ bài test thành thẻ vuông 2 cột (cuối SelectTest.css).
+- 2026-12-22: /select-test điện thoại: nút nền tảng và kỹ năng/level Orange thu thành ô vuông 5 cột một hàng (SelectTest.css).
+- 2026-12-22: /select-test điện thoại: thẻ mô tả '... library' thu gọn, các nhãn (IX, Writing, số bài) thành ô vuông 5 cột (SelectTest.css).
+- 2026-12-22: Thẻ '... library' điện thoại: ô nhãn lớn bằng ô skills (identity width 100%, icon 22px, chữ 0.68rem).
+- 2026-12-22: Bắt đầu tranh từ vựng Prepare 1 (240 từ = 15 tấm 4x4, `H:\prepare-games\PREPARE\prepare1-words1..15`): `prepare1WordArt.js`, `assets/prepare1-words/`, `wordArt.js` thêm band `pr1`. Gắn tấm 1 (16/240 từ; tô bỏ logo Nike và huy hiệu trên áo ở ô Brazil). Test Prepare 1 hiện chỉ kiểm 'thuộc đúng từ' + tổng số, đổi sang 'đủ tranh' khi đủ 240 từ.
+- 2026-12-22: Gắn `prepare1-words2` (Prepare 1: 32/240 từ có tranh; tô bỏ dấu mờ tròn ở góc dưới phải 11 ô - script `unmark.py`).
+- 2026-12-22: Gắn `prepare1-words3` (Prepare 1: 48/240 từ). Tấm này không có dấu mờ; `unmark.py` có thể tô nhầm ô sạch nên chỉ dùng khi nhìn thấy dấu.
+- 2026-12-22: Vệt sáng nút unit không chạy trên máy anh vì máy bật giảm chuyển động (prefers-reduced-motion) và `.vocab-game *` có quy tắc tắt mọi animation (!important). Thêm ngoại lệ cho `.vocab-game__unit/.vocab-game__link::after` (VocabGames.css), kiểm tra bằng Playwright reducedMotion=reduce: animation vg-sheen chạy.
+- 2026-12-22: Gắn `prepare1-words4` (Prepare 1: 64/240 từ; ảnh anh lưu ở `H:\prepare-games\PREPARE1`).
+- 2026-12-22: Gắn `prepare1-words5` (Prepare 1: 80/240 từ).
+- 2026-12-22: Gắn `prepare1-words6` (Prepare 1: 96/240 từ; xóa chữ lạ trên cổng vòm ở ô 'meet').
+- 2026-12-22: Gắn `prepare1-words7` (Prepare 1: 112/240 từ; xóa logo trên mũ bóng chày, chữ trên găng và mũ khúc côn cầu).
+- 2026-12-22: Gắn `prepare1-words8` (Prepare 1: 128/240 từ). Ô 'song' bị AI vẽ vệt tối ngang cằm, cần vẽ lại một ảnh riêng rồi thay file `assets/prepare1-words/song.webp` (480x480).

@@ -3103,3 +3103,307 @@ body .select-test-card .select-test-placementToggle.is-active {
   background: #ffffff;
   color: #0f3f94;
 }
+
+/* Điện thoại: nút nền tảng, kỹ năng và thẻ bài test thành thẻ vuông nhỏ gọn */
+@media (max-width: 560px) {
+  .select-test-sidebarPlatforms {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .select-test-sidePlatform {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    aspect-ratio: 1 / 1;
+    padding: 8px 6px;
+    text-align: center;
+    border-radius: 16px;
+  }
+
+  .select-test-sidePlatformIcon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .select-test-sidePlatformCopy {
+    flex: 0 0 auto;
+    justify-items: center;
+    max-width: 100%;
+  }
+
+  .select-test-sidePlatformLabel {
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+  }
+
+  .select-test-sidePlatformHint {
+    display: none;
+  }
+
+  .select-test-sidePlatformCount {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    font-size: 0.64rem;
+  }
+
+  .select-test-sidebar .select-test-pillRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .select-test-sidebar .select-test-pillButton {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    aspect-ratio: 1 / 1;
+    min-height: 0;
+    padding: 6px 4px;
+    border-radius: 16px;
+    text-align: center;
+  }
+
+  .select-test-sidebar .select-test-pillButton .select-test-skillIcon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .select-test-sidebar .select-test-pillLabel {
+    font-size: 0.74rem;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .select-test-sidebar .select-test-pillCount {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+  }
+
+  /* Thẻ bài test: 2 thẻ vuông một hàng */
+  .select-test-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .select-test-card {
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+  }
+
+  .select-test-card .select-test-cardMain {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  .select-test-card .select-test-cardHeader {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .select-test-card .select-test-cardBadge {
+    padding: 3px 7px;
+    font-size: 0.66rem;
+  }
+
+  .select-test-card .select-test-cardTitleBadge {
+    min-width: 30px;
+    height: 26px;
+    font-size: 0.85rem;
+  }
+
+  .select-test-card .select-test-cardMeta {
+    gap: 4px;
+  }
+
+  .select-test-card .select-test-chip,
+  .select-test-card .select-test-cardPill {
+    max-width: 100%;
+    padding: 3px 7px;
+    font-size: 0.64rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .select-test-card .select-test-cardFooter {
+    padding-top: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .select-test-card .select-test-cardFootnote {
+    font-size: 0.64rem;
+  }
+
+  .select-test-card .select-test-cardActions {
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 0 8px 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .select-test-card .select-test-cardHeader {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .select-test-card .select-test-cardBadge {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .select-test-card .select-test-cardTitleBadge {
+    flex: 0 0 auto;
+    min-width: 28px;
+    height: 24px;
+    padding: 0 6px;
+  }
+
+  .select-test-card .select-test-cardPill svg {
+    display: none;
+  }
+
+  .select-test-card .select-test-cardMeta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+
+  .select-test-card .select-test-cardFooter {
+    margin: 0;
+    flex-wrap: nowrap;
+  }
+}
+
+/* Điện thoại: 5 ô một hàng cho nền tảng và kỹ năng/level */
+@media (max-width: 560px) {
+  .select-test-sidebarPlatforms,
+  .select-test-sidebar .select-test-pillRow {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .select-test-sidePlatform {
+    gap: 4px;
+    padding: 6px 2px;
+    border-radius: 12px;
+  }
+
+  .select-test-sidePlatformIcon {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+  }
+
+  .select-test-sidePlatformLabel {
+    font-size: 0.6rem;
+    letter-spacing: -0.01em;
+    overflow-wrap: normal;
+  }
+
+  .select-test-sidePlatformCount {
+    top: 3px;
+    right: 3px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 0.54rem;
+  }
+
+  .select-test-sidebar .select-test-pillButton {
+    gap: 3px;
+    padding: 4px 2px;
+    border-radius: 12px;
+  }
+
+  .select-test-sidebar .select-test-pillButton .select-test-skillIcon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .select-test-sidebar .select-test-pillLabel {
+    font-size: 0.6rem;
+    overflow-wrap: normal;
+  }
+
+  .select-test-sidebar .select-test-pillCount {
+    top: 3px;
+    right: 3px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 0.54rem;
+  }
+}
+
+/* Điện thoại: thẻ mô tả thư viện gọn lại, các nhãn thành ô vuông 5 cột */
+@media (max-width: 560px) {
+  .select-test-toolbar {
+    padding: 10px 12px;
+  }
+
+  .select-test-toolbarTitle {
+    font-size: 1.05rem;
+    line-height: 1.2;
+    margin: 2px 0 8px;
+  }
+
+  .select-test-toolbarPills {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .select-test-toolbarPill {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    padding: 4px 2px;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 0.6rem;
+    line-height: 1.15;
+  }
+
+  .select-test-toolbarPill > span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 560px) {
+  .select-test-toolbarIdentity {
+    width: 100%;
+  }
+
+  .select-test-toolbarPill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    gap: 6px;
+  }
+
+  .select-test-toolbarPill svg {
+    width: 22px;
+    height: 22px;
+  }
+}

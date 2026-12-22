@@ -20,7 +20,7 @@
   overflow: hidden;
   border-radius: 28px;
   color: #fff;
-  font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   background: linear-gradient(120deg, var(--wm-a), #7c3aed 40%, var(--wm-b));
   background-size: 220% 220%;
   box-shadow: 0 24px 60px -20px rgba(79, 70, 229, 0.55);
@@ -413,3 +413,8 @@
 
 /* Không cho khung bị cuộn ngầm khi trình duyệt đưa nút vào tầm nhìn. */
 .weather-memory { overflow: clip; }
+
+/* Nút/ô nhập kế thừa font của game (không dùng Arial mặc định) */
+.weather-memory button,
+.weather-memory input,
+.weather-memory select { font-family: inherit; }

@@ -1973,14 +1973,6 @@
   }
 }
 
-.adminNavbar__link::after,
-.adminNavbar__teacherName::after,
-.adminNavbar__bell::after,
-.adminNavbar__mobileTab::after {
-  display: none;
-  animation: none;
-}
-
 .adminNavbar__teacherName {
   cursor: pointer;
   font: inherit;
@@ -2033,4 +2025,21 @@
   color: #64748b;
   cursor: not-allowed;
   transform: none;
+}
+
+/* Đồng bộ font, cỡ chữ và độ đậm của mọi nút trên admin navbar (giống student navbar) */
+.adminNavbar,
+.adminNavbar button,
+.adminNavbar input,
+.adminNavbar select {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+}
+.adminNavbar__link,
+.adminNavbar__dropdownToggle,
+.adminNavbar__progressReportsToggle,
+.adminNavbar__teacherName,
+.adminNavbar__logout {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
 }

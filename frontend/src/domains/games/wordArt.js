@@ -4,14 +4,16 @@ import { STARTERS_SENTENCE_ART } from "./startersSentenceArt";
 import { MOVERS_SENTENCE_ART } from "./moversSentenceArt";
 import { FLYERS_SENTENCE_ART } from "./flyersSentenceArt";
 import { KET_SENTENCE_ART } from "./ketSentenceArt";
+import { PET_SENTENCE_ART } from "./petSentenceArt";
 import { FLYERS_ART } from "./flyersWordArt";
 import { KET_ART } from "./ketWordArt";
 import { PET_ART } from "./petWordArt";
+import { PREPARE1_ART } from "./prepare1WordArt";
 
-const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART, ofl: FLYERS_ART, oke: KET_ART, ope: PET_ART };
+const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART, ofl: FLYERS_ART, oke: KET_ART, ope: PET_ART, pr1: PREPARE1_ART };
 
 // Level nào đã có tranh riêng cho từng câu thì nằm ở đây.
-const SENTENCE_ART_BY_BAND = { ost: STARTERS_SENTENCE_ART, omv: MOVERS_SENTENCE_ART, ofl: FLYERS_SENTENCE_ART, oke: KET_SENTENCE_ART };
+const SENTENCE_ART_BY_BAND = { ost: STARTERS_SENTENCE_ART, omv: MOVERS_SENTENCE_ART, ofl: FLYERS_SENTENCE_ART, oke: KET_SENTENCE_ART, ope: PET_SENTENCE_ART };
 
 export const wordArt = (band, word) => {
   const art = ART_BY_BAND[band];
