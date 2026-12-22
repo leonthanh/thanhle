@@ -244,3 +244,7 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-22: Gắn `pet-grammar4` (PET 64/80 câu). Chip Level/XP trên StudentNavbar có vệt sáng chạy (`XpChip.css`, dùng background-position để không cắt thông báo XP); nút unit có vệt sáng nhanh khi rê chuột.
 - 2026-12-22: Gắn `pet-grammar5`. **Grammar Builder PET đủ tranh 80/80 câu**; cả Starters, Movers, Flyers, KET, PET đều có tranh riêng cho từng câu (test chặn thiếu). Vệt sáng nút unit/"Change unit" đổi sang kỹ thuật background-position (chạy chắc hơn trên mọi trình duyệt), rê chuột chạy nhanh.
 - 2026-12-22: StudentNavbar điện thoại: thanh chỉ còn logo + nút ☰ (như AdminNavbar); chip XP vào đầu drawer, tab Account riêng (Profile, Log Out), tab xuống dòng thay vì cuộn ngang, sửa thẻ drawer tràn do thiếu box-sizing (StudentNavbar.jsx/.css).
+- 2026-12-22: Điện thoại (<=560px) trang /select-test: nút nền tảng (IX, Gateway, Prepare, Orange, General) và nút kỹ năng/level thành ô vuông 3 cột, thẻ bài test thành thẻ vuông 2 cột (cuối SelectTest.css).
+- 2026-12-22: /select-test điện thoại: nút nền tảng và kỹ năng/level Orange thu thành ô vuông 5 cột một hàng (SelectTest.css).
+- 2026-12-22: /select-test điện thoại: thẻ mô tả '... library' thu gọn, các nhãn (IX, Writing, số bài) thành ô vuông 5 cột (SelectTest.css).
+- 2026-12-22: Thẻ '... library' điện thoại: ô nhãn lớn bằng ô skills (identity width 100%, icon 22px, chữ 0.68rem).
