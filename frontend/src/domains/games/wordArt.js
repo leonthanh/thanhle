@@ -9,8 +9,11 @@ import { FLYERS_ART } from "./flyersWordArt";
 import { KET_ART } from "./ketWordArt";
 import { PET_ART } from "./petWordArt";
 import { PREPARE1_ART } from "./prepare1WordArt";
+import { PREPARE2_ART } from "./prepare2WordArt";
+import { PREPARE3_ART } from "./prepare3WordArt";
+import { PREPARE4_ART } from "./prepare4WordArt";
 
-const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART, ofl: FLYERS_ART, oke: KET_ART, ope: PET_ART, pr1: PREPARE1_ART };
+const ART_BY_BAND = { ost: STARTERS_ART, omv: STARTERS_ART, ofl: FLYERS_ART, oke: KET_ART, ope: PET_ART, pr1: PREPARE1_ART, pr2: PREPARE2_ART, pr3: PREPARE3_ART, pr4: PREPARE4_ART };
 
 // Level nào đã có tranh riêng cho từng câu thì nằm ở đây.
 const SENTENCE_ART_BY_BAND = { ost: STARTERS_SENTENCE_ART, omv: MOVERS_SENTENCE_ART, ofl: FLYERS_SENTENCE_ART, oke: KET_SENTENCE_ART, ope: PET_SENTENCE_ART };
