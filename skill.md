@@ -268,3 +268,13 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-23: Gắn `prepare1-words15`. **Prepare 1 đủ tranh 240/240 từ** (`prepare1WordArt.js`, `assets/prepare1-words/`, test `wordArt.test.jsx` chặn thiếu). Grammar Builder Prepare 1 tự lấy tranh các từ có trong câu (chưa có tranh riêng từng câu). Test đổi ví dụ 'band chưa có tranh' sang pr2. Test `autosaveLocal` (listening) đôi khi đỏ khi chạy cả bộ, chạy riêng đạt. Còn Prepare 2, 3, 4, 5 chưa có tranh.
 - Prepare 2: gắn tranh từ vựng tấm 1 (16 từ mới) + dùng lại 19 tranh trùng Prepare 1 (pr2, prepare2WordArt.js); còn 205 từ mới (tấm 2–14).
 - 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 2 (16 từ mới; tô bỏ dấu mờ 'CapCut AI' ô cereal, cắt lại hàng 4 bỏ vệt trắng mép dưới). Còn 189 từ mới (tấm 3–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 3 (16 từ mới, 67/240 có tranh). Ô 'record an album' còn dấu mờ 'CapCut AI' đè lên tóc/tai nghe, không tô được → chờ ảnh vẽ lại. Còn 173 từ mới (tấm 4–14).
+- 2026-12-23: Prepare 2: thay ảnh 'record an album' bằng ảnh vẽ lại riêng (tô bỏ dấu mờ CapCut ở góc trên trái, nền tường phẳng).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 4 (16 từ mới, 83/240 có tranh). Ô 'publish' còn dấu mờ 'CapCut AI' đè lên mặt/tóc → chờ ảnh vẽ lại. Còn 157 từ mới (tấm 5–14).
+- 2026-12-23: Prepare 2: thay ảnh 'publish' bằng ảnh vẽ lại riêng (tô bỏ dấu mờ CapCut ở góc trên trái, nền trần/tường sáng).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 5 (16 từ mới, 99/240 có tranh; tô bỏ dấu mờ CapCut ở ô 'customers' trên nền tường xanh). Còn 141 từ mới (tấm 6–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 6 (16 từ mới, 115/240 có tranh; tô bỏ dấu mờ CapCut ở ô 'blanket' trên nền tường). Còn 125 từ mới (tấm 7–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 7 (16 từ mới, 131/240 có tranh; tô bỏ dấu mờ CapCut ô 'sunglasses' trên nền trời, cắt lại hàng 3 bỏ vệt trắng mép dưới). Còn 109 từ mới (tấm 8–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 8 (16 từ mới, 147/240 có tranh; tô bỏ dấu mờ CapCut ô 'burger' trên nền tường; ảnh đồ ăn/đồ vật kiểu thật hơn 3D, vẫn chấp nhận). Còn 93 từ mới (tấm 9–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 9 (16 từ mới, 163/240 có tranh; tô bỏ dấu mờ CapCut ô 'download' trên nền tường). Còn 77 từ mới (tấm 10–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 10 (16 từ mới, 179/240 có tranh; tô bỏ dấu mờ CapCut ô 'bus stop' trên nền trời, còn sót vệt nhỏ sát mép biển báo). Còn 61 từ mới (tấm 11–14).

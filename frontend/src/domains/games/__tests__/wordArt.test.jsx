@@ -138,5 +138,5 @@ test("every Prepare 2 picture belongs to a real Prepare 2 word", () => {
 });
 
 test("Prepare 2 pictures so far", () => {
-  expect(Object.keys(PREPARE2_ART)).toHaveLength(51);
+  expect(Object.keys(PREPARE2_ART)).toHaveLength(179);
 });
