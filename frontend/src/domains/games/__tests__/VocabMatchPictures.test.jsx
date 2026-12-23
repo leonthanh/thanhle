@@ -19,7 +19,7 @@ test("Starters Word Match shows a picture to tap for each word", () => {
 });
 
 test("a band without pictures keeps the two columns", () => {
-  render(<MemoryRouter><VocabMatch band="pr3" /></MemoryRouter>);
+  render(<MemoryRouter><VocabMatch band="pr4" /></MemoryRouter>);
   fireEvent.click(screen.getByRole("button", { name: /Unit 1\b/ }));
   expect(screen.getByText(/Vietnamese meaning/)).toBeInTheDocument();
   expect(screen.queryByTestId(/^art-/)).not.toBeInTheDocument();

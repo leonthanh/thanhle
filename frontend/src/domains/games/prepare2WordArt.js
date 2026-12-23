@@ -178,6 +178,67 @@ import w176 from "./assets/prepare2-words/cloudy.webp";
 import w177 from "./assets/prepare2-words/foggy.webp";
 import w178 from "./assets/prepare2-words/icy.webp";
 import w179 from "./assets/prepare2-words/rainy.webp";
+import w180 from "./assets/prepare2-words/snowy.webp";
+import w181 from "./assets/prepare2-words/sunny.webp";
+import w182 from "./assets/prepare2-words/windy.webp";
+import w183 from "./assets/prepare2-words/bear.webp";
+import w184 from "./assets/prepare2-words/duck.webp";
+import w185 from "./assets/prepare2-words/insect.webp";
+import w186 from "./assets/prepare2-words/lion.webp";
+import w187 from "./assets/prepare2-words/rat.webp";
+import w188 from "./assets/prepare2-words/get-off.webp";
+import w189 from "./assets/prepare2-words/get-on.webp";
+import w190 from "./assets/prepare2-words/look-after.webp";
+import w191 from "./assets/prepare2-words/pick-up.webp";
+import w192 from "./assets/prepare2-words/turn-off.webp";
+import w193 from "./assets/prepare2-words/turn-on.webp";
+import w194 from "./assets/prepare2-words/channels.webp";
+import w195 from "./assets/prepare2-words/programme.webp";
+import w196 from "./assets/prepare2-words/remote-control.webp";
+import w197 from "./assets/prepare2-words/the-news.webp";
+import w198 from "./assets/prepare2-words/on-demand.webp";
+import w199 from "./assets/prepare2-words/audience.webp";
+import w200 from "./assets/prepare2-words/judges.webp";
+import w201 from "./assets/prepare2-words/stage.webp";
+import w202 from "./assets/prepare2-words/studio.webp";
+import w203 from "./assets/prepare2-words/talent-show.webp";
+import w204 from "./assets/prepare2-words/vote-for.webp";
+import w205 from "./assets/prepare2-words/winner.webp";
+import w206 from "./assets/prepare2-words/advertisement.webp";
+import w207 from "./assets/prepare2-words/article.webp";
+import w208 from "./assets/prepare2-words/cartoon.webp";
+import w209 from "./assets/prepare2-words/headline.webp";
+import w210 from "./assets/prepare2-words/information.webp";
+import w211 from "./assets/prepare2-words/interview.webp";
+import w212 from "./assets/prepare2-words/photograph.webp";
+import w213 from "./assets/prepare2-words/review.webp";
+import w214 from "./assets/prepare2-words/magazine.webp";
+import w215 from "./assets/prepare2-words/because.webp";
+import w216 from "./assets/prepare2-words/so.webp";
+import w217 from "./assets/prepare2-words/when.webp";
+import w218 from "./assets/prepare2-words/canoeing.webp";
+import w219 from "./assets/prepare2-words/cooking-on-a-fire.webp";
+import w220 from "./assets/prepare2-words/visiting-a-farm.webp";
+import w221 from "./assets/prepare2-words/visiting-an-aquarium.webp";
+import w222 from "./assets/prepare2-words/watching-a-show.webp";
+import w223 from "./assets/prepare2-words/do-a-project.webp";
+import w224 from "./assets/prepare2-words/fail-a-test.webp";
+import w225 from "./assets/prepare2-words/pass-a-test.webp";
+import w226 from "./assets/prepare2-words/get-marks.webp";
+import w227 from "./assets/prepare2-words/give-a-lesson.webp";
+import w228 from "./assets/prepare2-words/take-notes.webp";
+import w229 from "./assets/prepare2-words/do-homework.webp";
+import w230 from "./assets/prepare2-words/aunt.webp";
+import w231 from "./assets/prepare2-words/uncle.webp";
+import w232 from "./assets/prepare2-words/cousin.webp";
+import w233 from "./assets/prepare2-words/nephew.webp";
+import w234 from "./assets/prepare2-words/niece.webp";
+import w235 from "./assets/prepare2-words/grandparent.webp";
+import w236 from "./assets/prepare2-words/granddaughter.webp";
+import w237 from "./assets/prepare2-words/grandson.webp";
+import w238 from "./assets/prepare2-words/nearly.webp";
+import w239 from "./assets/prepare2-words/quite.webp";
+import w240 from "./assets/prepare2-words/probably.webp";
 
 export const PREPARE2_ART = {
   "get dressed": w1,
@@ -359,4 +420,65 @@ export const PREPARE2_ART = {
   "foggy": w177,
   "icy": w178,
   "rainy": w179,
+  "snowy": w180,
+  "sunny": w181,
+  "windy": w182,
+  "bear": w183,
+  "duck": w184,
+  "insect": w185,
+  "lion": w186,
+  "rat": w187,
+  "get off": w188,
+  "get on": w189,
+  "look after": w190,
+  "pick up": w191,
+  "turn off": w192,
+  "turn on": w193,
+  "channels": w194,
+  "programme": w195,
+  "remote control": w196,
+  "the news": w197,
+  "on demand": w198,
+  "audience": w199,
+  "judges": w200,
+  "stage": w201,
+  "studio": w202,
+  "talent show": w203,
+  "vote for": w204,
+  "winner": w205,
+  "advertisement": w206,
+  "article": w207,
+  "cartoon": w208,
+  "headline": w209,
+  "information": w210,
+  "interview": w211,
+  "photograph": w212,
+  "review": w213,
+  "magazine": w214,
+  "because": w215,
+  "so": w216,
+  "when": w217,
+  "canoeing": w218,
+  "cooking on a fire": w219,
+  "visiting a farm": w220,
+  "visiting an aquarium": w221,
+  "watching a show": w222,
+  "do a project": w223,
+  "fail a test": w224,
+  "pass a test": w225,
+  "get marks": w226,
+  "give a lesson": w227,
+  "take notes": w228,
+  "do homework": w229,
+  "aunt": w230,
+  "uncle": w231,
+  "cousin": w232,
+  "nephew": w233,
+  "niece": w234,
+  "grandparent": w235,
+  "granddaughter": w236,
+  "grandson": w237,
+  "nearly": w238,
+  "quite": w239,
+  "probably": w240,
 };

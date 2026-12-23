@@ -278,3 +278,17 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 8 (16 từ mới, 147/240 có tranh; tô bỏ dấu mờ CapCut ô 'burger' trên nền tường; ảnh đồ ăn/đồ vật kiểu thật hơn 3D, vẫn chấp nhận). Còn 93 từ mới (tấm 9–14).
 - 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 9 (16 từ mới, 163/240 có tranh; tô bỏ dấu mờ CapCut ô 'download' trên nền tường). Còn 77 từ mới (tấm 10–14).
 - 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 10 (16 từ mới, 179/240 có tranh; tô bỏ dấu mờ CapCut ô 'bus stop' trên nền trời, còn sót vệt nhỏ sát mép biển báo). Còn 61 từ mới (tấm 11–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 11 (16 từ mới, 195/240 có tranh; tô bỏ dấu mờ CapCut ô 'snowy' trên nền trời). Ô 'programme': bé áo xanh bị ám màu xanh lá da mặt (ánh TV) — chấp nhận tạm, có thể vẽ lại. Còn 45 từ mới (tấm 12–14).
+- 2026-12-23: Prepare 2: thay ảnh 'programme' bằng ảnh vẽ lại (gia đình xem TV, da tự nhiên; tô bỏ dấu mờ CapCut trên tường/khung tranh).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 12 (16 từ mới, 211/240 có tranh; tô bỏ dấu mờ CapCut ô 'remote control' trên nền tường). Còn 29 từ mới (tấm 13–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 13 (16 từ mới, 227/240 có tranh; cột 1 của tấm này có ô cao/thấp khác nhau nên cắt theo toạ độ riêng từng ô; tô bỏ dấu mờ CapCut ô 'photograph' trên tường). Còn 13 từ mới (tấm 14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 14 (13 từ cuối, 240/240 từ có ảnh; tấm này có viền trắng ngoài nên cắt theo toạ độ riêng). Ô 'take notes' còn dấu mờ CapCut đè lên mặt cô giáo → chờ ảnh vẽ lại.
+- 2026-12-23: Prepare 2: thay ảnh 'take notes' bằng ảnh vẽ lại (cô giáo + bạn học sinh viết ghi chú, không có dấu mờ). Prepare 2 đủ 240/240, không còn ô chờ vẽ lại.
+- 2026-12-23: Prepare 3: bắt đầu tranh từ vựng, lưới 5x5 (25 ô/tấm): gắn tấm 1 (25 từ mới) + dùng lại 30 tranh trùng Prepare 1/2 (pr3, prepare3WordArt.js). Script mới: autocrop.py (tự dò đường kẻ), pwordn.py (tổng quát cho level N). Còn 185 từ mới (tấm 2–9).
+- 2026-12-23: Prepare 3: gắn tranh từ vựng tấm 2 (25 từ mới, 80/240 có tranh; không phải tô vá ô nào). Còn 160 từ mới (tấm 3–9).
+- 2026-12-23: Prepare 3: gắn tranh từ vựng tấm 3 (25 từ mới, 105/240 có tranh). Còn 135 từ mới (tấm 4–9).
+- 2026-12-23: Prepare 3: gắn tranh từ vựng tấm 4 (25 từ mới, 130/240 có tranh; tô bỏ số '10' trên áo cầu thủ và chữ 'BLOG' trên màn hình laptop; cắt lại mép trái 3 ô bỏ vệt trắng). Còn 110 từ mới (tấm 5–9).
+- 2026-12-23: Prepare 3: gắn tranh từ vựng tấm 5 (25 từ mới, 155/240 có tranh; cắt lại mép phải 4 ô bỏ vệt trắng; không có chữ lọt vào). Còn 85 từ mới (tấm 6–9).
+- 2026-12-23: Prepare 3: gắn tranh từ vựng tấm 6 (25 từ mới, 180/240 có tranh; không phải sửa ô nào). Còn 60 từ mới (tấm 7–9).
+- 2026-12-23: Prepare 3: gắn tranh từ vựng tấm 7 (25 từ mới, 205/240 có tranh; không phải sửa ô nào). Còn 35 từ mới (tấm 8–9).
+- 2026-12-23: Prepare 3: gắn tranh từ vựng tấm 8 (35 từ cuối, lưới 6x6 một tấm) → **Prepare 3 đủ 240/240 từ** (210 mới + 30 dùng lại Prepare 1/2). Test 'every Prepare 3 word has a picture'. lint 0 lỗi, build OK; chỉ coreRoutes.games đỏ khi chạy cả bộ (flake cũ, chạy riêng qua).
