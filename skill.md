@@ -257,3 +257,12 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-22: Gắn `prepare1-words6` (Prepare 1: 96/240 từ; xóa chữ lạ trên cổng vòm ở ô 'meet').
 - 2026-12-22: Gắn `prepare1-words7` (Prepare 1: 112/240 từ; xóa logo trên mũ bóng chày, chữ trên găng và mũ khúc côn cầu).
 - 2026-12-22: Gắn `prepare1-words8` (Prepare 1: 128/240 từ). Ô 'song' bị AI vẽ vệt tối ngang cằm, cần vẽ lại một ảnh riêng rồi thay file `assets/prepare1-words/song.webp` (480x480).
+- 2026-12-23: Thay ảnh 'song' của Prepare 1 bằng ô bạn nữ đeo tai nghe nghe nhạc (lấy từ `prepare1-song.jpeg`, tô bỏ chữ trên máy CD). 15 ô còn lại của tấm đó chưa dùng.
+- 2026-12-23: Gắn `prepare1-words9` (Prepare 1: 144/240 từ; tấm này là file .png).
+- 2026-12-23: Gắn `prepare1-words10` (Prepare 1: 160/240 từ).
+- 2026-12-23: Thay lại ảnh 'song' bằng ảnh riêng `Girl listening to music.jpeg` (anh tạo lại, sạch).
+- 2026-12-23: Gắn `prepare1-words11` (Prepare 1: 176/240 từ).
+- 2026-12-23: Gắn `prepare1-words12` (Prepare 1: 192/240 từ). Ô 'slim' AI vẽ cạnh một bạn béo (không phù hợp học sinh) nên chỉ cắt chân dung bạn gầy, cần vẽ lại ảnh riêng rồi thay `assets/prepare1-words/slim.webp`.
+- 2026-12-23: Gắn `prepare1-words13` (Prepare 1: 208/240 từ) và thay ảnh 'slim' bằng ảnh riêng `prepare1-slim.jpeg` (bạn gái dáng mảnh, đứng toàn thân).
+- 2026-12-23: Gắn `prepare1-words14` (Prepare 1: 224/240 từ; tô bỏ dấu sao mờ góc dưới phải ô 'brilliant', cắt lại 4 ô hàng 3 để bỏ vệt trắng ở mép dưới).
+- 2026-12-23: Gắn `prepare1-words15`. **Prepare 1 đủ tranh 240/240 từ** (`prepare1WordArt.js`, `assets/prepare1-words/`, test `wordArt.test.jsx` chặn thiếu). Grammar Builder Prepare 1 tự lấy tranh các từ có trong câu (chưa có tranh riêng từng câu). Test đổi ví dụ 'band chưa có tranh' sang pr2. Test `autosaveLocal` (listening) đôi khi đỏ khi chạy cả bộ, chạy riêng đạt. Còn Prepare 2, 3, 4, 5 chưa có tranh.

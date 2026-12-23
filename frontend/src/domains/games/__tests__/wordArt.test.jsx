@@ -20,7 +20,7 @@ import { ORANGE_MOVERS_UNITS } from "../orangeMoversData";
 test("each Orange level uses its own cartoon art", () => {
   expect(wordArt("ost", "elephant")).toBeTruthy();
   expect(wordArt("omv", "teddy bear")).toBeTruthy();
-  expect(wordArt("pr1", "elephant")).toBeUndefined();
+  expect(wordArt("pr2", "elephant")).toBeUndefined();
   expect(wordArt("ost", "constructor")).toBeUndefined();
   expect(wordArt("ofl", "policeman")).toBeTruthy();
   expect(wordArt("ofl", "elephant")).toBeUndefined();
@@ -122,7 +122,7 @@ test("every Prepare 1 picture belongs to a real Prepare 1 word", () => {
   expect(wordArt("pr1", "bag")).toBeTruthy();
 });
 
-// Prepare 1 đang được vẽ dần (15 tấm x 16 từ); khi đủ 240 từ, bỏ kiểm tra tạm này và dùng kiểm tra "đủ tranh".
-test("Prepare 1 words pictured so far", () => {
-  expect(Object.keys(PREPARE1_ART)).toHaveLength(128);
+test("every Prepare 1 word has a picture", () => {
+  const words = PREPARE1_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("pr1", word))).toEqual([]);
 });

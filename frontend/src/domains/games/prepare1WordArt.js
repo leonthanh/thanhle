@@ -127,6 +127,118 @@ import w125 from "./assets/prepare1-words/movies.webp";
 import w126 from "./assets/prepare1-words/newspaper.webp";
 import w127 from "./assets/prepare1-words/song.webp";
 import w128 from "./assets/prepare1-words/tv-show.webp";
+import w129 from "./assets/prepare1-words/digital-camera.webp";
+import w130 from "./assets/prepare1-words/laptop.webp";
+import w131 from "./assets/prepare1-words/smartphone.webp";
+import w132 from "./assets/prepare1-words/tablet.webp";
+import w133 from "./assets/prepare1-words/doctor.webp";
+import w134 from "./assets/prepare1-words/farmer.webp";
+import w135 from "./assets/prepare1-words/firefighter.webp";
+import w136 from "./assets/prepare1-words/footballer.webp";
+import w137 from "./assets/prepare1-words/journalist.webp";
+import w138 from "./assets/prepare1-words/lorry-driver.webp";
+import w139 from "./assets/prepare1-words/musician.webp";
+import w140 from "./assets/prepare1-words/nurse.webp";
+import w141 from "./assets/prepare1-words/waiter.webp";
+import w142 from "./assets/prepare1-words/bowl.webp";
+import w143 from "./assets/prepare1-words/fork.webp";
+import w144 from "./assets/prepare1-words/spoon.webp";
+import w145 from "./assets/prepare1-words/bank.webp";
+import w146 from "./assets/prepare1-words/cinema.webp";
+import w147 from "./assets/prepare1-words/hospital.webp";
+import w148 from "./assets/prepare1-words/hotel.webp";
+import w149 from "./assets/prepare1-words/museum.webp";
+import w150 from "./assets/prepare1-words/restaurant.webp";
+import w151 from "./assets/prepare1-words/station.webp";
+import w152 from "./assets/prepare1-words/supermarket.webp";
+import w153 from "./assets/prepare1-words/university.webp";
+import w154 from "./assets/prepare1-words/beautiful.webp";
+import w155 from "./assets/prepare1-words/cheap.webp";
+import w156 from "./assets/prepare1-words/safe.webp";
+import w157 from "./assets/prepare1-words/bike.webp";
+import w158 from "./assets/prepare1-words/boat.webp";
+import w159 from "./assets/prepare1-words/bus.webp";
+import w160 from "./assets/prepare1-words/coach.webp";
+import w161 from "./assets/prepare1-words/plane.webp";
+import w162 from "./assets/prepare1-words/taxi.webp";
+import w163 from "./assets/prepare1-words/train.webp";
+import w164 from "./assets/prepare1-words/tram.webp";
+import w165 from "./assets/prepare1-words/go-running.webp";
+import w166 from "./assets/prepare1-words/go-shopping.webp";
+import w167 from "./assets/prepare1-words/meet-friends.webp";
+import w168 from "./assets/prepare1-words/see-a-film.webp";
+import w169 from "./assets/prepare1-words/dress.webp";
+import w170 from "./assets/prepare1-words/glasses.webp";
+import w171 from "./assets/prepare1-words/jacket.webp";
+import w172 from "./assets/prepare1-words/jeans.webp";
+import w173 from "./assets/prepare1-words/shirt.webp";
+import w174 from "./assets/prepare1-words/shoes.webp";
+import w175 from "./assets/prepare1-words/skirt.webp";
+import w176 from "./assets/prepare1-words/trousers.webp";
+import w177 from "./assets/prepare1-words/long-hair.webp";
+import w178 from "./assets/prepare1-words/slim.webp";
+import w179 from "./assets/prepare1-words/young.webp";
+import w180 from "./assets/prepare1-words/tall.webp";
+import w181 from "./assets/prepare1-words/birthday-card.webp";
+import w182 from "./assets/prepare1-words/diary.webp";
+import w183 from "./assets/prepare1-words/paper.webp";
+import w184 from "./assets/prepare1-words/perfume.webp";
+import w185 from "./assets/prepare1-words/plant.webp";
+import w186 from "./assets/prepare1-words/scissors.webp";
+import w187 from "./assets/prepare1-words/stamps.webp";
+import w188 from "./assets/prepare1-words/sweets.webp";
+import w189 from "./assets/prepare1-words/rucksack.webp";
+import w190 from "./assets/prepare1-words/toothbrush.webp";
+import w191 from "./assets/prepare1-words/umbrella.webp";
+import w192 from "./assets/prepare1-words/dollar.webp";
+import w193 from "./assets/prepare1-words/beach.webp";
+import w194 from "./assets/prepare1-words/countryside.webp";
+import w195 from "./assets/prepare1-words/flowers.webp";
+import w196 from "./assets/prepare1-words/forest.webp";
+import w197 from "./assets/prepare1-words/garden.webp";
+import w198 from "./assets/prepare1-words/grass.webp";
+import w199 from "./assets/prepare1-words/river.webp";
+import w200 from "./assets/prepare1-words/sea.webp";
+import w201 from "./assets/prepare1-words/tree.webp";
+import w202 from "./assets/prepare1-words/exciting.webp";
+import w203 from "./assets/prepare1-words/unusual.webp";
+import w204 from "./assets/prepare1-words/popular.webp";
+import w205 from "./assets/prepare1-words/autumn.webp";
+import w206 from "./assets/prepare1-words/rain.webp";
+import w207 from "./assets/prepare1-words/snow.webp";
+import w208 from "./assets/prepare1-words/summer.webp";
+import w209 from "./assets/prepare1-words/wind.webp";
+import w210 from "./assets/prepare1-words/winter.webp";
+import w211 from "./assets/prepare1-words/warm.webp";
+import w212 from "./assets/prepare1-words/cold.webp";
+import w213 from "./assets/prepare1-words/tent.webp";
+import w214 from "./assets/prepare1-words/drive.webp";
+import w215 from "./assets/prepare1-words/fly.webp";
+import w216 from "./assets/prepare1-words/visit.webp";
+import w217 from "./assets/prepare1-words/difficult.webp";
+import w218 from "./assets/prepare1-words/easy.webp";
+import w219 from "./assets/prepare1-words/excited.webp";
+import w220 from "./assets/prepare1-words/friendly.webp";
+import w221 from "./assets/prepare1-words/late.webp";
+import w222 from "./assets/prepare1-words/loud.webp";
+import w223 from "./assets/prepare1-words/slow.webp";
+import w224 from "./assets/prepare1-words/brilliant.webp";
+import w225 from "./assets/prepare1-words/heavy.webp";
+import w226 from "./assets/prepare1-words/pleased.webp";
+import w227 from "./assets/prepare1-words/ready.webp";
+import w228 from "./assets/prepare1-words/strong.webp";
+import w229 from "./assets/prepare1-words/crocodile.webp";
+import w230 from "./assets/prepare1-words/elephant.webp";
+import w231 from "./assets/prepare1-words/giraffe.webp";
+import w232 from "./assets/prepare1-words/kangaroo.webp";
+import w233 from "./assets/prepare1-words/monkey.webp";
+import w234 from "./assets/prepare1-words/snake.webp";
+import w235 from "./assets/prepare1-words/tiger.webp";
+import w236 from "./assets/prepare1-words/zebra.webp";
+import w237 from "./assets/prepare1-words/cow.webp";
+import w238 from "./assets/prepare1-words/donkey.webp";
+import w239 from "./assets/prepare1-words/rabbit.webp";
+import w240 from "./assets/prepare1-words/sheep.webp";
 
 export const PREPARE1_ART = {
   "bag": w1,
@@ -257,4 +369,116 @@ export const PREPARE1_ART = {
   "newspaper": w126,
   "song": w127,
   "TV show": w128,
+  "digital camera": w129,
+  "laptop": w130,
+  "smartphone": w131,
+  "tablet": w132,
+  "doctor": w133,
+  "farmer": w134,
+  "firefighter": w135,
+  "footballer": w136,
+  "journalist": w137,
+  "lorry driver": w138,
+  "musician": w139,
+  "nurse": w140,
+  "waiter": w141,
+  "bowl": w142,
+  "fork": w143,
+  "spoon": w144,
+  "bank": w145,
+  "cinema": w146,
+  "hospital": w147,
+  "hotel": w148,
+  "museum": w149,
+  "restaurant": w150,
+  "station": w151,
+  "supermarket": w152,
+  "university": w153,
+  "beautiful": w154,
+  "cheap": w155,
+  "safe": w156,
+  "bike": w157,
+  "boat": w158,
+  "bus": w159,
+  "coach": w160,
+  "plane": w161,
+  "taxi": w162,
+  "train": w163,
+  "tram": w164,
+  "go running": w165,
+  "go shopping": w166,
+  "meet friends": w167,
+  "see a film": w168,
+  "dress": w169,
+  "glasses": w170,
+  "jacket": w171,
+  "jeans": w172,
+  "shirt": w173,
+  "shoes": w174,
+  "skirt": w175,
+  "trousers": w176,
+  "long hair": w177,
+  "slim": w178,
+  "young": w179,
+  "tall": w180,
+  "birthday card": w181,
+  "diary": w182,
+  "paper": w183,
+  "perfume": w184,
+  "plant": w185,
+  "scissors": w186,
+  "stamps": w187,
+  "sweets": w188,
+  "rucksack": w189,
+  "toothbrush": w190,
+  "umbrella": w191,
+  "dollar": w192,
+  "beach": w193,
+  "countryside": w194,
+  "flowers": w195,
+  "forest": w196,
+  "garden": w197,
+  "grass": w198,
+  "river": w199,
+  "sea": w200,
+  "tree": w201,
+  "exciting": w202,
+  "unusual": w203,
+  "popular": w204,
+  "autumn": w205,
+  "rain": w206,
+  "snow": w207,
+  "summer": w208,
+  "wind": w209,
+  "winter": w210,
+  "warm": w211,
+  "cold": w212,
+  "tent": w213,
+  "drive": w214,
+  "fly": w215,
+  "visit": w216,
+  "difficult": w217,
+  "easy": w218,
+  "excited": w219,
+  "friendly": w220,
+  "late": w221,
+  "loud": w222,
+  "slow": w223,
+  "brilliant": w224,
+  "heavy": w225,
+  "pleased": w226,
+  "ready": w227,
+  "strong": w228,
+  "crocodile": w229,
+  "elephant": w230,
+  "giraffe": w231,
+  "kangaroo": w232,
+  "monkey": w233,
+  "snake": w234,
+  "tiger": w235,
+  "zebra": w236,
+  "cow": w237,
+  "donkey": w238,
+  "rabbit": w239,
+  "sheep": w240,
 };
