@@ -266,3 +266,5 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-23: Gắn `prepare1-words13` (Prepare 1: 208/240 từ) và thay ảnh 'slim' bằng ảnh riêng `prepare1-slim.jpeg` (bạn gái dáng mảnh, đứng toàn thân).
 - 2026-12-23: Gắn `prepare1-words14` (Prepare 1: 224/240 từ; tô bỏ dấu sao mờ góc dưới phải ô 'brilliant', cắt lại 4 ô hàng 3 để bỏ vệt trắng ở mép dưới).
 - 2026-12-23: Gắn `prepare1-words15`. **Prepare 1 đủ tranh 240/240 từ** (`prepare1WordArt.js`, `assets/prepare1-words/`, test `wordArt.test.jsx` chặn thiếu). Grammar Builder Prepare 1 tự lấy tranh các từ có trong câu (chưa có tranh riêng từng câu). Test đổi ví dụ 'band chưa có tranh' sang pr2. Test `autosaveLocal` (listening) đôi khi đỏ khi chạy cả bộ, chạy riêng đạt. Còn Prepare 2, 3, 4, 5 chưa có tranh.
+- Prepare 2: gắn tranh từ vựng tấm 1 (16 từ mới) + dùng lại 19 tranh trùng Prepare 1 (pr2, prepare2WordArt.js); còn 205 từ mới (tấm 2–14).
+- 2026-12-23: Prepare 2: gắn tranh từ vựng tấm 2 (16 từ mới; tô bỏ dấu mờ 'CapCut AI' ô cereal, cắt lại hàng 4 bỏ vệt trắng mép dưới). Còn 189 từ mới (tấm 3–14).

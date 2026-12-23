@@ -12,6 +12,8 @@ import { sentenceArt, wordArt } from "../wordArt";
 import { ORANGE_STARTERS_UNITS } from "../orangeStartersData";
 import { PREPARE1_UNITS } from "../prepare1Data";
 import { PREPARE1_ART } from "../prepare1WordArt";
+import { PREPARE2_UNITS } from "../prepare2Data";
+import { PREPARE2_ART } from "../prepare2WordArt";
 import { ORANGE_PET_UNITS } from "../orangePetData";
 import { ORANGE_KET_UNITS } from "../orangeKetData";
 import { ORANGE_FLYERS_UNITS } from "../orangeFlyersData";
@@ -20,7 +22,7 @@ import { ORANGE_MOVERS_UNITS } from "../orangeMoversData";
 test("each Orange level uses its own cartoon art", () => {
   expect(wordArt("ost", "elephant")).toBeTruthy();
   expect(wordArt("omv", "teddy bear")).toBeTruthy();
-  expect(wordArt("pr2", "elephant")).toBeUndefined();
+  expect(wordArt("pr3", "elephant")).toBeUndefined();
   expect(wordArt("ost", "constructor")).toBeUndefined();
   expect(wordArt("ofl", "policeman")).toBeTruthy();
   expect(wordArt("ofl", "elephant")).toBeUndefined();
@@ -125,4 +127,16 @@ test("every Prepare 1 picture belongs to a real Prepare 1 word", () => {
 test("every Prepare 1 word has a picture", () => {
   const words = PREPARE1_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
   expect(words.filter((word) => !wordArt("pr1", word))).toEqual([]);
+});
+
+test("every Prepare 2 picture belongs to a real Prepare 2 word", () => {
+  const words = PREPARE2_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(Object.keys(PREPARE2_ART).filter((word) => !words.includes(word))).toEqual([]);
+  expect(wordArt("pr2", "racket")).toBeTruthy();
+  // Từ trùng Prepare 1 dùng lại tranh Prepare 1.
+  expect(wordArt("pr2", "nurse")).toBeTruthy();
+});
+
+test("Prepare 2 pictures so far", () => {
+  expect(Object.keys(PREPARE2_ART)).toHaveLength(51);
 });
