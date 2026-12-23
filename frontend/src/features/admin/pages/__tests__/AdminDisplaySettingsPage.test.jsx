@@ -34,12 +34,26 @@ const usageOverview = {
       general: 0,
     },
     cambridgeSessionsByLevel: { ket: 1, pet: 0, flyers: 0, movers: 0, starters: 0 },
+    games: {
+      players: 6,
+      inLibrary: 2,
+      byCategory: { ix: 1, gateway: 0, prepare: 3, orange: 2, general: 0 },
+      orangeByLevel: { ket: 0, pet: 0, flyers: 0, movers: 0, starters: 2 },
+      prepareByLevel: { 1: 0, 2: 0, 3: 3, 4: 0, 5: 0 },
+    },
   },
   today: {
     date: "2026-03-19",
     usersInTests: 5,
     usersByType: { writing: 2, reading: 1, listening: 0, cambridge: 1, gateway: 0, prepare: 0, general: 1 },
     cambridgeUsersByLevel: { ket: 1, pet: 0, flyers: 0, movers: 0, starters: 0 },
+    games: {
+      players: 9,
+      inLibrary: 0,
+      byCategory: { ix: 2, gateway: 0, prepare: 5, orange: 3, general: 0 },
+      orangeByLevel: { ket: 0, pet: 0, flyers: 0, movers: 0, starters: 3 },
+      prepareByLevel: { 1: 0, 2: 0, 3: 5, 4: 0, 5: 0 },
+    },
     submitters: 2,
     submissions: 4,
     submissionsByType: { writing: 2, reading: 1, listening: 0, cambridge: 1, gateway: 0, prepare: 0, general: 0 },
@@ -86,13 +100,24 @@ describe("AdminDisplaySettingsPage", () => {
     expect(within(accessPages).getByRole("button", { name: /Test Activity/ })).toBeInTheDocument();
     expect(within(accessPages).queryByRole("button", { name: /Runtime sync/ })).not.toBeInTheDocument();
 
-    const ketRow = screen.getByRole("row", { name: /^KET/ });
+    const testTable = screen.getByRole("table", { name: "Activity by test type" });
+    const ketRow = within(testTable).getByRole("row", { name: /^KET/ });
     expect(await within(ketRow).findAllByText("1")).toHaveLength(3);
 
     const todayCard = screen.getByRole("article", { name: "Learners with activity" });
     expect(await within(todayCard).findByText("5")).toBeInTheDocument();
-    const writingRow = screen.getByRole("row", { name: /^IX Writing/ });
+    const writingRow = within(testTable).getByRole("row", { name: /^IX Writing/ });
     expect(await within(writingRow).findAllByText("2")).toHaveLength(2);
+    expect(
+      await within(screen.getByRole("article", { name: "Playing games now" })).findByText("6")
+    ).toBeInTheDocument();
+    expect(
+      await within(screen.getByRole("article", { name: "Players in games" })).findByText("9")
+    ).toBeInTheDocument();
+    const gameTable = screen.getByRole("table", { name: "Activity by game track" });
+    const prepare3Row = within(gameTable).getByRole("row", { name: /^Prepare 3/ });
+    expect(await within(prepare3Row).findByText("5")).toBeInTheDocument();
+    expect(await within(prepare3Row).findByText("3")).toBeInTheDocument();
     expect(screen.queryByText("Advanced: Display labels")).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "This month" }));
@@ -105,7 +130,7 @@ describe("AdminDisplaySettingsPage", () => {
     expect(
       await within(screen.getByRole("article", { name: "Submissions received" })).findByText("20")
     ).toBeInTheDocument();
-    const monthWritingRow = screen.getByRole("row", { name: /^IX Writing/ });
+    const monthWritingRow = within(testTable).getByRole("row", { name: /^IX Writing/ });
     expect(await within(monthWritingRow).findByText("7")).toBeInTheDocument();
     expect(await within(monthWritingRow).findByText("11")).toBeInTheDocument();
   });

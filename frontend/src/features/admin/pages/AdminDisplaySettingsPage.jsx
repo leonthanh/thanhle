@@ -72,6 +72,10 @@ const AdminDisplaySettingsPage = () => {
   const ixLabel = String(displayLabels?.ixDisplayName || "IX");
   const orangeLabel = String(displayLabels?.orangeDisplayName || "Orange");
   const generalLabel = String(displayLabels?.generalDisplayName || "General");
+  const liveGames = live.games || {};
+  const periodGames = selectedPeriod?.games || {};
+  const gamesAvailable = Boolean(live.games);
+  const periodGamesAvailable = Boolean(selectedPeriod?.games);
 
   const cambridgeLevelRows = ORANGE_LEVELS.map(({ id, shortLabel }) => ({
     key: `cambridge-${id}`,
@@ -92,6 +96,29 @@ const AdminDisplaySettingsPage = () => {
     { key: "gateway", label: "Gateway", active: sessionsByType.gateway, group: "programs", tone: "sky" },
     { key: "prepare", label: "Prepare", active: sessionsByType.prepare, group: "programs", tone: "emerald" },
     { key: "general", label: generalLabel, active: sessionsByType.general, group: "programs", tone: "rose" },
+  ];
+
+  const gameRow = (key, label, tone, pick, extra = {}) => ({
+    key,
+    label,
+    tone,
+    playing: pick(liveGames),
+    players: pick(periodGames),
+    ...extra,
+  });
+
+  const gameRows = [
+    gameRow("ix", ixLabel, "blue", (g) => g.byCategory?.ix),
+    gameRow("gateway", "Gateway", "sky", (g) => g.byCategory?.gateway),
+    gameRow("prepare", "Prepare", "emerald", (g) => g.byCategory?.prepare, { isSummary: true }),
+    ...["1", "2", "3", "4", "5"].map((level) =>
+      gameRow(`prepare-${level}`, `Prepare ${level}`, "emerald", (g) => g.prepareByLevel?.[level], { isSublevel: true })
+    ),
+    gameRow("orange", orangeLabel, "orange", (g) => g.byCategory?.orange, { isSummary: true }),
+    ...ORANGE_LEVELS.map(({ id, shortLabel }) =>
+      gameRow(`orange-${id}`, shortLabel, "orange", (g) => g.orangeByLevel?.[id], { isSublevel: true })
+    ),
+    gameRow("general", generalLabel, "rose", (g) => g.byCategory?.general),
   ];
 
   const activityGroups = [
@@ -128,6 +155,14 @@ const AdminDisplaySettingsPage = () => {
       tone: "teal",
       tag: "LIVE",
     },
+    {
+      label: "Playing games now",
+      value: liveGames.players,
+      hint: `People in a game in the last ${liveWindowMinutes} minutes`,
+      available: gamesAvailable,
+      tone: "violet",
+      tag: "LIVE",
+    },
   ];
 
   const periodMetrics = [
@@ -155,13 +190,21 @@ const AdminDisplaySettingsPage = () => {
       tone: "orange",
       tag: period === "today" ? "TODAY" : "MONTH",
     },
+    {
+      label: "Players in games",
+      value: periodGames.players,
+      hint: period === "today" ? "Unique players today" : "Unique players this month",
+      available: periodGamesAvailable,
+      tone: "violet",
+      tag: period === "today" ? "TODAY" : "MONTH",
+    },
   ];
 
   const metricGroups = [
     {
       key: "live",
       title: "Live activity",
-      description: "Current test activity",
+      description: "Current test and game activity",
       badge: `LAST ${liveWindowMinutes} MIN`,
       tone: "blue",
       metrics: liveMetrics,
@@ -169,7 +212,7 @@ const AdminDisplaySettingsPage = () => {
     {
       key: "period",
       title: "Period summary",
-      description: "Learners and submissions for the selected period",
+      description: "Learners, submissions and game players for the selected period",
       badge: period === "today" ? "TODAY" : "THIS MONTH",
       tone: "violet",
       metrics: periodMetrics,
@@ -375,7 +418,7 @@ const AdminDisplaySettingsPage = () => {
             </div>
 
             <div style={styles.tableScroller}>
-              <table style={styles.table}>
+              <table style={styles.table} aria-label="Activity by test type">
                 <colgroup>
                   <col style={styles.testTypeColumn} />
                   <col style={styles.metricColumn} />
@@ -493,6 +536,100 @@ const AdminDisplaySettingsPage = () => {
               “Learners with activity” and “learners who submitted” count unique learners for the selected period.
               Submissions count attempts, so one learner may submit more than once.
               {" "}{orangeLabel} totals include all levels; a learner taking multiple levels can appear in more than one child row.
+            </p>
+          </div>
+
+          <div style={styles.breakdownPanel}>
+            <div style={styles.breakdownHeader}>
+              <div>
+                <p style={styles.sectionEyebrow}>GAMES</p>
+                <h3 style={styles.sectionTitle}>Activity by game track</h3>
+                <p style={styles.sectionHint}>
+                  People are unique. “Playing now” covers the last {liveWindowMinutes} minutes.
+                </p>
+              </div>
+            </div>
+
+            <div style={styles.tableScroller}>
+              <table style={styles.table} aria-label="Activity by game track">
+                <colgroup>
+                  <col style={styles.testTypeColumn} />
+                  <col style={styles.metricColumn} />
+                  <col style={styles.metricColumn} />
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" style={styles.tableHeading}>Game track</th>
+                    <th scope="col" style={{ ...styles.tableHeading, color: styles.tones.blue.text }}>
+                      Players {period === "today" ? "today" : "this month"}
+                    </th>
+                    <th scope="col" style={{ ...styles.tableHeading, color: styles.tones.violet.text }}>
+                      Playing now
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" style={styles.tableRowHeading}>
+                      <span style={{ ...styles.testTypeBadge, color: styles.tones.violet.text, background: styles.tones.violet.soft, borderColor: styles.tones.violet.border }}>
+                        All games
+                        <span style={styles.allLevelsTag}>TOTAL</span>
+                      </span>
+                    </th>
+                    <td style={{ ...styles.tableCell, ...styles.numberCell }}>
+                      <span style={{ ...styles.countBadge, ...styles.countBadgeTones.learners }}>
+                        {formatCount(periodGames.players, periodGamesAvailable, usageLoading)}
+                      </span>
+                    </td>
+                    <td style={{ ...styles.tableCell, ...styles.numberCell }}>
+                      <span style={{ ...styles.countBadge, ...styles.countBadgeTones.active }}>
+                        {formatCount(liveGames.players, gamesAvailable, usageLoading)}
+                      </span>
+                    </td>
+                  </tr>
+                  {gameRows.map((row) => {
+                    const rowTone = styles.tones[row.tone];
+                    return (
+                      <tr key={row.key}>
+                        <th scope="row" style={styles.tableRowHeading}>
+                          <span
+                            style={{
+                              ...styles.testTypeBadge,
+                              color: rowTone.text,
+                              background: rowTone.soft,
+                              borderColor: rowTone.border,
+                              ...(row.isSublevel ? styles.sublevelBadge : null),
+                            }}
+                          >
+                            {row.isSublevel ? (
+                              <span aria-hidden="true" style={{ ...styles.sublevelConnector, borderColor: rowTone.border }} />
+                            ) : (
+                              <span aria-hidden="true" style={{ ...styles.testTypeDot, background: rowTone.accent }} />
+                            )}
+                            {row.label}
+                            {row.isSummary ? <span style={styles.allLevelsTag}>ALL LEVELS</span> : null}
+                          </span>
+                        </th>
+                        <td style={{ ...styles.tableCell, ...styles.numberCell }}>
+                          <span style={{ ...styles.countBadge, ...styles.countBadgeTones.learners }}>
+                            {formatCount(row.players, periodGamesAvailable, usageLoading)}
+                          </span>
+                        </td>
+                        <td style={{ ...styles.tableCell, ...styles.numberCell }}>
+                          <span style={{ ...styles.countBadge, ...styles.countBadgeTones.active }}>
+                            {formatCount(row.playing, gamesAvailable, usageLoading)}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <p style={styles.definitionNote}>
+              A person who plays several tracks appears in each track row, but only once in “All games”.
+              {" "}People browsing the games library without opening a game: {formatCount(liveGames.inLibrary, gamesAvailable, usageLoading)} now.
             </p>
           </div>
           </section>

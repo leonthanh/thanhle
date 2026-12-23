@@ -27,6 +27,7 @@ const AnalyticsEvent = require('../models/AnalyticsEvent');
 const { requireAuth, requireRole } = require('../middlewares/auth');
 const { logError } = require('../logger');
 const { normalizeAttemptLimit } = require('../utils/attemptLimit');
+const { summarizeGameActivity } = require('../utils/gameActivity');
 
 const VIETNAM_TIMEZONE = 'Asia/Ho_Chi_Minh';
 const VIETNAM_OFFSET_MINUTES = 7 * 60;
@@ -757,6 +758,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
       monthGeneralSubmissions,
       monthPrepareSubmissions,
       todayNewStudents,
+      monthGameEvents,
     ] = await Promise.all([
       Submission.findAll({
         where: liveWritingDraftWhere,
@@ -800,7 +802,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
           createdAt: { [Op.gte]: liveWindowStart },
           eventType: { [Op.in]: ['page_view', 'heartbeat'] },
         },
-        attributes: ['userId', 'sessionId', 'eventType'],
+        attributes: ['userId', 'sessionId', 'eventType', 'pagePath'],
         raw: true,
       }),
       Submission.findAll({
@@ -845,7 +847,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
           createdAt: { [Op.between]: [todayStart, todayEnd] },
           eventType: { [Op.in]: ['page_view', 'heartbeat'] },
         },
-        attributes: ['userId', 'sessionId', 'eventType'],
+        attributes: ['userId', 'sessionId', 'eventType', 'pagePath'],
         raw: true,
       }),
       Submission.count({
@@ -899,6 +901,15 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
           role: 'student',
           createdAt: { [Op.between]: [todayStart, todayEnd] },
         },
+      }),
+      AnalyticsEvent.findAll({
+        where: {
+          createdAt: { [Op.between]: [monthStart, now] },
+          eventType: { [Op.in]: ['page_view', 'heartbeat'] },
+          pagePath: { [Op.like]: '/games/%' },
+        },
+        attributes: ['userId', 'sessionId', 'eventType', 'pagePath'],
+        raw: true,
       }),
     ]);
 
@@ -1095,6 +1106,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
         activityWindowMinutes: LIVE_ACTIVITY_WINDOW_MINUTES,
         sessionsByType: liveSessionsByType,
         cambridgeSessionsByLevel: liveCambridgeSessionsByLevel,
+        games: summarizeGameActivity(liveVisitorEvents, buildAnalyticsUserKey),
       },
       today: {
         date: dateLabel,
@@ -1109,6 +1121,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
         submissionsByType,
         cambridgeSubmissionsByLevel: todayCambridgeSubmissionsByLevel,
         pageViews: todayPageViews,
+        games: summarizeGameActivity(todayVisitorEvents, buildAnalyticsUserKey),
         heartbeats: todayHeartbeats,
         newStudentAccounts: Number(todayNewStudents || 0),
       },
@@ -1123,6 +1136,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
         submissions: monthSubmissionTotal,
         submissionsByType: monthSubmissionsByType,
         cambridgeSubmissionsByLevel: monthCambridgeSubmissionsByLevel,
+        games: summarizeGameActivity(monthGameEvents, buildAnalyticsUserKey),
       },
     });
   } catch (err) {
