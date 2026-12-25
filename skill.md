@@ -298,3 +298,5 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-23: Prepare 4: gắn tranh từ vựng tấm 3 (25 từ mới, 113/240 có tranh) và thay ảnh 'rob' bằng ảnh vẽ lại (kẻ trộm đeo mặt nạ ôm túi tiền, không cầm súng). Còn 127 từ mới (tấm 4–9).
 - 2026-12-23: Prepare 4: gắn tranh từ vựng tấm 4 (25 từ mới, 138/240 có tranh). Tấm này lưới lệch (cột mỗi hàng một khác) nên dùng `autocrop2.py` (dò cột riêng từng hàng); ô 'get together' cắt lệch phải để đủ 4 bạn. Còn 102 từ mới (tấm 5–9).
 - 2026-12-23: Prepare 4: gắn tranh từ vựng tấm 5 (25 từ mới, 163/240 có tranh; không phải tô vá ô nào, dùng `autocrop2.py`). Còn 77 từ mới (tấm 6–8).
+- 2026-12-25: Spelling Scramble (mọi level): bỏ quy tắc `.vocab-spell__tiles .vocab-tile:nth-child(odd) { background: #fef3c7 }` trong `VocabGames.css` — ô chữ lẻ nền vàng nhạt mà chữ trắng nên học sinh không thấy; nay mọi ô cùng nền xanh `--vg-card`.
+- 2026-12-25: Prepare 4: gắn tranh từ vựng tấm 6 (25 từ mới, 188/240 có tranh; tấm có cột hàng 1 bị dính nên dùng cột của hàng 2; cắt bỏ vệt xanh/trắng bên trái ô 'disappointed'). Còn 52 từ mới (tấm 7–8).

@@ -162,6 +162,31 @@ import w160 from "./assets/prepare4-words/wolf.webp";
 import w161 from "./assets/prepare4-words/definitely.webp";
 import w162 from "./assets/prepare4-words/perhaps.webp";
 import w163 from "./assets/prepare4-words/amazed.webp";
+import w164 from "./assets/prepare4-words/confused.webp";
+import w165 from "./assets/prepare4-words/disappointed.webp";
+import w166 from "./assets/prepare4-words/exhausted.webp";
+import w167 from "./assets/prepare4-words/proud.webp";
+import w168 from "./assets/prepare4-words/scared.webp";
+import w169 from "./assets/prepare4-words/stressed.webp";
+import w170 from "./assets/prepare4-words/annoying.webp";
+import w171 from "./assets/prepare4-words/relaxing.webp";
+import w172 from "./assets/prepare4-words/tiring.webp";
+import w173 from "./assets/prepare4-words/animation.webp";
+import w174 from "./assets/prepare4-words/chat-show.webp";
+import w175 from "./assets/prepare4-words/documentary.webp";
+import w176 from "./assets/prepare4-words/reality-show.webp";
+import w177 from "./assets/prepare4-words/science-fiction.webp";
+import w178 from "./assets/prepare4-words/soap-opera.webp";
+import w179 from "./assets/prepare4-words/character.webp";
+import w180 from "./assets/prepare4-words/plot.webp";
+import w181 from "./assets/prepare4-words/soundtrack.webp";
+import w182 from "./assets/prepare4-words/trailer.webp";
+import w183 from "./assets/prepare4-words/delete-a-file.webp";
+import w184 from "./assets/prepare4-words/do-a-search.webp";
+import w185 from "./assets/prepare4-words/have-a-virus.webp";
+import w186 from "./assets/prepare4-words/install-an-app.webp";
+import w187 from "./assets/prepare4-words/share-links.webp";
+import w188 from "./assets/prepare4-words/upload-photos.webp";
 
 export const PREPARE4_ART = {
   "get married": w1,
@@ -327,4 +352,29 @@ export const PREPARE4_ART = {
   "definitely": w161,
   "perhaps": w162,
   "amazed": w163,
+  "confused": w164,
+  "disappointed": w165,
+  "exhausted": w166,
+  "proud": w167,
+  "scared": w168,
+  "stressed": w169,
+  "annoying": w170,
+  "relaxing": w171,
+  "tiring": w172,
+  "animation": w173,
+  "chat show": w174,
+  "documentary": w175,
+  "reality show": w176,
+  "science fiction": w177,
+  "soap opera": w178,
+  "character": w179,
+  "plot": w180,
+  "soundtrack": w181,
+  "trailer": w182,
+  "delete a file": w183,
+  "do a search": w184,
+  "have a virus": w185,
+  "install an app": w186,
+  "share links": w187,
+  "upload photos": w188,
 };
