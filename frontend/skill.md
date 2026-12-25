@@ -1,0 +1,6 @@
+- 2026-12-25: Prepare 5: gắn tranh từ vựng tấm 3 (25 từ mới, 111/240 có tranh; ô 'beat' tô bỏ vết đen trên má, còn một mảng nhỏ lệch màu ở cằm — có thể vẽ lại; ô 'clip' còn thanh điều khiển video nhỏ, không chữ). Còn 129 từ mới (tấm 4–9).
+- 2026-12-25: Prepare 5: gắn tranh từ vựng tấm 4 (25 từ mới, 136/240 có tranh; không phải sửa ô nào; tấm có hàng cao/thấp khác nhau, dùng autocrop2 nên một số ô bị cắt mép nhưng vẫn đủ chủ thể). Còn 104 từ mới (tấm 5–9).
+- 2026-12-25: Prepare 5: gắn tranh từ vựng tấm 5 (25 từ mới, 161/240 có tranh; không phải sửa ô nào; hàng 1 dính 2 cột đầu nên dùng cột của hàng 2 qua script ac4.py). Còn 79 từ mới (tấm 6–9).
+- 2026-12-25: Prepare 5: gắn tranh từ vựng tấm 6 (25 từ mới, 186/240 có tranh; không phải sửa ô nào). Còn 54 từ mới (tấm 7–9).
+- 2026-12-25: Prepare 5: gắn tạm tranh từ vựng tấm 7 (25 từ mới, 211/240 có tranh). Tấm này bị ám vàng/cam, mặt vàng-xanh ở các ô recording, demand (và hơi vàng ở vài ô khác), ô fairly có vệt nâu lạ + ly nước nhân đôi → đề nghị vẽ lại cả tấm (chỉ cắt lại ảnh, không chạy lại pwordn). Còn 29 từ mới (tấm 8–9).
+- 2026-12-25: Prepare 5 tấm 7: anh vẽ lại (`prepare5-words7b`) nhưng bản mới gần như y bản cũ; chỉ ô 'recording' sạch hơn nên lấy từ bản mới. Ô 'demand' chỉnh bớt màu vàng trên mặt; ô 'fairly' tô bỏ vệt nâu (còn dải nhạt sát tóc, ly nước vẫn bị nhân đôi). Còn 29 từ mới (tấm 8–9).

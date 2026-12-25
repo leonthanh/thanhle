@@ -17,6 +17,8 @@ import { PREPARE2_ART } from "../prepare2WordArt";
 import { PREPARE3_UNITS } from "../prepare3Data";
 import { PREPARE3_ART } from "../prepare3WordArt";
 import { PREPARE4_UNITS } from "../prepare4Data";
+import { PREPARE5_UNITS } from "../prepare5Data";
+import { PREPARE5_ART } from "../prepare5WordArt";
 import { PREPARE4_ART } from "../prepare4WordArt";
 import { ORANGE_PET_UNITS } from "../orangePetData";
 import { ORANGE_KET_UNITS } from "../orangeKetData";
@@ -26,7 +28,6 @@ import { ORANGE_MOVERS_UNITS } from "../orangeMoversData";
 test("each Orange level uses its own cartoon art", () => {
   expect(wordArt("ost", "elephant")).toBeTruthy();
   expect(wordArt("omv", "teddy bear")).toBeTruthy();
-  expect(wordArt("pr5", "elephant")).toBeUndefined();
   expect(wordArt("ost", "constructor")).toBeUndefined();
   expect(wordArt("ofl", "policeman")).toBeTruthy();
   expect(wordArt("ofl", "elephant")).toBeUndefined();
@@ -165,4 +166,22 @@ test("every Prepare 4 picture belongs to a real Prepare 4 word", () => {
   expect(wordArt("pr4", "attractive")).toBeTruthy();
   // Từ trùng Prepare 1/2/3 dùng lại tranh cũ.
   expect(wordArt("pr4", "athletics")).toBeTruthy();
+});
+
+test("every Prepare 4 word has a picture", () => {
+  const words = PREPARE4_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("pr4", word))).toEqual([]);
+});
+
+test("every Prepare 5 picture belongs to a real Prepare 5 word", () => {
+  const words = PREPARE5_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(Object.keys(PREPARE5_ART).filter((word) => !words.includes(word))).toEqual([]);
+  expect(wordArt("pr5", "charges")).toBeTruthy();
+  // Từ trùng Prepare 1-4 dùng lại tranh cũ.
+  expect(wordArt("pr5", "discount")).toBeTruthy();
+});
+
+test("every Prepare 5 word has a picture", () => {
+  const words = PREPARE5_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
+  expect(words.filter((word) => !wordArt("pr5", word))).toEqual([]);
 });
