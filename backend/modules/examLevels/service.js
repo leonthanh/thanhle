@@ -756,12 +756,86 @@ const saveSubmissionReview = async ({ code, submissionId, body = {}, user }) => 
   const hasUnreviewedResponses = manualResponses.some(([key]) => (
     !String(responseFeedback?.items?.[key]?.feedback || "").trim()
   ));
+  // Người chấm và trạng thái "đã xem" nằm trong cột JSON responseFeedback (bảng không có cột riêng).
+  const previous = submission.responseFeedback?.overall || {};
+  const hasAnyFeedback = Boolean(feedback) || Object.values(responseFeedback?.items || {}).some(
+    (item) => String(item?.feedback || "").trim()
+  );
+  const reviewer = String(body.feedbackBy || previous.feedbackBy || user?.name || "").trim();
+  const nextResponseFeedback = hasAnyFeedback
+    ? {
+        ...(responseFeedback || { items: {} }),
+        overall: { feedbackBy: reviewer, feedbackAt: new Date().toISOString(), seen: false },
+      }
+    : responseFeedback;
+
   await submission.update({
     feedback: feedback || null,
-    responseFeedback,
+    responseFeedback: nextResponseFeedback,
     status: hasUnreviewedResponses ? "submitted" : "reviewed",
   });
   return submission.toJSON();
+};
+
+const findFeedbackSubmissions = async (user) => {
+  if (!user?.id) throw createServiceError(401, "Please sign in.");
+  const submissions = await ExamLevelSubmission.findAll({
+    where: { userId: Number(user.id), finished: true, status: { [Op.ne]: "archived" } },
+    order: [["submittedAt", "DESC"], ["id", "DESC"]],
+    limit: 200,
+    attributes: { exclude: ["answers", "progressMeta", "detailedResults"] },
+  });
+  return submissions;
+};
+
+// Bài Prepare của chính học sinh, kèm nhận xét (không trả đáp án).
+const listMyFeedback = async ({ user }) => {
+  const submissions = await findFeedbackSubmissions(user);
+  const testIds = [...new Set(submissions.map((submission) => submission.testId))];
+  const tests = testIds.length
+    ? await ExamLevelTest.findAll({
+        where: { id: testIds },
+        attributes: ["id", "teacherName", "studentResultVisibility"],
+      })
+    : [];
+  const testById = new Map(tests.map((test) => [Number(test.id), test]));
+
+  return submissions.map((submission) => {
+    const json = submission.toJSON();
+    const test = testById.get(Number(json.testId));
+    const visibility = test?.studentResultVisibility || "score";
+    const overall = json.responseFeedback?.overall || {};
+    const hideScore = String(visibility).toLowerCase() === "confirmation";
+
+    return {
+      id: json.id,
+      testType: json.skill === "listening" ? "Prepare Listening" : "Prepare Reading & Writing",
+      testTitle: json.testTitle,
+      classCode: json.classCode,
+      teacherName: test?.teacherName || "",
+      score: hideScore ? null : json.score,
+      totalQuestions: hideScore ? null : json.totalQuestions,
+      studentResultVisibility: visibility,
+      submittedAt: json.submittedAt,
+      feedback: json.feedback,
+      responseFeedback: json.responseFeedback,
+      feedbackBy: overall.feedbackBy || "",
+      feedbackAt: overall.feedbackAt || null,
+      feedbackSeen: overall.seen !== false,
+    };
+  });
+};
+
+const markMyFeedbackSeen = async ({ user }) => {
+  const submissions = await findFeedbackSubmissions(user);
+  const unseen = submissions.filter((submission) => submission.responseFeedback?.overall?.seen === false);
+  await Promise.all(unseen.map((submission) => {
+    const current = submission.responseFeedback;
+    return submission.update({
+      responseFeedback: { ...current, overall: { ...current.overall, seen: true } },
+    });
+  }));
+  return { updatedCount: unseen.length };
 };
 
 module.exports = {
@@ -775,7 +849,9 @@ module.exports = {
   getSubmissionForReview,
   getTestById,
   listTests,
+  listMyFeedback,
   listSubmissions,
+  markMyFeedbackSeen,
   saveSubmissionReview,
   submitTest,
   updateTest,

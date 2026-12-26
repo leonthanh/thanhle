@@ -122,6 +122,8 @@ const StudentNavbar = () => {
   const [listeningFeedbackCount, setListeningFeedbackCount] = useState(0);
   const [cambridgeFeedbackCount, setCambridgeFeedbackCount] = useState(0);
   const [gatewayFeedbackCount, setGatewayFeedbackCount] = useState(0);
+  const [generalFeedbackCount, setGeneralFeedbackCount] = useState(0);
+  const [prepareFeedbackCount, setPrepareFeedbackCount] = useState(0);
   const [testsDropdownVisible, setTestsDropdownVisible] = useState(false);
   const [isCompactMenu, setIsCompactMenu] = useState(
     typeof window !== "undefined" ? window.innerWidth <= 520 : false
@@ -305,6 +307,30 @@ const StudentNavbar = () => {
       } catch (err) {
         console.error("Failed to load Gateway notifications:", err);
         setGatewayFeedbackCount(0);
+      }
+
+      try {
+        const generalRes = await fetch(apiPath(`general/submissions/unseen-count/${user.phone}`));
+        if (generalRes.ok) {
+          const { count } = await generalRes.json();
+          setGeneralFeedbackCount(count || 0);
+        }
+      } catch (err) {
+        console.error("Failed to load General notifications:", err);
+        setGeneralFeedbackCount(0);
+      }
+
+      try {
+        const prepareRes = await authFetch(apiPath("exam-levels/my-feedback"));
+        if (prepareRes.ok) {
+          const prepareSubs = await prepareRes.json();
+          setPrepareFeedbackCount(
+            (Array.isArray(prepareSubs) ? prepareSubs : []).filter((sub) => sub.feedbackSeen === false).length
+          );
+        }
+      } catch (err) {
+        console.error("Failed to load Prepare notifications:", err);
+        setPrepareFeedbackCount(0);
       }
     } catch (err) {
       console.error("Failed to load notifications:", err);
@@ -550,11 +576,39 @@ const StudentNavbar = () => {
         console.error("Failed to mark Gateway feedback as seen:", err);
       }
 
+      try {
+        const generalRes = await fetch(apiPath(`general/submissions/user/${user.phone}`));
+        if (generalRes.ok) {
+          const generalSubs = await generalRes.json();
+          const generalUnseenIds = (Array.isArray(generalSubs) ? generalSubs : [])
+            .filter((sub) => hasAnyVisibleCambridgeFeedback(sub) && !sub.feedbackSeen)
+            .map((sub) => sub.id);
+
+          if (generalUnseenIds.length > 0) {
+            await fetch(apiPath("general/submissions/mark-feedback-seen"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ phone: user.phone, ids: generalUnseenIds }),
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Failed to mark General feedback as seen:", err);
+      }
+
+      try {
+        await authFetch(apiPath("exam-levels/my-feedback/seen"), { method: "POST" });
+      } catch (err) {
+        console.error("Failed to mark Prepare feedback as seen:", err);
+      }
+
       setWritingFeedbackCount(0);
       setReadingFeedbackCount(0);
       setListeningFeedbackCount(0);
       setCambridgeFeedbackCount(0);
       setGatewayFeedbackCount(0);
+      setGeneralFeedbackCount(0);
+      setPrepareFeedbackCount(0);
     } catch (err) {
       console.error("Failed to mark feedback as seen:", err);
     }
@@ -615,7 +669,9 @@ const StudentNavbar = () => {
     readingFeedbackCount +
     listeningFeedbackCount +
     cambridgeFeedbackCount +
-    gatewayFeedbackCount;
+    gatewayFeedbackCount +
+    generalFeedbackCount +
+    prepareFeedbackCount;
   const totalNotifications = feedbackCount;
   const taAssessmentUnreadCount = taAssessmentNotifications.filter(
     (item) => item.isUnread

@@ -28,6 +28,8 @@ import {
   SubmissionStatCards,
   getSubmissionTone,
 } from "../components/SubmissionCardList";
+import SubmissionRowActions from "../components/SubmissionRowActions";
+import SubmissionFeedbackModal from "../components/SubmissionFeedbackModal";
 import AdminConfirmModal from "../components/AdminConfirmModal";
 import SubmissionFilterPanel from "../components/SubmissionFilterPanel";
 import SubmissionHeaderSurface from "../components/SubmissionHeaderSurface";
@@ -290,6 +292,7 @@ const CambridgeSubmissionsPage = ({
       : 'orange'
   );
   const [reviewStatus, setReviewStatus] = useState('all');
+  const [feedbackTarget, setFeedbackTarget] = useState(null);
   const [sortOrder, setSortOrder] = useState('newest');
   const [activeReviewSubmissionId, setActiveReviewSubmissionId] = useState(null);
   const [deepLinkedSubmission, setDeepLinkedSubmission] = useState(null);
@@ -1094,6 +1097,34 @@ const CambridgeSubmissionsPage = ({
       color: isListening ? '#3b82f6' : '#8b5cf6',
       bgColor: isListening ? '#dbeafe' : '#ede9fe'
     };
+  };
+
+  // Nhận xét cả bài (Gateway, Orange, General)
+  const saveOverallFeedback = async (submission, feedback, feedbackBy) => {
+    const res = await fetch(apiPath(`${submissionsApiBase}/${submission.id}`), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feedback, feedbackBy }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(payload?.message || 'Could not save feedback.');
+
+    const saved = payload?.submission || {};
+    const changes = {
+      feedback,
+      feedbackBy: saved.feedbackBy ?? feedbackBy,
+      feedbackAt: saved.feedbackAt ?? null,
+      status: saved.status || (feedback ? 'reviewed' : 'submitted'),
+      ...(feedback ? { pendingManualCount: 0 } : null),
+    };
+    setSubmissions((prev) =>
+      prev.map((item) => (item.id === submission.id ? { ...item, ...changes } : item))
+    );
+    setDetailById((prev) =>
+      prev[submission.id] ? { ...prev, [submission.id]: { ...prev[submission.id], ...changes } } : prev
+    );
+    // Xóa nhận xét thì tải lại để tính đúng số bài viết chưa chấm.
+    if (!feedback) setRefreshTick((tick) => tick + 1);
   };
 
   // View submission detail
@@ -2155,27 +2186,17 @@ const CambridgeSubmissionsPage = ({
                         </div>
                       )}
 
-                      <div style={styles.submissionActionRow}>
-                        {canReviewEssay && (
-                          <button
-                            onClick={() => openEssayReview(submission)}
-                            style={{
-                              ...styles.reviewEssayButton,
-                              ...(isReviewing ? styles.reviewEssayButtonActive : null),
-                            }}
-                          >
-                            <InlineIcon name="review" size={15} />
-                            <span>{detailLoadingById[submission.id] && isReviewing ? 'Loading...' : 'Review Essay'}</span>
-                            <span style={styles.reviewEssayBadge}>{pendingManualCount}</span>
-                          </button>
-                        )}
-                        <button
-                          onClick={() => handleViewDetail(submission)}
-                          style={styles.submissionActionButtonView}
-                        >
-                          <InlineIcon name="eye" size={15} />
-                          <span>View</span>
-                        </button>
+                      <SubmissionRowActions
+                        onDetails={() => handleViewDetail(submission)}
+                        onFeedback={submission.finished === false ? undefined : () => setFeedbackTarget(submission)}
+                        hasFeedback={Boolean(String(submission.feedback || '').trim())}
+                        onReviewEssay={canReviewEssay ? () => openEssayReview(submission) : undefined}
+                        pendingEssayCount={pendingManualCount}
+                        reviewEssayLoading={Boolean(detailLoadingById[submission.id] && isReviewing)}
+                        onDelete={canDeleteSubmissions ? () => openDeleteConfirmation(submission) : undefined}
+                        deleting={deletingId === submission.id}
+                        deleteDisabled={bulkDeleting}
+                      >
                         {submission.finished === false && (
                           <AttemptExtensionControls
                             isLoading={extendingId === submission.id}
@@ -2190,26 +2211,7 @@ const CambridgeSubmissionsPage = ({
                             }}
                           />
                         )}
-                        {canDeleteSubmissions && (
-                          <button
-                            onClick={() => openDeleteConfirmation(submission)}
-                            style={{
-                              ...styles.submissionActionButtonDanger,
-                              opacity:
-                                deletingId === submission.id || bulkDeleting ? 0.72 : 1,
-                              cursor:
-                                deletingId === submission.id || bulkDeleting
-                                  ? 'default'
-                                  : 'pointer',
-                            }}
-                            disabled={deletingId === submission.id || bulkDeleting}
-                            title="Delete submission permanently"
-                          >
-                            <InlineIcon name="trash" size={15} />
-                            {deletingId === submission.id ? 'Deleting...' : 'Delete'}
-                          </button>
-                        )}
-                      </div>
+                      </SubmissionRowActions>
                     </>
                   );
                 }}
@@ -2249,6 +2251,19 @@ const CambridgeSubmissionsPage = ({
           </>
         )}
         </AdminStickySidebarLayout>
+
+        {feedbackTarget && (
+          <SubmissionFeedbackModal
+            studentName={formatStudentDisplayName(feedbackTarget.studentName, 'N/A')}
+            summary={`${feedbackTarget.testTitle || platformLabel} · Class ${feedbackTarget.classCode || '--'} · Score ${feedbackTarget.score ?? 0}/${feedbackTarget.totalQuestions ?? '--'}`}
+            initialFeedback={String(feedbackTarget.feedback || '')}
+            initialReviewer={feedbackTarget.feedbackBy || teacher?.name || teacher?.username || ''}
+            pendingEssayCount={getPendingManualCount(feedbackTarget)}
+            isDarkMode={isDarkMode}
+            onSave={(feedback, reviewer) => saveOverallFeedback(feedbackTarget, feedback, reviewer)}
+            onClose={() => setFeedbackTarget(null)}
+          />
+        )}
 
         <AdminConfirmModal
           open={Boolean(deleteConfirm)}

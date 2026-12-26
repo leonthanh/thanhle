@@ -27,8 +27,11 @@ import {
 import {
   getCambridgeResponseFeedbackText,
   upsertCambridgeResponseFeedback,
+  parseCambridgeResponseFeedback,
 } from "../../../shared/utils/cambridgeFeedback";
 import sanitizePromptHtml from "../../../shared/utils/sanitizePromptHtml";
+import SubmissionRowActions from "../../../features/admin/components/SubmissionRowActions";
+import SubmissionFeedbackModal from "../../../features/admin/components/SubmissionFeedbackModal";
 import "./ExamLevelSubmissionsPage.css";
 
 const PREPARE_SKILLS = ["listening", "reading-writing"];
@@ -52,6 +55,19 @@ const skillLabel = (value) => ({
   listening: "Listening",
   "reading-writing": "Reading & Writing",
 }[value] || value);
+
+// Tên người chấm của Prepare nằm trong responseFeedback.overall (server ghi).
+const getReviewerName = (submission) => {
+  let value = submission?.responseFeedback;
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value);
+    } catch (_error) {
+      return "";
+    }
+  }
+  return value?.overall?.feedbackBy || "";
+};
 
 const hasReview = (submission) =>
   submission?.status === "reviewed" || Boolean(String(submission?.feedback || "").trim());
@@ -220,6 +236,7 @@ const ExamLevelSubmissionsPage = ({ code: codeOverride } = {}) => {
   const [essayReviewLoadingIds, setEssayReviewLoadingIds] = useState({});
   const [essayReviewLoadErrors, setEssayReviewLoadErrors] = useState({});
   const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [feedbackTarget, setFeedbackTarget] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [deleteError, setDeleteError] = useState("");
   const currentUser = useMemo(() => getStoredUser(), []);
@@ -511,6 +528,7 @@ const ExamLevelSubmissionsPage = ({ code: codeOverride } = {}) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           feedback: submission.feedback || "",
+          feedbackBy: reviewerName,
           responseFeedback,
         }),
       });
@@ -537,6 +555,31 @@ const ExamLevelSubmissionsPage = ({ code: codeOverride } = {}) => {
     } finally {
       setEssaySavingKey("");
     }
+  };
+
+  // Nhận xét cả bài. Gửi kèm nhận xét từng bài viết đang có để không bị ghi đè.
+  const saveOverallFeedback = async (submission, feedback, feedbackBy) => {
+    const responseFeedback = parseCambridgeResponseFeedback(submission.responseFeedback);
+    const response = await authFetch(apiPath(
+      `exam-levels/${encodeURIComponent(code)}/submissions/${encodeURIComponent(submission.id)}/review`
+    ), {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ feedback, feedbackBy, responseFeedback }),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.message || "Could not save feedback.");
+
+    setSubmissions((current) => current.map((item) => (
+      item.id === submission.id
+        ? {
+            ...item,
+            feedback: payload.feedback ?? (feedback || null),
+            responseFeedback: payload.responseFeedback ?? item.responseFeedback,
+            status: payload.status || (feedback ? "reviewed" : "submitted"),
+          }
+        : item
+    )));
   };
 
   const handleDeleteSubmission = async () => {
@@ -907,51 +950,27 @@ const ExamLevelSubmissionsPage = ({ code: codeOverride } = {}) => {
 
                     {isReviewed ? (
                       <div className="prepare-submissions-page__feedback is-reviewed">
-                        <strong>Reviewed</strong>
+                        <strong>Reviewed{getReviewerName(item) ? ` by ${getReviewerName(item)}` : ""}</strong>
                         <p>{feedback || "Teacher feedback has been saved."}</p>
                       </div>
                     ) : (
                       <p className="prepare-submissions-page__noFeedback">No teacher feedback yet.</p>
                     )}
 
-                    <div className="prepare-submissions-page__actions">
-                      {canReviewEssay ? (
-                        <button
-                          type="button"
-                          className="prepare-submissions-page__reviewEssay"
-                          onClick={() => openEssayReview(item)}
-                        >
-                          <InlineIcon name="review" size={15} />
-                          <span>Review Essay</span>
-                          <span className="prepare-submissions-page__reviewCount">
-                            {pendingManualResponses.length}
-                          </span>
-                        </button>
-                      ) : null}
-                      {!isActive ? (
-                        <Link
-                          className="prepare-submissions-page__open"
-                          to={`${submissionResultsPath}/${encodeURIComponent(item.id)}`}
-                        >
-                          <InlineIcon name="eye" size={15} />
-                          <span>View</span>
-                        </Link>
-                      ) : null}
-                      {canDeleteSubmissions ? (
-                        <button
-                          type="button"
-                          className="prepare-submissions-page__delete"
-                          disabled={deletingId === item.id}
-                          onClick={() => {
-                            setDeleteError("");
-                            setDeleteConfirm({ id: item.id, studentName: item.studentName });
-                          }}
-                        >
-                          <InlineIcon name="trash" size={15} />
-                          <span>{deletingId === item.id ? "Deleting…" : "Delete"}</span>
-                        </button>
-                      ) : null}
-                    </div>
+                    <SubmissionRowActions
+                      detailsLink={isActive ? null : (
+                        <Link to={`${submissionResultsPath}/${encodeURIComponent(item.id)}`} />
+                      )}
+                      onFeedback={isActive ? undefined : () => setFeedbackTarget(item)}
+                      hasFeedback={Boolean(feedback)}
+                      onReviewEssay={canReviewEssay ? () => openEssayReview(item) : undefined}
+                      pendingEssayCount={pendingManualResponses.length}
+                      onDelete={canDeleteSubmissions ? () => {
+                        setDeleteError("");
+                        setDeleteConfirm({ id: item.id, studentName: item.studentName });
+                      } : undefined}
+                      deleting={deletingId === item.id}
+                    />
                   </div>
                 );
               }}
@@ -983,6 +1002,18 @@ const ExamLevelSubmissionsPage = ({ code: codeOverride } = {}) => {
           ) : null}
         </AdminStickySidebarLayout>
       </div>
+      {feedbackTarget ? (
+        <SubmissionFeedbackModal
+          studentName={feedbackTarget.studentName}
+          summary={feedbackTarget.testTitle || ""}
+          initialFeedback={String(feedbackTarget.feedback || "")}
+          initialReviewer={getReviewerName(feedbackTarget) || currentUser?.name || currentUser?.username || ""}
+          pendingEssayCount={getPendingManualResponses(feedbackTarget).length}
+          onSave={(feedback, reviewer) => saveOverallFeedback(feedbackTarget, feedback, reviewer)}
+          onClose={() => setFeedbackTarget(null)}
+        />
+      ) : null}
+
       {reviewingSubmission ? (
         <div
           className="prepare-submissions-page__drawerOverlay"

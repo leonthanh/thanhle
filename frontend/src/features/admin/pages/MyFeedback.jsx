@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import StudentNavbar from "../../../shared/components/StudentNavbar";
-import { apiPath, hostPath } from "../../../shared/utils/api";
+import { apiPath, authFetch, hostPath } from "../../../shared/utils/api";
 import {
   buildCambridgeResponseFeedbackEntries,
   hasAnyVisibleCambridgeFeedback,
@@ -89,6 +89,9 @@ const MyFeedback = () => {
   const [filteredCambridge, setFilteredCambridge] = useState([]);
   const [gatewaySubmissions, setGatewaySubmissions] = useState([]);
   const [filteredGateway, setFilteredGateway] = useState([]);
+  // Bài General (bảng riêng) và Prepare: học sinh chỉ đọc nhận xét, không có trang xem lại bài.
+  const [generalFeedbackSubs, setGeneralFeedbackSubs] = useState([]);
+  const [prepareSubmissions, setPrepareSubmissions] = useState([]);
   
   const [loading, setLoading] = useState(true);
 
@@ -266,6 +269,56 @@ const MyFeedback = () => {
     }
   }, []);
 
+  const fetchGeneralData = useCallback(async (userPhone) => {
+    if (!userPhone) return;
+    try {
+      const res = await fetch(apiPath(`general/submissions/user/${userPhone}`));
+      if (!res.ok) throw new Error("Could not load General submissions.");
+      const subs = await res.json();
+      const userSubs = Array.isArray(subs) ? subs : [];
+
+      const unseenIds = userSubs
+        .filter((sub) => hasAnyVisibleCambridgeFeedback(sub) && !sub.feedbackSeen)
+        .map((sub) => sub.id);
+
+      if (unseenIds.length > 0) {
+        await fetch(apiPath("general/submissions/mark-feedback-seen"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: userPhone, ids: unseenIds }),
+        });
+        window.dispatchEvent(new Event("feedbackSeen"));
+      }
+
+      setGeneralFeedbackSubs(
+        userSubs.map((sub) => ({ ...sub, cardKey: `general-${sub.id}`, noResultLink: true }))
+      );
+    } catch (err) {
+      console.error("Failed to load General submissions:", err);
+      setGeneralFeedbackSubs([]);
+    }
+  }, []);
+
+  const fetchPrepareData = useCallback(async () => {
+    try {
+      const res = await authFetch(apiPath("exam-levels/my-feedback"));
+      if (!res.ok) throw new Error("Could not load Prepare submissions.");
+      const subs = await res.json();
+      const userSubs = Array.isArray(subs) ? subs : [];
+      setPrepareSubmissions(
+        userSubs.map((sub) => ({ ...sub, cardKey: `prepare-${sub.id}`, noResultLink: true }))
+      );
+
+      if (userSubs.some((sub) => sub.feedbackSeen === false)) {
+        await authFetch(apiPath("exam-levels/my-feedback/seen"), { method: "POST" });
+        window.dispatchEvent(new Event("feedbackSeen"));
+      }
+    } catch (err) {
+      console.error("Failed to load Prepare submissions:", err);
+      setPrepareSubmissions([]);
+    }
+  }, []);
+
   useEffect(() => {
     if (!user?.phone || hasFetched.current) return;
     hasFetched.current = true;
@@ -278,12 +331,14 @@ const MyFeedback = () => {
         fetchListeningData(user.phone),
         fetchCambridgeData(user.phone),
         fetchGatewayData(user.phone),
+        fetchGeneralData(user.phone),
+        fetchPrepareData(),
       ]);
       setLoading(false);
     };
     
     fetchAll();
-  }, [fetchWritingData, fetchReadingData, fetchListeningData, fetchCambridgeData, fetchGatewayData, user]);
+  }, [fetchWritingData, fetchReadingData, fetchListeningData, fetchCambridgeData, fetchGatewayData, fetchGeneralData, fetchPrepareData, user]);
 
   // Filter Writing submissions
   useEffect(() => {
@@ -407,9 +462,15 @@ const MyFeedback = () => {
 
   const isGeneralSubmission = (submission) =>
     String(submission?.testType || "").trim().toLowerCase().startsWith("general-");
-  const generalSubmissions = cambridgeSubmissions.filter(isGeneralSubmission);
+  const matchesSearch = (item) => [
+    [searchClassCode, item.classCode],
+    [searchTeacher, item.teacherName],
+    [searchFeedbackBy, item.feedbackBy],
+  ].every(([query, value]) => !query.trim() || String(value || "").toLowerCase().includes(query.trim().toLowerCase()));
+  const generalSubmissions = [...generalFeedbackSubs, ...cambridgeSubmissions.filter(isGeneralSubmission)];
   const orangeSubmissions = cambridgeSubmissions.filter((submission) => !isGeneralSubmission(submission));
-  const filteredGeneral = filteredCambridge.filter(isGeneralSubmission);
+  const filteredGeneral = [...generalFeedbackSubs.filter(matchesSearch), ...filteredCambridge.filter(isGeneralSubmission)];
+  const filteredPrepare = prepareSubmissions.filter(matchesSearch);
   const filteredOrange = filteredCambridge.filter((submission) => !isGeneralSubmission(submission));
 
   // Load analysis for a Reading submission
@@ -461,6 +522,8 @@ const MyFeedback = () => {
           ? filteredListening
           : activeTab === "gateway"
             ? filteredGateway
+            : activeTab === "prepare"
+              ? filteredPrepare
             : activeTab === "general"
               ? filteredGeneral
               : filteredOrange;
@@ -473,6 +536,8 @@ const MyFeedback = () => {
           ? listeningSubmissions.length
           : activeTab === "gateway"
             ? gatewaySubmissions.length
+            : activeTab === "prepare"
+              ? prepareSubmissions.length
             : activeTab === "general"
               ? generalSubmissions.length
               : orangeSubmissions.length;
@@ -485,6 +550,8 @@ const MyFeedback = () => {
           ? "listening submissions"
           : activeTab === "gateway"
             ? "Gateway submissions"
+            : activeTab === "prepare"
+              ? "Prepare submissions"
             : activeTab === "general"
               ? "General submissions"
               : "Orange submissions";
@@ -497,6 +564,8 @@ const MyFeedback = () => {
           ? "listening tests"
           : activeTab === "gateway"
             ? "Gateway tests"
+            : activeTab === "prepare"
+              ? "Prepare tests"
             : activeTab === "general"
               ? "General tests"
               : "Orange tests";
@@ -524,6 +593,12 @@ const MyFeedback = () => {
       shortLabel: "Gateway",
       label: "Gateway feedback",
       badge: gatewaySubmissions.length,
+    },
+    {
+      key: "prepare",
+      shortLabel: "Prepare",
+      label: "Prepare feedback",
+      badge: prepareSubmissions.length,
     },
     {
       key: "cambridge",
@@ -639,7 +714,7 @@ const MyFeedback = () => {
       const confirmationOnly = isConfirmationOnly(sub);
 
       return (
-        <article key={sub.id || idx} className={`myFeedbackCard myFeedbackCard--${modifier}`}>
+        <article key={sub.cardKey || sub.id || idx} className={`myFeedbackCard myFeedbackCard--${modifier}`}>
           <div className="myFeedbackCardHeader">
             <div className="myFeedbackCardHeading">
               <span className="myFeedbackCardEyebrow">{platformLabel} submission</span>
@@ -666,7 +741,7 @@ const MyFeedback = () => {
             { label: "Submitted", value: formatDateTime(sub.submittedAt || sub.createdAt) },
           ])}
 
-          {!confirmationOnly && getSubmissionResultRoute(sub.testType, sub.id) && (
+          {!confirmationOnly && !sub.noResultLink && getSubmissionResultRoute(sub.testType, sub.id) && (
             <div className="myFeedbackActionRow">
               <a
                 href={getSubmissionResultRoute(sub.testType, sub.id)}
@@ -716,7 +791,7 @@ const MyFeedback = () => {
                   <span className="myFeedbackSidebarEyebrow">Feedback</span>
                   <h3 className="myFeedbackSidebarTitle">My feedback</h3>
                   <p className="myFeedbackSidebarText">
-                    Jump between IX, Gateway, Orange, and General feedback from one sticky panel.
+                    Jump between IX, Gateway, Prepare, Orange, and General feedback from one sticky panel.
                   </p>
                 </div>
 
@@ -1009,6 +1084,8 @@ const MyFeedback = () => {
 
         {activeTab === "gateway" &&
           renderPlatformSubmissionCards(filteredGateway, "Gateway", "gateway")}
+        {activeTab === "prepare" &&
+          renderPlatformSubmissionCards(filteredPrepare, "Prepare", "gateway")}
         {activeTab === "cambridge" &&
           renderPlatformSubmissionCards(filteredOrange, "Orange", "cambridge")}
         {activeTab === "general" &&

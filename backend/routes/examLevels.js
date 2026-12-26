@@ -8,6 +8,7 @@ const { normalizeExamLevelPayload } = require("../utils/examLevelValidation");
 const router = express.Router();
 const requireAdmin = [requireAuth, requireRole("admin")];
 const levelTestsRouter = require("../modules/examLevels/testsRouter");
+const examLevelService = require("../modules/examLevels/service");
 
 const handleRouteError = (res, error, message) => {
   if (error.statusCode === 400) {
@@ -22,6 +23,23 @@ const handleRouteError = (res, error, message) => {
 
 router.get("/templates", (_req, res) => {
   res.json(EXAM_SKILL_TEMPLATES);
+});
+
+// Đặt trước các route "/:code" để không bị hiểu nhầm là mã level.
+router.get("/my-feedback", requireAuth, async (req, res) => {
+  try {
+    res.json(await examLevelService.listMyFeedback({ user: req.user }));
+  } catch (error) {
+    handleRouteError(res, error, "Could not load feedback.");
+  }
+});
+
+router.post("/my-feedback/seen", requireAuth, async (req, res) => {
+  try {
+    res.json(await examLevelService.markMyFeedbackSeen({ user: req.user }));
+  } catch (error) {
+    handleRouteError(res, error, "Could not update feedback.");
+  }
 });
 
 router.get("/", requireAuth, async (_req, res) => {

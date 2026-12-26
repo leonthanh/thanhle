@@ -19,6 +19,7 @@ import {
   SubmissionStatCards,
   getSubmissionTone,
 } from "../components/SubmissionCardList";
+import SubmissionRowActions from "../components/SubmissionRowActions";
 import AdminConfirmModal from "../components/AdminConfirmModal";
 import SubmissionFilterPanel from "../components/SubmissionFilterPanel";
 import SubmissionHeaderSurface from "../components/SubmissionHeaderSurface";
@@ -1333,44 +1334,14 @@ const AdminListeningSubmissions = () => {
                     ))}
                   </div>
 
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 12 }} className="admin-action-buttons">
-                    <button
-                      onClick={() => navigate(`/listening-results/${submission.id}`)}
-                      style={actionBtn}
-                      title="View details"
-                    >
-                      <InlineIcon name="eye" size={14} />
-                      Details
-                    </button>
-                    <button
-                      onClick={() => openFeedbackModal(submission)}
-                      style={{ ...actionBtn, background: submission.feedback ? "#16a34a" : "#ca8a04" }}
-                      title="Open feedback"
-                    >
-                      <InlineIcon name="feedback" size={14} />
-                      Feedback
-                    </button>
-                    {canDeleteSubmissions && (
-                      <button
-                        onClick={() => openDeleteConfirmation(submission)}
-                        style={{
-                          ...actionBtn,
-                          background: "#dc2626",
-                          opacity:
-                            deletingId === submission.id || bulkDeleting ? 0.72 : 1,
-                          cursor:
-                            deletingId === submission.id || bulkDeleting
-                              ? "default"
-                              : "pointer",
-                        }}
-                        title="Delete submission permanently"
-                        disabled={deletingId === submission.id || bulkDeleting}
-                      >
-                        <InlineIcon name="trash" size={14} />
-                        {deletingId === submission.id ? "Deleting..." : "Delete"}
-                      </button>
-                    )}
-                  </div>
+                  <SubmissionRowActions
+                    onDetails={() => navigate(`/listening-results/${submission.id}`)}
+                    onFeedback={() => openFeedbackModal(submission)}
+                    hasFeedback={Boolean(submission.feedback)}
+                    onDelete={canDeleteSubmissions ? () => openDeleteConfirmation(submission) : undefined}
+                    deleting={deletingId === submission.id}
+                    deleteDisabled={bulkDeleting}
+                  />
 
                   {submission.feedback ? (
                     <div

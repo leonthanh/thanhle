@@ -160,6 +160,7 @@ describe("MyFeedback", () => {
       expect.stringContaining("IX-Reading"),
       expect.stringContaining("IX-Listening"),
       expect.stringContaining("Gateway"),
+      expect.stringContaining("Prepare"),
       expect.stringContaining("Orange"),
       expect.stringContaining("General"),
     ]);
