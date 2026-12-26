@@ -81,6 +81,7 @@ const SubmissionTypeTabs = ({
   buttonFlex = "0 0 auto",
   showZeroBadge = false,
   countMode = null,
+  countQuery = "", // thêm vào URL đếm số bài Cambridge, vd "&level=ket"
 }) => {
   const navigate = useNavigate();
   const { isDarkMode } = useTheme();
@@ -128,13 +129,13 @@ const SubmissionTypeTabs = ({
 
         if (countMode === "cambridge") {
           const [allRes, listeningRes, readingRes] = await Promise.all([
-            authFetch(apiPath("cambridge/submissions?page=1&limit=1&includeActive=1"), {
+            authFetch(apiPath(`cambridge/submissions?page=1&limit=1&includeActive=1${countQuery}`), {
               signal: controller.signal,
             }),
-            authFetch(apiPath("cambridge/submissions?page=1&limit=1&includeActive=1&testType=listening"), {
+            authFetch(apiPath(`cambridge/submissions?page=1&limit=1&includeActive=1&testType=listening${countQuery}`), {
               signal: controller.signal,
             }),
-            authFetch(apiPath("cambridge/submissions?page=1&limit=1&includeActive=1&testType=reading"), {
+            authFetch(apiPath(`cambridge/submissions?page=1&limit=1&includeActive=1&testType=reading${countQuery}`), {
               signal: controller.signal,
             }),
           ]);
@@ -247,7 +248,7 @@ const SubmissionTypeTabs = ({
       isCancelled = true;
       controller.abort();
     };
-  }, [countMode]);
+  }, [countMode, countQuery]);
 
   const resolvedItems = useMemo(
     () =>

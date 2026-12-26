@@ -19,8 +19,8 @@ describe("result page Back button for teachers", () => {
   });
 
   test.each([
-    ["ket-listening", "/admin/cambridge-submissions?view=listening"],
-    ["ket-reading", "/admin/cambridge-submissions?view=reading"],
+    ["ket-listening", "/admin/cambridge-submissions?view=listening&level=ket"],
+    ["movers", "/admin/cambridge-submissions?view=reading&level=movers"],
   ])("Orange %s goes to the matching Orange list", (testType, path) => {
     expect(getTeacherResultBackPath({ ...teacher, submission: { testType } })).toBe(path);
   });

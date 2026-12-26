@@ -46,6 +46,24 @@ describe("Cambridge submission platform filters", () => {
     GatewayReading.findByPk.mockReset();
   });
 
+  test("filters Orange submissions by level and ignores unknown levels", async () => {
+    CambridgeSubmission.findAndCountAll.mockClear();
+
+    await listCambridgeSubmissions({ query: { platform: "orange", level: "KET" } });
+    await listCambridgeSubmissions({ query: { platform: "orange", level: "%" } });
+
+    const levelConditionOf = (call) =>
+      CambridgeSubmission.findAndCountAll.mock.calls[call][0].where[Op.and].find(
+        (condition) => condition[Op.or]?.some((entry) => "testType" in entry)
+      );
+    expect(levelConditionOf(0)[Op.or]).toEqual([
+      { testType: "ket" },
+      { testType: { [Op.like]: "ket-%" } },
+    ]);
+    expect(levelConditionOf(1)).toBeUndefined();
+    CambridgeSubmission.findAndCountAll.mockClear();
+  });
+
   test("filters Gateway Reading-Writing submissions without including them in Orange", async () => {
     await listCambridgeSubmissions({
       query: {

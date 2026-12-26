@@ -153,7 +153,7 @@ test("shows shared submission layout, filters by skill/status, and opens Prepare
     selector: ".prepare-submissions-page__stat > strong",
   })).toBeInTheDocument();
   expect(screen.getByText("Good work")).toBeInTheDocument();
-  const reviewLink = await screen.findByRole("link", { name: "View" });
+  const reviewLink = await screen.findByRole("link", { name: "Details" });
   expect(reviewLink).toHaveAttribute("href", "/prepare/submission-results/2");
 });
 

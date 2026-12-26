@@ -28,6 +28,8 @@ import {
   SubmissionStatCards,
   getSubmissionTone,
 } from "../components/SubmissionCardList";
+import SubmissionRowActions from "../components/SubmissionRowActions";
+import SubmissionFeedbackModal from "../components/SubmissionFeedbackModal";
 import AdminConfirmModal from "../components/AdminConfirmModal";
 import SubmissionFilterPanel from "../components/SubmissionFilterPanel";
 import SubmissionHeaderSurface from "../components/SubmissionHeaderSurface";
@@ -72,6 +74,15 @@ const getCambridgeSubmissionTabs = (platformFilter) => [
         : 'Reading Submissions',
     tone: 'reading',
   },
+];
+
+const ORANGE_LEVEL_OPTIONS = [
+  { key: 'all', label: 'All' },
+  { key: 'ket', label: 'KET' },
+  { key: 'pet', label: 'PET' },
+  { key: 'flyers', label: 'Flyers' },
+  { key: 'movers', label: 'Movers' },
+  { key: 'starters', label: 'Starters' },
 ];
 
 const normalizeSubmissionView = (value) => {
@@ -267,6 +278,12 @@ const CambridgeSubmissionsPage = ({
   const [activeTab, setActiveTab] = useState(() =>
     normalizeSubmissionView(searchParams.get('view'))
   ); // all, listening, reading
+  // Lọc theo level chỉ có ở Orange; lưu trên URL để Back từ trang kết quả còn giữ.
+  const levelParam = String(searchParams.get('level') || '').toLowerCase();
+  const activeLevel =
+    resolvedPlatformFilter === 'orange' && ORANGE_LEVEL_OPTIONS.some((item) => item.key === levelParam)
+      ? levelParam
+      : 'all';
   const [activeWorkspaceGroup, setActiveWorkspaceGroup] = useState(
     resolvedPlatformFilter === 'general'
       ? 'general'
@@ -275,6 +292,7 @@ const CambridgeSubmissionsPage = ({
       : 'orange'
   );
   const [reviewStatus, setReviewStatus] = useState('all');
+  const [feedbackTarget, setFeedbackTarget] = useState(null);
   const [sortOrder, setSortOrder] = useState('newest');
   const [activeReviewSubmissionId, setActiveReviewSubmissionId] = useState(null);
   const [deepLinkedSubmission, setDeepLinkedSubmission] = useState(null);
@@ -362,6 +380,16 @@ const CambridgeSubmissionsPage = ({
     [searchParams, setSearchParams]
   );
 
+  const handleSelectLevel = (nextLevel) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextLevel === 'all') {
+      nextParams.delete('level');
+    } else {
+      nextParams.set('level', nextLevel);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
   useEffect(() => {
     const viewFromUrl = normalizeSubmissionView(searchParams.get('view'));
     setActiveTab((prev) => (prev === viewFromUrl ? prev : viewFromUrl));
@@ -382,7 +410,10 @@ const CambridgeSubmissionsPage = ({
         } else if (activeTab === 'reading') {
           url += '&testType=reading';
         }
-        
+        if (activeLevel !== 'all') {
+          url += `&level=${activeLevel}`;
+        }
+
         if (filters.classCode) {
           url += `&classCode=${encodeURIComponent(filters.classCode)}`;
         }
@@ -432,6 +463,7 @@ const CambridgeSubmissionsPage = ({
 
     fetchSubmissions();
   }, [
+    activeLevel,
     activeTab,
     filters.classCode,
     filters.reviewedBy,
@@ -454,6 +486,7 @@ const CambridgeSubmissionsPage = ({
       prev.page === 1 ? prev : { ...prev, page: 1 }
     );
   }, [
+    activeLevel,
     activeTab,
     filters.classCode,
     filters.reviewedBy,
@@ -1066,6 +1099,34 @@ const CambridgeSubmissionsPage = ({
     };
   };
 
+  // Nhận xét cả bài (Gateway, Orange, General)
+  const saveOverallFeedback = async (submission, feedback, feedbackBy) => {
+    const res = await fetch(apiPath(`${submissionsApiBase}/${submission.id}`), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feedback, feedbackBy }),
+    });
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(payload?.message || 'Could not save feedback.');
+
+    const saved = payload?.submission || {};
+    const changes = {
+      feedback,
+      feedbackBy: saved.feedbackBy ?? feedbackBy,
+      feedbackAt: saved.feedbackAt ?? null,
+      status: saved.status || (feedback ? 'reviewed' : 'submitted'),
+      ...(feedback ? { pendingManualCount: 0 } : null),
+    };
+    setSubmissions((prev) =>
+      prev.map((item) => (item.id === submission.id ? { ...item, ...changes } : item))
+    );
+    setDetailById((prev) =>
+      prev[submission.id] ? { ...prev, [submission.id]: { ...prev[submission.id], ...changes } } : prev
+    );
+    // Xóa nhận xét thì tải lại để tính đúng số bài viết chưa chấm.
+    if (!feedback) setRefreshTick((tick) => tick + 1);
+  };
+
   // View submission detail
   const handleViewDetail = (submission) => {
     const submissionId = submission?.id;
@@ -1560,6 +1621,44 @@ const CambridgeSubmissionsPage = ({
                 <AdminSidebarNavList items={workspaceGroupLinks} ariaLabel="Review workspace groups" />
               </AdminSidebarPanel>
 
+              {resolvedPlatformFilter === 'orange' && activeWorkspaceGroup !== 'ix' && (
+                <AdminSidebarPanel
+                  eyebrow="Filter"
+                  title="Level"
+                  meta={ORANGE_LEVEL_OPTIONS.find((item) => item.key === activeLevel)?.label}
+                >
+                  <div
+                    role="group"
+                    aria-label="Orange level"
+                    style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}
+                  >
+                    {ORANGE_LEVEL_OPTIONS.map((item) => {
+                      const active = item.key === activeLevel;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => handleSelectLevel(item.key)}
+                          style={{
+                            padding: '9px 4px',
+                            borderRadius: 10,
+                            border: `1px solid ${active ? '#d45512' : '#fed7aa'}`,
+                            background: active ? 'linear-gradient(135deg, #d45512 0%, #fb923c 100%)' : '#fff7ed',
+                            color: active ? '#ffffff' : '#c2410c',
+                            fontWeight: 700,
+                            fontSize: 13,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </AdminSidebarPanel>
+              )}
+
               <AdminSidebarPanel eyebrow="View" title="Submission type" meta={submissionViewMeta}>
                 <AdminSidebarNavList items={submissionViewLinks} ariaLabel={submissionViewAriaLabel} />
               </AdminSidebarPanel>
@@ -1619,6 +1718,11 @@ const CambridgeSubmissionsPage = ({
                   : resolvedPlatformFilter === 'general'
                   ? 'general'
                   : 'cambridge'
+              }
+              countQuery={
+                resolvedPlatformFilter === 'orange'
+                  ? `&platform=orange${activeLevel === 'all' ? '' : `&level=${activeLevel}`}`
+                  : ''
               }
               onSelect={handleSelectSubmissionView}
             />
@@ -2082,27 +2186,17 @@ const CambridgeSubmissionsPage = ({
                         </div>
                       )}
 
-                      <div style={styles.submissionActionRow}>
-                        {canReviewEssay && (
-                          <button
-                            onClick={() => openEssayReview(submission)}
-                            style={{
-                              ...styles.reviewEssayButton,
-                              ...(isReviewing ? styles.reviewEssayButtonActive : null),
-                            }}
-                          >
-                            <InlineIcon name="review" size={15} />
-                            <span>{detailLoadingById[submission.id] && isReviewing ? 'Loading...' : 'Review Essay'}</span>
-                            <span style={styles.reviewEssayBadge}>{pendingManualCount}</span>
-                          </button>
-                        )}
-                        <button
-                          onClick={() => handleViewDetail(submission)}
-                          style={styles.submissionActionButtonView}
-                        >
-                          <InlineIcon name="eye" size={15} />
-                          <span>View</span>
-                        </button>
+                      <SubmissionRowActions
+                        onDetails={() => handleViewDetail(submission)}
+                        onFeedback={submission.finished === false ? undefined : () => setFeedbackTarget(submission)}
+                        hasFeedback={Boolean(String(submission.feedback || '').trim())}
+                        onReviewEssay={canReviewEssay ? () => openEssayReview(submission) : undefined}
+                        pendingEssayCount={pendingManualCount}
+                        reviewEssayLoading={Boolean(detailLoadingById[submission.id] && isReviewing)}
+                        onDelete={canDeleteSubmissions ? () => openDeleteConfirmation(submission) : undefined}
+                        deleting={deletingId === submission.id}
+                        deleteDisabled={bulkDeleting}
+                      >
                         {submission.finished === false && (
                           <AttemptExtensionControls
                             isLoading={extendingId === submission.id}
@@ -2117,26 +2211,7 @@ const CambridgeSubmissionsPage = ({
                             }}
                           />
                         )}
-                        {canDeleteSubmissions && (
-                          <button
-                            onClick={() => openDeleteConfirmation(submission)}
-                            style={{
-                              ...styles.submissionActionButtonDanger,
-                              opacity:
-                                deletingId === submission.id || bulkDeleting ? 0.72 : 1,
-                              cursor:
-                                deletingId === submission.id || bulkDeleting
-                                  ? 'default'
-                                  : 'pointer',
-                            }}
-                            disabled={deletingId === submission.id || bulkDeleting}
-                            title="Delete submission permanently"
-                          >
-                            <InlineIcon name="trash" size={15} />
-                            {deletingId === submission.id ? 'Deleting...' : 'Delete'}
-                          </button>
-                        )}
-                      </div>
+                      </SubmissionRowActions>
                     </>
                   );
                 }}
@@ -2176,6 +2251,19 @@ const CambridgeSubmissionsPage = ({
           </>
         )}
         </AdminStickySidebarLayout>
+
+        {feedbackTarget && (
+          <SubmissionFeedbackModal
+            studentName={formatStudentDisplayName(feedbackTarget.studentName, 'N/A')}
+            summary={`${feedbackTarget.testTitle || platformLabel} · Class ${feedbackTarget.classCode || '--'} · Score ${feedbackTarget.score ?? 0}/${feedbackTarget.totalQuestions ?? '--'}`}
+            initialFeedback={String(feedbackTarget.feedback || '')}
+            initialReviewer={feedbackTarget.feedbackBy || teacher?.name || teacher?.username || ''}
+            pendingEssayCount={getPendingManualCount(feedbackTarget)}
+            isDarkMode={isDarkMode}
+            onSave={(feedback, reviewer) => saveOverallFeedback(feedbackTarget, feedback, reviewer)}
+            onClose={() => setFeedbackTarget(null)}
+          />
+        )}
 
         <AdminConfirmModal
           open={Boolean(deleteConfirm)}

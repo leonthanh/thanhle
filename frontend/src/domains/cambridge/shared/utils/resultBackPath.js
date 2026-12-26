@@ -13,5 +13,9 @@ export default function getTeacherResultBackPath({ isTeacherView, isPrepare, isG
   const list = isGateway ? "/admin/gateway-submissions" : "/admin/cambridge-submissions";
   if (!submission) return list;
   const isListening = String(submission.testType || "").toLowerCase().includes("listening");
-  return `${list}?view=${isListening ? "listening" : "reading"}`;
+  const path = `${list}?view=${isListening ? "listening" : "reading"}`;
+  if (isGateway) return path;
+
+  const level = String(submission.testType || "").toLowerCase().split("-")[0];
+  return level ? `${path}&level=${level}` : path;
 }

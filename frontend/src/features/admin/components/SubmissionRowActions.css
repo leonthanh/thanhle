@@ -1,0 +1,71 @@
+.submission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.submission-actions__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  /* <a> (Details) và <button> phải tính chiều cao giống nhau */
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.submission-actions__button:hover {
+  color: #fff;
+  filter: brightness(1.1);
+  text-decoration: none;
+}
+
+.submission-actions__button:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+/* Cùng màu nền nút Login */
+.submission-actions__button--details,
+.submission-actions__button--essay {
+  background: linear-gradient(135deg, #0f3f94 0%, #2563eb 100%);
+}
+
+.submission-actions__button--feedback {
+  background: #a16207;
+}
+
+.submission-actions__button--delete {
+  background: #dc2626;
+}
+
+.submission-actions__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-size: 12px;
+}
+
+/* Điện thoại: các nút xếp dọc, link Details rộng bằng các nút còn lại */
+@media (max-width: 768px) {
+  .submission-actions > a.submission-actions__button {
+    width: 100%;
+  }
+}

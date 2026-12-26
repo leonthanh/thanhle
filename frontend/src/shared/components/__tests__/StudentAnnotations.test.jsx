@@ -125,4 +125,71 @@ describe("StudentAnnotations", () => {
 
     expect(screen.getByRole("button", { name: /open notes/i })).toHaveTextContent("2");
   });
+
+  test("highlights an extra region and follows the text when content shifts", async () => {
+    const TwoRegions = ({ answer }) => {
+      const passageRef = React.useRef(null);
+      const questionsRef = React.useRef(null);
+
+      return (
+        <div>
+          <StudentAnnotations
+            containerRef={passageRef}
+            storageKey="student-annotations:regions"
+            scopeKey="passage:0"
+            extraRegions={[{ ref: questionsRef, scopeKey: "questions:0" }]}
+          />
+          <div ref={passageRef}>Passage words here.</div>
+          <div ref={questionsRef}>
+            {answer && <span>{answer}</span>}
+            <p>Question about dinosaurs.</p>
+          </div>
+        </div>
+      );
+    };
+    const marks = () =>
+      Array.from(
+        document.querySelectorAll("mark[data-student-annotation-id]"),
+        (mark) => mark.textContent
+      );
+
+    const { rerender } = render(<TwoRegions answer="" />);
+    const question = screen.getByText("Question about dinosaurs.");
+
+    selectSubstring(question, "dinosaurs");
+    fireEvent.mouseUp(question);
+    await userEvent.click(await screen.findByRole("button", { name: /^highlight$/i }));
+    await waitFor(() => expect(marks()).toEqual(["dinosaurs"]));
+
+    rerender(<TwoRegions answer="A dropped answer" />);
+    expect(marks()).toEqual(["dinosaurs"]);
+  });
+
+  test("lets the student change the color after hovering a highlight", async () => {
+    render(<Harness />);
+    const content = screen.getByText("Alpha beta gamma delta.");
+    const mark = () => document.querySelector("mark[data-student-annotation-id]");
+
+    selectSubstring(content, "beta");
+    fireEvent.mouseUp(content);
+    await userEvent.click(await screen.findByRole("button", { name: /^highlight$/i }));
+    await waitFor(() => expect(mark()).toBeInTheDocument());
+    expect(screen.queryByRole("group", { name: "Highlight colors" })).not.toBeInTheDocument();
+
+    fireEvent.mouseOver(mark());
+    await userEvent.click(await screen.findByRole("button", { name: "green highlight" }));
+
+    await waitFor(() =>
+      expect(mark()).toHaveClass("student-annotation-highlight--green")
+    );
+    const stored = JSON.parse(window.localStorage.getItem("student-annotations:test"));
+    expect(stored.annotations[0].color).toBe("green");
+
+    fireEvent.mouseOver(mark());
+    await userEvent.click(screen.getByRole("button", { name: "Remove highlight" }));
+    await waitFor(() => expect(mark()).not.toBeInTheDocument());
+    expect(
+      JSON.parse(window.localStorage.getItem("student-annotations:test")).annotations
+    ).toEqual([]);
+  });
 });
