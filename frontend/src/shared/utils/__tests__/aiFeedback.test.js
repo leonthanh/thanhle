@@ -67,7 +67,7 @@ describe("aiFeedback utils", () => {
     const status = buildAiFeedbackStatus({});
     expect(status.tone).toBe("success");
     expect(status.text).toBe("AI draft generated successfully.");
-    expect(status.sourceLabel).toBe("OpenAI");
+    expect(status.sourceLabel).toBe("Claude");
   });
 
   test("resolves status style by tone", () => {

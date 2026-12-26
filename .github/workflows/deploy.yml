@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
   EMAIL_USER: ${{ secrets.EMAIL_USER }}
   EMAIL_PASS: ${{ secrets.EMAIL_PASS }}
   EMAIL_TO: ${{ secrets.EMAIL_TO }}
@@ -271,8 +271,8 @@ jobs:
           echo "FACEBOOK_APP_SECRET=${{ env.FACEBOOK_APP_SECRET }}" >> backend-temp/.env
           echo "ZALO_APP_ID=${{ env.ZALO_APP_ID }}" >> backend-temp/.env
           echo "ZALO_APP_SECRET=${{ env.ZALO_APP_SECRET }}" >> backend-temp/.env
-          echo "OPENAI_API_KEY=${{ env.OPENAI_API_KEY }}" >> backend-temp/.env
-          echo "OPENAI_FEEDBACK_MODEL=gpt-5.4-mini" >> backend-temp/.env
+          echo "ANTHROPIC_API_KEY=${{ env.ANTHROPIC_API_KEY }}" >> backend-temp/.env
+          echo "CLAUDE_FEEDBACK_MODEL=claude-opus-5-6" >> backend-temp/.env
           echo "JWT_ACCESS_SECRET=${{ secrets.JWT_ACCESS_SECRET }}" >> backend-temp/.env
           echo "JWT_REFRESH_SECRET=${{ secrets.JWT_REFRESH_SECRET }}" >> backend-temp/.env
           echo "FRONTEND_URL=${{ secrets.FRONTEND_URL }}" >> backend-temp/.env

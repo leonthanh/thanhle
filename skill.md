@@ -8,7 +8,7 @@ Web full-stack dạy & thi tiếng Anh cho học sinh Việt Nam. Giáo viên t�
 
 ## 2. Tech stack
 - Frontend: React 18, Vite, React Router v6, TailwindCSS + Bootstrap 5, CKEditor 5 / React-Quill, Axios. Test: Jest + RTL, Playwright (e2e).
-- Backend: Node.js, Express 5, Sequelize 6 + MySQL (mysql2), JWT access+refresh, bcryptjs, Zod, Multer, Nodemailer, OpenAI/Gemini, Pino, Helmet, express-rate-limit.
+- Backend: Node.js, Express 5, Sequelize 6 + MySQL (mysql2), JWT access+refresh, bcryptjs, Zod, Multer, Nodemailer, Claude API (@anthropic-ai/sdk), Pino, Helmet, express-rate-limit.
 
 ## 3. Cấu trúc thư mục
 ```
@@ -24,7 +24,7 @@ thanhle/
 - middlewares: auth.js, testPermissions.js, validate.js, asyncHandler.js, errorHandler.js.
 
 ## 4. Lệnh chạy
-Backend (`cd backend`): `npm install`, `npm run dev` (nodemon), `npm start`, `npm test` (jest). Cần `backend/.env` (xem `.env.example`: DB_*, JWT_*, FRONTEND_URL, EMAIL_*, OPENAI_API_KEY, GEMINI_API_KEY, ZALO_*).
+Backend (`cd backend`): `npm install`, `npm run dev` (nodemon), `npm start`, `npm test` (jest). Cần `backend/.env` (xem `.env.example`: DB_*, JWT_*, FRONTEND_URL, EMAIL_*, ANTHROPIC_API_KEY, ZALO_*).
 Frontend (`cd frontend`): `npm install`, `npm start` (vite), `npm run build` (ra `dist/`), `npm test`, `npm run test:e2e`, `npm run lint`.
 Migration/backfill (backend):
 - `npm run migrate:add-listening-autosave-fields`
@@ -78,7 +78,7 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 3. Nếu `backend/package.json` đổi → cập nhật dependencies trên server (cPanel Terminal/SSH).
 4. cPanel → Setup Node.js App → **Restart**.
 5. Smoke check: https://ix.star-siec.edu.vn và https://ix.star-siec.edu.vn/api/reading-tests.
-- Secrets GitHub: FTP_USERNAME/PASSWORD, DB_HOST/NAME/USER/PASS, JWT_ACCESS/REFRESH_SECRET, FRONTEND_URL, REACT_APP_API_URL, EMAIL_USER/PASS/TO, VITE_ZALO_APP_ID, ZALO_APP_ID/SECRET, OPENAI_API_KEY, GEMINI_API_KEY.
+- Secrets GitHub: FTP_USERNAME/PASSWORD, DB_HOST/NAME/USER/PASS, JWT_ACCESS/REFRESH_SECRET, FRONTEND_URL, REACT_APP_API_URL, EMAIL_USER/PASS/TO, VITE_ZALO_APP_ID, ZALO_APP_ID/SECRET, ANTHROPIC_API_KEY.
 
 ## 9. Quy ước làm việc
 - Đọc code liên quan trước khi sửa; thay đổi nhỏ, đúng phạm vi; không sửa lỗi không liên quan.
@@ -306,3 +306,4 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-25: Prepare 5: bắt đầu tranh từ vựng, lưới 5x5: gắn tấm 1 (25 từ mới) + dùng lại 36 tranh trùng Prepare 1-4 (pr5, prepare5WordArt.js, `assets/prepare5-words/`, ảnh anh lưu ở `H:\prepare-games\PREPARE5`). Không phải sửa ô nào. Còn 179 từ mới (tấm 2–9: tấm 2–8 lưới 5x5, tấm 9 chỉ 4 từ). Test 'band chưa có tranh' đổi sang gwb1.
 - 2026-12-25: Prepare 5: gắn tranh từ vựng tấm 2 (25 từ mới, 86/240 có tranh; không phải sửa ô nào). Còn 154 từ mới (tấm 3–9).
 - 2026-12-25: Prepare 5: gắn tranh từ vựng tấm 8 (29 từ cuối, lưới 6x6; xóa nhãn tên nhỏ trên áo ở ô 'produce'). **Prepare 5 đủ tranh 240/240 từ** (test 'every Prepare 5 word has a picture'). Cả 5 cuốn Prepare (1–5) đều đủ tranh từ vựng. Còn ô cần vẽ lại nếu giáo viên chê: 'beat' (mảng lệch màu ở cằm), 'demand' (mặt hơi vàng), 'fairly' (ly nhân đôi).
+- 2026-12-26: Nhận xét AI (IX Writing và Cambridge/Orange) chuyển từ OpenAI sang Claude (`backend/routes/ai.js`, SDK `@anthropic-ai/sdk`, model mặc định `claude-opus-5-6`, đổi bằng `CLAUDE_FEEDBACK_MODEL`). Cần `ANTHROPIC_API_KEY` (backend/.env và GitHub secret); health check `GET /api/ai/health/claude`, nút 'Check Claude'. Sau deploy phải Run NPM Install rồi Restart trên cPanel. Chưa thử với key thật.
