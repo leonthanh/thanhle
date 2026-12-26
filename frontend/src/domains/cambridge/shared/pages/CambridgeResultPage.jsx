@@ -1512,6 +1512,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
               submission={submission}
               isPrepareResultPage={isPrepareResultPage}
               jumpRequest={jumpRequest}
+              questionNumbers={questionNumberMap}
             />
 
             <QuestionJumpNav
@@ -1519,10 +1520,12 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
                 const status = getResultStatus(result);
                 return {
                   number: questionNum,
+                  text: formatQuestionLabel(questionNum, result?.questionType),
                   label: status.label,
                   bg: status.bg,
                   color: status.text,
-                  isCorrect: result?.isCorrect === true,
+                  // Bài viết chờ chấm không tính là câu sai.
+                  isCorrect: result?.isCorrect === true || status.label === 'Pending Review',
                 };
               })}
               activeNumber={jumpRequest?.number ?? null}

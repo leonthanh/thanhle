@@ -44,4 +44,33 @@ describe("jump to a question in the Gateway review", () => {
     expect(target).toHaveTextContent("Second prompt");
     expect(target).not.toHaveTextContent("First prompt");
   });
+
+  test("jumps to a writing task using the number from the summary", () => {
+    const ketTest = {
+      testType: "ket-reading",
+      parts: [
+        {
+          sections: [{ questionType: "fill", questions: [{ questionText: "First prompt" }] }],
+        },
+        {
+          sections: [{ questionType: "short-message", questions: [{ situation: "Email your friend" }] }],
+        },
+      ],
+    };
+    const writingView = (jumpRequest) => (
+      <CambridgeStudentStyleReview
+        test={ketTest}
+        submission={{ testType: "ket-reading", answers: {}, detailedResults: {} }}
+        questionNumbers={{ "1-0-0": 2 }}
+        jumpRequest={jumpRequest}
+      />
+    );
+    const { container, rerender } = render(writingView(null));
+    fireEvent.click(screen.getByRole("button", { name: "Collapse all parts" }));
+
+    rerender(writingView({ number: 2, id: 1 }));
+
+    expect(scroll).toHaveBeenCalledTimes(1);
+    expect(container.querySelector(".review-jump-target")).toHaveTextContent("Email your friend");
+  });
 });

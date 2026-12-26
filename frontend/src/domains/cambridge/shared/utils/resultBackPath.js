@@ -1,5 +1,5 @@
 // Nút Back ở trang kết quả: giáo viên/admin về danh sách bài nộp đúng level và kỹ năng.
-// Trả về null nếu dùng đường dẫn mặc định (học sinh, Orange).
+// Trả về null nếu dùng đường dẫn mặc định (học sinh).
 export default function getTeacherResultBackPath({ isTeacherView, isPrepare, isGateway, submission }) {
   if (!isTeacherView) return null;
 
@@ -10,8 +10,8 @@ export default function getTeacherResultBackPath({ isTeacherView, isPrepare, isG
     return `/prepare/submissions?skill=${skill}`;
   }
 
-  if (!isGateway) return null;
-  if (!submission) return "/admin/gateway-submissions";
+  const list = isGateway ? "/admin/gateway-submissions" : "/admin/cambridge-submissions";
+  if (!submission) return list;
   const isListening = String(submission.testType || "").toLowerCase().includes("listening");
-  return `/admin/gateway-submissions?view=${isListening ? "listening" : "reading"}`;
+  return `${list}?view=${isListening ? "listening" : "reading"}`;
 }

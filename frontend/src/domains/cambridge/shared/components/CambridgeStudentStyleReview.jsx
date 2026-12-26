@@ -2315,7 +2315,7 @@ function WritingTaskReview({ sectionType, question, userAnswer, detailedResult, 
   );
 }
 
-export default function CambridgeStudentStyleReview({ test, submission, isPrepareResultPage = false, jumpRequest }) {
+export default function CambridgeStudentStyleReview({ test, submission, isPrepareResultPage = false, jumpRequest, questionNumbers = {} }) {
   const testType = submission?.testType || test?.testType || '';
   const examType = getExamType(testType);
   const isListeningTest = /listening/i.test(testType);
@@ -2341,6 +2341,10 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
   const rootRef = useRef(null);
   const sectionRangesRef = useRef([]);
   sectionRangesRef.current = [];
+
+  // Câu viết không được đếm trong phần xem lại, nên lấy số từ bảng tóm tắt.
+  const getWritingNumber = (partIdx, secIdx, qIdx) =>
+    questionNumbers[`${partIdx}-${secIdx}-${qIdx}`];
 
   // Mở part/section đang thu gọn có chứa câu cần đến.
   const openGroup = (number) => {
@@ -2484,8 +2488,15 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
           const secIdx = part.sections.indexOf(section);
           const start = questionStarts.sectionStart[`${partIdx}-${secIdx}`] || 1;
           const count = getQuestionCountForSection(section);
+          const sectionKey = `${partIdx}-${secIdx}`;
           if (count > 0) {
-            sectionRangesRef.current.push({ start, end: start + count - 1, partIdx, sectionKey: `${partIdx}-${secIdx}` });
+            sectionRangesRef.current.push({ start, end: start + count - 1, partIdx, sectionKey });
+          }
+          if (['short-message', 'story-writing'].includes(getSectionType(section))) {
+            (section.questions || []).forEach((_, qIdx) => {
+              const number = getWritingNumber(partIdx, secIdx, qIdx);
+              if (number) sectionRangesRef.current.push({ start: number, end: number, partIdx, sectionKey });
+            });
           }
         });
 
@@ -2592,6 +2603,9 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
                 const questionStart = questionCursor;
                 questionCursor += questionCountForQuestion(sectionType, question, testType);
                 questionRanges[qIdx] = numberList(questionStart, questionCursor - questionStart);
+                if (isStandaloneWriting) {
+                  questionRanges[qIdx] = String(getWritingNumber(partIdx, secIdx, qIdx) || '');
+                }
 
                   const shouldRestrictToPrimaryStructuredQuestion =
                     sectionType === 'long-text-mc' ||

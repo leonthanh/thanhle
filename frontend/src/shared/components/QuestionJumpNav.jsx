@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import "./QuestionJumpNav.css";
 
 // Thanh số câu ghim trên đầu màn hình, hiện ra khi bảng tóm tắt đã cuộn khuất.
-// items: [{ number, label, bg, color, isCorrect }]
+// items: [{ number, label, bg, color, isCorrect, text }] (text: chữ hiện thay cho số, vd "W")
 export default function QuestionJumpNav({ items, activeNumber, onJump, anchorRef }) {
   const [visible, setVisible] = useState(false);
 
@@ -36,7 +36,7 @@ export default function QuestionJumpNav({ items, activeNumber, onJump, anchorRef
             title={`Question ${item.number}: ${item.label}`}
             onClick={() => onJump(item.number)}
           >
-            {item.number}
+            {item.text || item.number}
           </button>
         ))}
       </div>

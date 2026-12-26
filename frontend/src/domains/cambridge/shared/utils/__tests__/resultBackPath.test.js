@@ -18,8 +18,14 @@ describe("result page Back button for teachers", () => {
     expect(getTeacherResultBackPath({ ...teacher, isGateway: true, submission: { testType } })).toBe(path);
   });
 
-  test("students and Orange keep the default path", () => {
+  test.each([
+    ["ket-listening", "/admin/cambridge-submissions?view=listening"],
+    ["ket-reading", "/admin/cambridge-submissions?view=reading"],
+  ])("Orange %s goes to the matching Orange list", (testType, path) => {
+    expect(getTeacherResultBackPath({ ...teacher, submission: { testType } })).toBe(path);
+  });
+
+  test("students keep the default path", () => {
     expect(getTeacherResultBackPath({ isTeacherView: false, isPrepare: true })).toBeNull();
-    expect(getTeacherResultBackPath({ ...teacher, submission: { testType: "ket-reading" } })).toBeNull();
   });
 });
