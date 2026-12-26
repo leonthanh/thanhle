@@ -1,0 +1,82 @@
+.qjump {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* Trên navbar admin (1200), dưới các menu mở ra (2000+) */
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #cbd5e1;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+  box-sizing: border-box;
+}
+
+.qjump__numbers {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.qjump__number {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 7px;
+  font: 700 13px/1 "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.qjump__number.is-active {
+  outline: 3px solid #1d4ed8;
+  outline-offset: -1px;
+}
+
+.qjump__actions {
+  display: flex;
+  gap: 6px;
+}
+
+.qjump__actions button {
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #334155;
+  font: 700 12px/1 "Segoe UI", Arial, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.qjump__actions button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Câu vừa nhảy tới được viền xanh vài giây */
+.review-jump-target {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+@media (max-width: 700px) {
+  .qjump {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .qjump__numbers {
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+}

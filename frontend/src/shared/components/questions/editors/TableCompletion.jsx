@@ -211,7 +211,7 @@ export default function TableCompletion({
       p.type === "text" ? (
         <React.Fragment key={idx}>{renderTextValue(p.value, `text-${idx}`)}</React.Fragment>
       ) : (
-        <span key={idx} className="blank" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+        <span key={idx} data-qnums={readOnly ? p.q : undefined} className="blank" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
           {renderBlankPrefix ? renderBlankPrefix(p.q) : null}
           <input
             aria-label={`Question ${p.q}`}

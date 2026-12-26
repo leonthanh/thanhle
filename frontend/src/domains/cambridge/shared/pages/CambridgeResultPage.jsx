@@ -12,7 +12,9 @@ import {
   summarizePrepareQuestionResults,
 } from "../../../prepare/prepareQuestionSummary";
 import CambridgeStudentStyleReview from "../components/CambridgeStudentStyleReview";
+import QuestionJumpNav from "../../../../shared/components/QuestionJumpNav";
 import { countNotesCompletionBlanks, shouldIncludeSectionForPart } from "../utils/questionNumbering";
+import getTeacherResultBackPath from "../utils/resultBackPath";
 
 function resolveAsset(url) {
   if (!url) return '';
@@ -275,6 +277,14 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
   const [expandedParts, setExpandedParts] = useState({});
   const [showLegacyDetails, setShowLegacyDetails] = useState(false);
   const lastFetchedTestKeyRef = useRef(null);
+  const [jumpRequest, setJumpRequest] = useState(null);
+  const summaryRef = useRef(null);
+  const jumpToQuestion = (number) => {
+    setJumpRequest((prev) => ({ number: Number(number), id: (prev?.id || 0) + 1 }));
+  };
+  useEffect(() => {
+    if (activeTab !== 'review') setJumpRequest(null);
+  }, [activeTab]);
   const isPrepareResultPage = platform === 'prepare';
   const isFlexiblePrepareReadingWriting =
     isPrepareResultPage && test?.parts?.[0]?.examFormat === 'prepare-reading-writing-v2';
@@ -294,6 +304,12 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
     : isGatewayResult
     ? `/select-test?platform=gateway&tab=${gatewayTab}`
     : '/cambridge';
+  const backPath = getTeacherResultBackPath({
+    isTeacherView: canViewDetailedReview,
+    isPrepare: isPrepareResultPage,
+    isGateway: isGatewaySubmission || isGatewayResultPage,
+    submission,
+  }) || resultHomePath;
   const resultPageTitle = isPrepareResultPage
     ? 'Prepare Test Results'
     : isGatewayResult ? 'Gateway Test Results' : 'Orange Test Results';
@@ -1293,7 +1309,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
         <ResultNavbar />
         <div style={styles.errorContainer}>
           <h2 style={{ margin: 0 }}>{error}</h2>
-          <button onClick={() => navigate(resultHomePath)} style={styles.primaryButton}>
+          <button onClick={() => navigate(backPath)} style={styles.primaryButton}>
             Back
           </button>
         </div>
@@ -1308,7 +1324,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
         <ResultNavbar />
         <div style={styles.errorContainer}>
           <h2 style={{ margin: 0 }}>No result found</h2>
-          <button onClick={() => navigate(resultHomePath)} style={styles.primaryButton}>
+          <button onClick={() => navigate(backPath)} style={styles.primaryButton}>
             Back
           </button>
         </div>
@@ -1324,7 +1340,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
       <div style={styles.header}>
         <div style={styles.headerContent}>
           <button 
-            onClick={() => navigate(resultHomePath)} 
+            onClick={() => navigate(backPath)} 
             style={styles.backButton}
           >
             Back
@@ -1453,7 +1469,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
           <div style={styles.reviewContainer}>
             
             {/* Question Summary */}
-            <div style={styles.questionSummary}>
+            <div style={styles.questionSummary} ref={summaryRef}>
               <h3 style={styles.summaryTitle}>Question Summary</h3>
               <div style={styles.questionGrid}>
                 {mappedQuestionResults.map(({ key, questionNum, result }) => {
@@ -1461,7 +1477,9 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
                   const status = getResultStatus(result);
 
                   return (
-                    <div
+                    <button
+                      type="button"
+                      onClick={() => jumpToQuestion(questionNum)}
                       key={key}
                       style={{
                         ...styles.questionBadge,
@@ -1477,7 +1495,7 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
                       title={status.label}
                     >
                         {label}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -1493,6 +1511,26 @@ const CambridgeResultPage = ({ platform = 'orange' }) => {
               test={test}
               submission={submission}
               isPrepareResultPage={isPrepareResultPage}
+              jumpRequest={jumpRequest}
+              questionNumbers={questionNumberMap}
+            />
+
+            <QuestionJumpNav
+              items={mappedQuestionResults.map(({ questionNum, result }) => {
+                const status = getResultStatus(result);
+                return {
+                  number: questionNum,
+                  text: formatQuestionLabel(questionNum, result?.questionType),
+                  label: status.label,
+                  bg: status.bg,
+                  color: status.text,
+                  // Bài viết chờ chấm không tính là câu sai.
+                  isCorrect: result?.isCorrect === true || status.label === 'Pending Review',
+                };
+              })}
+              activeNumber={jumpRequest?.number ?? null}
+              onJump={jumpToQuestion}
+              anchorRef={summaryRef}
             />
 
             {/* Back to Overview */}
@@ -1886,6 +1924,10 @@ const createStyles = (isDarkMode = false, isCompactLayout = false) => {
       borderRadius: '8px',
       fontWeight: 600,
       fontSize: '14px',
+      border: 'none',
+      padding: 0,
+      cursor: 'pointer',
+      fontFamily: 'inherit',
     },
     legendRow: {
       display: 'flex',

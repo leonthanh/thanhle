@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useLocation, useParams, useNavigate, Link } from "react-router-dom";
 import { apiPath, getStoredUser } from "../../../shared/utils/api";
 import { isAdmin, isTeacher } from "../../../shared/utils/permissions";
@@ -7,6 +7,7 @@ import { summarizeDetailedResults } from "../../../shared/utils/detailedResultSu
 import AdminNavbar from "../../../shared/components/AdminNavbar";
 import ListeningStudentStyleReview from "../components/ListeningStudentStyleReview";
 import LineIcon from "../../../shared/components/LineIcon";
+import QuestionJumpNav from "../../../shared/components/QuestionJumpNav";
 import { getFlowchartBlankEntries } from "../utils/flowchart";
 import {
   getListeningSectionType,
@@ -323,6 +324,9 @@ const styles = {
     fontWeight: 600,
     fontSize: "14px",
     border: "1px solid rgba(148, 163, 184, 0.25)",
+    padding: 0,
+    cursor: "pointer",
+    fontFamily: "inherit",
   },
   legendRow: {
     display: "flex",
@@ -1009,6 +1013,12 @@ const ListeningResults = () => {
   const [collapsedParts, setCollapsedParts] = useState({});
   const [activeTab, setActiveTab] = useState("overview");
   const [showLegacyTable, setShowLegacyTable] = useState(false);
+  const [jumpRequest, setJumpRequest] = useState(null);
+  const summaryRef = useRef(null);
+
+  const jumpToQuestion = (number) => {
+    setJumpRequest((prev) => ({ number: Number(number), id: (prev?.id || 0) + 1 }));
+  };
 
   // Fetch data
   useEffect(() => {
@@ -1298,6 +1308,17 @@ const ListeningResults = () => {
     return { label: "Wrong", bg: legendColors.wrong, text: "#991b1b" };
   };
 
+  const jumpItems = details.map((detail) => {
+    const status = getDetailStatus(detail);
+    return {
+      number: Number(detail.questionNumber),
+      label: status.label,
+      bg: status.bg,
+      color: status.text,
+      isCorrect: Boolean(detail.isCorrect),
+    };
+  });
+
   const retryTestId = test?.id || submission?.testId || id;
   const submittedAt = submission?.submittedAt || submission?.createdAt;
 
@@ -1504,13 +1525,15 @@ const ListeningResults = () => {
       {/* Answer Comparison Table */}
       {canViewDetailedReview && activeTab === "review" && details.length > 0 && (
         <>
-        <div style={styles.questionSummary}>
+        <div style={styles.questionSummary} ref={summaryRef}>
           <h3 style={styles.sectionTitle}>Question-by-question Summary</h3>
           <div style={styles.questionGrid}>
             {details.map((detail, idx) => {
               const status = getDetailStatus(detail);
               return (
-                <div
+                <button
+                  type="button"
+                  onClick={() => jumpToQuestion(detail.questionNumber)}
                   key={`${detail.questionNumber}-${idx}`}
                   style={{
                     ...styles.questionBadge,
@@ -1520,7 +1543,7 @@ const ListeningResults = () => {
                   title={`Question ${detail.questionNumber}: ${status.label}`}
                 >
                   {detail.questionNumber}
-                </div>
+                </button>
               );
             })}
           </div>
@@ -1536,6 +1559,7 @@ const ListeningResults = () => {
             test={test}
             submission={submission}
             details={details}
+            jumpRequest={jumpRequest}
           />
         ) : (
           <div style={styles.reviewPromptCard}>
@@ -1547,6 +1571,13 @@ const ListeningResults = () => {
             </div>
           </div>
         )}
+
+        <QuestionJumpNav
+          items={jumpItems}
+          activeNumber={jumpRequest?.number ?? null}
+          onJump={jumpToQuestion}
+          anchorRef={summaryRef}
+        />
 
         <div style={styles.tableContainer}>
           <div style={styles.subSectionHeader}>

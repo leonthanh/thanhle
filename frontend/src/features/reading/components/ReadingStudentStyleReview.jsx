@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import useJumpToQuestion from "../../../shared/hooks/useJumpToQuestion";
 import DiagramLabelingQuestion from "../../../shared/components/DiagramLabelingQuestion.jsx";
 import InlineIcon from "../../../shared/components/InlineIcon.jsx";
 import {
@@ -474,7 +475,7 @@ function InlineFeedback({ detail, answerValue = "" }) {
 
 function ClozeReviewBlank({ blankNum, answerValue = "", detail }) {
   return (
-    <span className="cloze-review-slot">
+    <span className="cloze-review-slot" data-qnums={blankNum}>
       <span className="cloze-inline-wrapper cloze-review-input-row">
         <span className="cloze-inline-number">{blankNum}</span>
         <input
@@ -488,8 +489,10 @@ function ClozeReviewBlank({ blankNum, answerValue = "", detail }) {
   );
 }
 
-export default function ReadingStudentStyleReview({ test, submission, details }) {
+export default function ReadingStudentStyleReview({ test, submission, details, jumpRequest }) {
   const [collapsedPassages, setCollapsedPassages] = useState({});
+  const rootRef = useRef(null);
+  const passageRangesRef = useRef([]);
 
   const passages = useMemo(() => {
     const raw = safeParseJson(test?.passages);
@@ -523,6 +526,14 @@ export default function ReadingStudentStyleReview({ test, submission, details })
     return map;
   }, [details]);
 
+  useJumpToQuestion({
+    jumpRequest,
+    rootRef,
+    rangesRef: passageRangesRef,
+    collapsed: collapsedPassages,
+    setCollapsed: setCollapsedPassages,
+  });
+
   const renderQuestionFeedback = (number, answerValue = "") => (
     <Feedback detail={detailMap.get(number)} answerValue={answerValue} />
   );
@@ -553,7 +564,12 @@ export default function ReadingStudentStyleReview({ test, submission, details })
     const detail = detailMap.get(startNumber) || detailMap.get(endNumber);
 
     return (
-      <div key={startNumber} className="multi-select-container" style={{ pointerEvents: "none" }}>
+      <div
+        key={startNumber}
+        className="multi-select-container"
+        style={{ pointerEvents: "none" }}
+        data-qnums={Array.from({ length: count }, (_, i) => startNumber + i).join(" ")}
+      >
         <div className="multi-select-header">
           <span className="multi-select-badge">{startNumber}-{endNumber}</span>
           <span className="multi-select-question-text">{question.questionText}</span>
@@ -664,8 +680,16 @@ export default function ReadingStudentStyleReview({ test, submission, details })
       return renderMultipleChoiceMany(question, questionNumber, question.requiredAnswers || 2);
     }
 
+    const firstNumber =
+      isClozeTest || isDiagramLabeling || isMatchingHeadings ? baseQuestionNum : questionNumber;
+    const blockNumbers = Array.from(
+      { length: countQuestionsInSection([question]) },
+      (_, i) => firstNumber + i
+    ).join(" ");
+
     return (
       <div
+        data-qnums={blockNumbers}
         key={key}
         className={`question-item ${hasAnswerValue(extractInlineAnswer(answers, key, detail)) ? "answered" : ""} ${
           isMultiQuestionBlock ? "matching-headings-block" : ""
@@ -839,7 +863,7 @@ export default function ReadingStudentStyleReview({ test, submission, details })
                             parts[idx + 1] = "";
 
                             return (
-                              <div key={`blank-${thisIndex}`} className={`paragraph-match-row ${value ? "answered" : ""}`}>
+                              <div key={`blank-${thisIndex}`} data-qnums={qNum} className={`paragraph-match-row ${value ? "answered" : ""}`}>
                                 <span className="paragraph-question-number">{qNum}</span>
                                 <div className="paragraph-row-inner">
                                   <select className={`heading-select ${value ? "answered" : ""}`} value={value} disabled>
@@ -938,7 +962,7 @@ export default function ReadingStudentStyleReview({ test, submission, details })
                   const currentValues = getMatchingValues(answers, key);
                   const rowNum = questionNumber + idx;
                   return (
-                    <div key={idx} className="matching-row" style={{ alignItems: "center" }}>
+                    <div key={idx} data-qnums={rowNum} className="matching-row" style={{ alignItems: "center" }}>
                       <span className="matching-letter">{String.fromCharCode(65 + idx)}</span>
                       <span className="matching-left">{leftText}</span>
                       <span className="matching-arrow">→</span>
@@ -995,7 +1019,7 @@ export default function ReadingStudentStyleReview({ test, submission, details })
                   const selectedHeading = selectedMap[paragraphId] || "";
                   const actualQuestionNum = baseQuestionNum + pi;
                   return (
-                    <div key={pi} className={`paragraph-match-row ${selectedHeading ? "answered" : ""}`}>
+                    <div key={pi} data-qnums={actualQuestionNum} className={`paragraph-match-row ${selectedHeading ? "answered" : ""}`}>
                       <span className="paragraph-question-number">{actualQuestionNum}</span>
                       <span className="paragraph-label">Paragraph {paragraphId}</span>
                       <select className={`heading-select ${selectedHeading ? "answered" : ""}`} value={selectedHeading} disabled>
@@ -1179,11 +1203,12 @@ export default function ReadingStudentStyleReview({ test, submission, details })
   }
 
   let runningStart = 1;
+  passageRangesRef.current = [];
   const allCollapsed = passages.length > 0 && passages.every((_, index) => Boolean(collapsedPassages[index]));
   const allExpanded = passages.length > 0 && passages.every((_, index) => !collapsedPassages[index]);
 
   return (
-    <div>
+    <div ref={rootRef}>
       <div style={feedbackStyles.reviewIntro}>
         This view recreates the Reading layout students saw during the test so teachers can compare each response against the correct answer in context.
       </div>
@@ -1217,6 +1242,7 @@ export default function ReadingStudentStyleReview({ test, submission, details })
           0
         );
         runningStart += totalQuestionsInPassage;
+        passageRangesRef.current[passageIdx] = [startQuestionNumber, runningStart - 1];
         let currentQuestionNumber = startQuestionNumber;
         const isCollapsed = Boolean(collapsedPassages[passageIdx]);
 
