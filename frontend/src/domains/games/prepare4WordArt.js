@@ -162,6 +162,83 @@ import w160 from "./assets/prepare4-words/wolf.webp";
 import w161 from "./assets/prepare4-words/definitely.webp";
 import w162 from "./assets/prepare4-words/perhaps.webp";
 import w163 from "./assets/prepare4-words/amazed.webp";
+import w164 from "./assets/prepare4-words/confused.webp";
+import w165 from "./assets/prepare4-words/disappointed.webp";
+import w166 from "./assets/prepare4-words/exhausted.webp";
+import w167 from "./assets/prepare4-words/proud.webp";
+import w168 from "./assets/prepare4-words/scared.webp";
+import w169 from "./assets/prepare4-words/stressed.webp";
+import w170 from "./assets/prepare4-words/annoying.webp";
+import w171 from "./assets/prepare4-words/relaxing.webp";
+import w172 from "./assets/prepare4-words/tiring.webp";
+import w173 from "./assets/prepare4-words/animation.webp";
+import w174 from "./assets/prepare4-words/chat-show.webp";
+import w175 from "./assets/prepare4-words/documentary.webp";
+import w176 from "./assets/prepare4-words/reality-show.webp";
+import w177 from "./assets/prepare4-words/science-fiction.webp";
+import w178 from "./assets/prepare4-words/soap-opera.webp";
+import w179 from "./assets/prepare4-words/character.webp";
+import w180 from "./assets/prepare4-words/plot.webp";
+import w181 from "./assets/prepare4-words/soundtrack.webp";
+import w182 from "./assets/prepare4-words/trailer.webp";
+import w183 from "./assets/prepare4-words/delete-a-file.webp";
+import w184 from "./assets/prepare4-words/do-a-search.webp";
+import w185 from "./assets/prepare4-words/have-a-virus.webp";
+import w186 from "./assets/prepare4-words/install-an-app.webp";
+import w187 from "./assets/prepare4-words/share-links.webp";
+import w188 from "./assets/prepare4-words/upload-photos.webp";
+import w189 from "./assets/prepare4-words/shut-down.webp";
+import w190 from "./assets/prepare4-words/switch-on.webp";
+import w191 from "./assets/prepare4-words/switch-off.webp";
+import w192 from "./assets/prepare4-words/turn-down.webp";
+import w193 from "./assets/prepare4-words/turn-up.webp";
+import w194 from "./assets/prepare4-words/add-up.webp";
+import w195 from "./assets/prepare4-words/blow-up.webp";
+import w196 from "./assets/prepare4-words/carry-out.webp";
+import w197 from "./assets/prepare4-words/cut-up.webp";
+import w198 from "./assets/prepare4-words/take-away.webp";
+import w199 from "./assets/prepare4-words/work-out.webp";
+import w200 from "./assets/prepare4-words/cover.webp";
+import w201 from "./assets/prepare4-words/pour.webp";
+import w202 from "./assets/prepare4-words/stir.webp";
+import w203 from "./assets/prepare4-words/wrap.webp";
+import w204 from "./assets/prepare4-words/biography.webp";
+import w205 from "./assets/prepare4-words/director.webp";
+import w206 from "./assets/prepare4-words/gallery.webp";
+import w207 from "./assets/prepare4-words/novel.webp";
+import w208 from "./assets/prepare4-words/painting.webp";
+import w209 from "./assets/prepare4-words/poet.webp";
+import w210 from "./assets/prepare4-words/sculpture.webp";
+import w211 from "./assets/prepare4-words/successful.webp";
+import w212 from "./assets/prepare4-words/architect.webp";
+import w213 from "./assets/prepare4-words/babysitter.webp";
+import w214 from "./assets/prepare4-words/builder.webp";
+import w215 from "./assets/prepare4-words/hairdresser.webp";
+import w216 from "./assets/prepare4-words/pharmacist.webp";
+import w217 from "./assets/prepare4-words/vet.webp";
+import w218 from "./assets/prepare4-words/scientist.webp";
+import w219 from "./assets/prepare4-words/politician.webp";
+import w220 from "./assets/prepare4-words/guitarist.webp";
+import w221 from "./assets/prepare4-words/advert.webp";
+import w222 from "./assets/prepare4-words/brochure.webp";
+import w223 from "./assets/prepare4-words/e-book.webp";
+import w224 from "./assets/prepare4-words/graphic-novel.webp";
+import w225 from "./assets/prepare4-words/notice.webp";
+import w226 from "./assets/prepare4-words/sticker.webp";
+import w227 from "./assets/prepare4-words/say.webp";
+import w228 from "./assets/prepare4-words/speak.webp";
+import w229 from "./assets/prepare4-words/talk.webp";
+import w230 from "./assets/prepare4-words/tell.webp";
+import w231 from "./assets/prepare4-words/cross-your-mind.webp";
+import w232 from "./assets/prepare4-words/have-a-thought.webp";
+import w233 from "./assets/prepare4-words/have-second-thoughts.webp";
+import w234 from "./assets/prepare4-words/make-up-your-mind.webp";
+import w235 from "./assets/prepare4-words/use-your-imagination.webp";
+import w236 from "./assets/prepare4-words/look-at.webp";
+import w237 from "./assets/prepare4-words/illusion.webp";
+import w238 from "./assets/prepare4-words/reliable.webp";
+import w239 from "./assets/prepare4-words/evidence.webp";
+import w240 from "./assets/prepare4-words/believe.webp";
 
 export const PREPARE4_ART = {
   "get married": w1,
@@ -327,4 +404,81 @@ export const PREPARE4_ART = {
   "definitely": w161,
   "perhaps": w162,
   "amazed": w163,
+  "confused": w164,
+  "disappointed": w165,
+  "exhausted": w166,
+  "proud": w167,
+  "scared": w168,
+  "stressed": w169,
+  "annoying": w170,
+  "relaxing": w171,
+  "tiring": w172,
+  "animation": w173,
+  "chat show": w174,
+  "documentary": w175,
+  "reality show": w176,
+  "science fiction": w177,
+  "soap opera": w178,
+  "character": w179,
+  "plot": w180,
+  "soundtrack": w181,
+  "trailer": w182,
+  "delete a file": w183,
+  "do a search": w184,
+  "have a virus": w185,
+  "install an app": w186,
+  "share links": w187,
+  "upload photos": w188,
+  "shut down": w189,
+  "switch on": w190,
+  "switch off": w191,
+  "turn down": w192,
+  "turn up": w193,
+  "add up": w194,
+  "blow up": w195,
+  "carry out": w196,
+  "cut up": w197,
+  "take away": w198,
+  "work out": w199,
+  "cover": w200,
+  "pour": w201,
+  "stir": w202,
+  "wrap": w203,
+  "biography": w204,
+  "director": w205,
+  "gallery": w206,
+  "novel": w207,
+  "painting": w208,
+  "poet": w209,
+  "sculpture": w210,
+  "successful": w211,
+  "architect": w212,
+  "babysitter": w213,
+  "builder": w214,
+  "hairdresser": w215,
+  "pharmacist": w216,
+  "vet": w217,
+  "scientist": w218,
+  "politician": w219,
+  "guitarist": w220,
+  "advert": w221,
+  "brochure": w222,
+  "e-book": w223,
+  "graphic novel": w224,
+  "notice": w225,
+  "sticker": w226,
+  "say": w227,
+  "speak": w228,
+  "talk": w229,
+  "tell": w230,
+  "cross your mind": w231,
+  "have a thought": w232,
+  "have second thoughts": w233,
+  "make up your mind": w234,
+  "use your imagination": w235,
+  "look at": w236,
+  "illusion": w237,
+  "reliable": w238,
+  "evidence": w239,
+  "believe": w240,
 };

@@ -481,9 +481,6 @@
   transition: transform 0.15s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.2s;
   animation: vg-pop 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
 }
-.vocab-spell__tiles .vocab-tile:nth-child(odd) {
-  background: #fef3c7;
-}
 .vocab-tile:hover:not(:disabled) {
   transform: translateY(-4px) rotate(-3deg);
 }
