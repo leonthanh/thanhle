@@ -161,12 +161,11 @@ async function requestClaude({ system, prompt, maxTokens }) {
 
 async function generateWithClaude(prompt, system, language) {
   if (!process.env.ANTHROPIC_API_KEY) {
+    // Shown to teachers in both IX and Cambridge/Orange until the key is bought.
     return buildClaudeFailureResult({
       status: 503,
       message:
-        language === "en"
-          ? "Claude is not configured on the server."
-          : "Claude chưa được cấu hình trên server.",
+        "Chờ sếp duyệt mua API key của Claude. Thầy cô cần dùng AI viết nhận xét, vui lòng báo để đề xuất.",
     });
   }
 
