@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import useJumpToQuestion from '../../../../shared/hooks/useJumpToQuestion';
 import { hostPath } from '../../../../shared/utils/api';
 import {
   computeQuestionStarts,
@@ -1161,9 +1162,28 @@ function hasIntegratedLookReadWriteWriting(part) {
   });
 }
 
-function SectionShell({ title, typeLabel, rangeLabel, headerActions = null, children, gatewayTheme = false, scoreNote = '' }) {
+const numberList = (start, count) => Array.from({ length: count }, (_, i) => start + i).join(' ');
+
+// Mỗi dạng câu hiển thị số câu một kiểu: ưu tiên id="question-N", sau đó ô số "N" hoặc "(N)".
+function findQuestionElement(root, block, number) {
+  // Khối chỉ có đúng một câu thì viền cả câu.
+  if (block.getAttribute('data-qnums') === String(number)) return block;
+
+  const byId = root.querySelector(`[id="question-${number}"]`);
+  if (byId) return byId;
+
+  const labels = [`${number}`, `(${number})`, `${number}.`, `Q${number}`];
+  const badge = Array.from(block.querySelectorAll('span, strong, b, div')).find(
+    (node) => node.childElementCount === 0 && labels.includes(node.textContent.trim())
+  );
+  if (!badge) return null;
+  return badge.parentElement === block ? badge : badge.parentElement;
+}
+
+function SectionShell({ title, typeLabel, rangeLabel, headerActions = null, children, gatewayTheme = false, scoreNote = '', qnums }) {
   return (
     <div
+      data-qnums={qnums}
       style={{
         ...styles.sectionCard,
         ...(gatewayTheme ? { background: 'linear-gradient(180deg, #fbfefb 0%, #f2f9f3 100%)', borderColor: '#cfe6d3' } : {}),
@@ -2295,7 +2315,7 @@ function WritingTaskReview({ sectionType, question, userAnswer, detailedResult, 
   );
 }
 
-export default function CambridgeStudentStyleReview({ test, submission, isPrepareResultPage = false }) {
+export default function CambridgeStudentStyleReview({ test, submission, isPrepareResultPage = false, jumpRequest }) {
   const testType = submission?.testType || test?.testType || '';
   const examType = getExamType(testType);
   const isListeningTest = /listening/i.test(testType);
@@ -2318,6 +2338,24 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
   );
   const listeningStyles = useMemo(() => createListeningStyles(false, examType), [examType]);
   const runtimeResults = useMemo(() => ({ answers: detailedResults }), [detailedResults]);
+  const rootRef = useRef(null);
+  const sectionRangesRef = useRef([]);
+  sectionRangesRef.current = [];
+
+  // Mở part/section đang thu gọn có chứa câu cần đến.
+  const openGroup = (number) => {
+    const group = sectionRangesRef.current.find(({ start, end }) => number >= start && number <= end);
+    if (!group) return false;
+    if (isGatewayReadingWritingReview) {
+      if (expandedSections[group.sectionKey] !== false) return false;
+      setExpandedSections((prev) => ({ ...prev, [group.sectionKey]: true }));
+      return true;
+    }
+    if (expandedParts[group.partIdx] !== false) return false;
+    setExpandedParts((prev) => ({ ...prev, [group.partIdx]: true }));
+    return true;
+  };
+  useJumpToQuestion({ jumpRequest, rootRef, openGroup, findTarget: findQuestionElement });
 
   const setAllPartsExpanded = (expanded) => {
     const next = {};
@@ -2362,6 +2400,7 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
 
   return (
     <div
+      ref={rootRef}
       className={isGatewayListeningTest ? 'cambridge-test-container--gateway-listening' : undefined}
       style={{
         ...styles.wrapper,
@@ -2440,6 +2479,15 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
             return sectionType === 'short-message' || sectionType === 'story-writing';
           });
         const isExpanded = isGatewayReadingWritingReview ? true : expandedParts[partIdx] ?? true;
+
+        visibleSections.forEach((section) => {
+          const secIdx = part.sections.indexOf(section);
+          const start = questionStarts.sectionStart[`${partIdx}-${secIdx}`] || 1;
+          const count = getQuestionCountForSection(section);
+          if (count > 0) {
+            sectionRangesRef.current.push({ start, end: start + count - 1, partIdx, sectionKey: `${partIdx}-${secIdx}` });
+          }
+        });
 
         return (
           <div
@@ -2539,9 +2587,11 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
               ) : null;
 
               let questionCursor = sectionStart;
+              const questionRanges = [];
               const content = (section.questions || []).map((question, qIdx) => {
                 const questionStart = questionCursor;
                 questionCursor += questionCountForQuestion(sectionType, question, testType);
+                questionRanges[qIdx] = numberList(questionStart, questionCursor - questionStart);
 
                   const shouldRestrictToPrimaryStructuredQuestion =
                     sectionType === 'long-text-mc' ||
@@ -3090,6 +3140,7 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
                   rangeLabel={rangeLabel}
                   headerActions={sectionHeaderActions}
                   gatewayTheme={isGatewayListeningTest}
+                  qnums={numberList(sectionStart, questionCount)}
                   scoreNote={isFlexiblePrepareReadingWriting
                     ? section.scoreNote || (
                       sectionType === 'word-bank-adjective-formation'
@@ -3102,7 +3153,11 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
                     <div style={styles.collapsedNote}>
                       This section is collapsed. Select Expand to reopen its questions and answers.
                     </div>
-                  ) : content}
+                  ) : content.map((node, qIdx) => node && (
+                    <div key={node.key} data-qnums={questionRanges[qIdx]} style={{ minWidth: 0 }}>
+                      {node}
+                    </div>
+                  ))}
                 </SectionShell>
               );
             })}
