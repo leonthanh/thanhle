@@ -392,7 +392,7 @@ const MapLabelingQuestion = ({
             const isCorrect = studentAns.toUpperCase() === correctAns?.toUpperCase();
 
             return (
-              <div key={index} style={{ 
+              <div key={index} data-qnums={qNum} style={{ 
                 display: 'flex', 
                 alignItems: 'center',
                 gap: '15px',

@@ -828,7 +828,10 @@ const DiagramLabelingQuestion = ({
     const containsNumberToken = promptParts.includes('[NUMBER]');
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: useCompactAnswerLayout ? '4px' : '6px' }}>
+      <div
+        data-qnums={mode === 'review' ? absoluteQuestionNumber : undefined}
+        style={{ display: 'flex', flexDirection: 'column', gap: useCompactAnswerLayout ? '4px' : '6px' }}
+      >
         {!containsNumberToken && (
           <div
             style={{

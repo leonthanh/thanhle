@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
+import useJumpToQuestion from "../../../shared/hooks/useJumpToQuestion";
 import { hostPath } from "../../../shared/utils/api";
 import { resolveOneDriveImageUrl } from "../../../shared/utils/oneDriveImageUrls";
 import LineIcon from "../../../shared/components/LineIcon.jsx";
@@ -321,8 +322,17 @@ function Feedback({ detail, answerValue = "" }) {
   );
 }
 
-export default function ListeningStudentStyleReview({ test, submission, details }) {
+export default function ListeningStudentStyleReview({ test, submission, details, jumpRequest }) {
   const [collapsedParts, setCollapsedParts] = useState({});
+  const rootRef = useRef(null);
+  const partRangesRef = useRef([]);
+  useJumpToQuestion({
+    jumpRequest,
+    rootRef,
+    rangesRef: partRangesRef,
+    collapsed: collapsedParts,
+    setCollapsed: setCollapsedParts,
+  });
   const styles = useMemo(() => createStyles(false), []);
   const answers = useMemo(() => normalizeAnswerObject(submission?.answers), [submission?.answers]);
   const questions = useMemo(() => (Array.isArray(test?.questions) ? test.questions : []), [test?.questions]);
@@ -473,7 +483,7 @@ export default function ListeningStudentStyleReview({ test, submission, details 
     const detail = detailMap.get(globalNumber);
 
     return (
-      <div key={globalNumber} style={styles.questionItem}>
+      <div key={globalNumber} data-qnums={globalNumber} style={styles.questionItem}>
         <div style={styles.questionHeader}>
           <div style={styles.questionNumber}>{globalNumber}</div>
           <div style={styles.questionText}>{question.questionText}</div>
@@ -548,7 +558,11 @@ export default function ListeningStudentStyleReview({ test, submission, details 
     };
 
     return (
-      <div key={startNumber} style={styles.multiSelectContainer}>
+      <div
+        key={startNumber}
+        data-qnums={Array.from({ length: count }, (_, i) => startNumber + i).join(" ")}
+        style={styles.multiSelectContainer}
+      >
         <div style={styles.multiSelectHeader}>
           <span style={styles.multiSelectBadge}>{startNumber}-{endNumber}</span>
           <span style={styles.multiSelectQuestionText}>{question.questionText}</span>
@@ -587,7 +601,7 @@ export default function ListeningStudentStyleReview({ test, submission, details 
     const detail = detailMap.get(globalNumber);
 
     return (
-      <div key={globalNumber} style={styles.fillQuestionItem}>
+      <div key={globalNumber} data-qnums={globalNumber} style={styles.fillQuestionItem}>
         <span style={styles.fillQuestionNumber}>{globalNumber}</span>
         <div style={{ flex: 1 }}>
           {question.questionText ? <div style={{ marginBottom: "8px", color: styles.questionText.color }}>{question.questionText}</div> : null}
@@ -629,7 +643,7 @@ export default function ListeningStudentStyleReview({ test, submission, details 
               const selectedValue = answers[`q${questionNumber}`];
               const itemText = typeof item === "object" ? item.text || item.label || item : item;
               return (
-                <div key={questionNumber} style={styles.matchingRow}>
+                <div key={questionNumber} data-qnums={questionNumber} style={styles.matchingRow}>
                   <span style={styles.matchingQuestionNum}>{questionNumber}</span>
                   <span style={styles.matchingItemText}>{itemText}</span>
                   <div style={styles.matchingDropdownWrapper}>
@@ -696,7 +710,7 @@ export default function ListeningStudentStyleReview({ test, submission, details 
       const detail = detailMap.get(questionNumber);
 
       return (
-        <span key={`blank-${rowIndex}`} style={styles.formGapWrapper}>
+        <span key={`blank-${rowIndex}`} data-qnums={questionNumber} style={styles.formGapWrapper}>
           <span style={{ ...styles.questionNumber, marginRight: "8px", width: "28px", height: "28px", minWidth: "28px", fontSize: "13px", lineHeight: 1 }}>
             {questionNumber}
           </span>
@@ -887,7 +901,7 @@ export default function ListeningStudentStyleReview({ test, submission, details 
 
               return (
                 <React.Fragment key={`flowchart-review-step-${stepIndex}`}>
-                  <div style={{ width: "100%", padding: "6px 0", lineHeight: 1.85, fontSize: styles.multiSelectQuestionText.fontSize, color: styles.multiSelectQuestionText.color }}>
+                  <div data-qnums={questionNumber ?? undefined} style={{ width: "100%", padding: "6px 0", lineHeight: 1.85, fontSize: styles.multiSelectQuestionText.fontSize, color: styles.multiSelectQuestionText.color }}>
                     <div style={{ lineHeight: 1.85, textAlign: "center", whiteSpace: "normal" }}>
                       <span>{previewBefore}</span>
                       {questionNumber != null && <span style={flowchartBadgeStyle}>{questionNumber}</span>}
@@ -977,7 +991,7 @@ export default function ListeningStudentStyleReview({ test, submission, details 
           const answerValue = answers[`q${questionNumber}`] || "";
 
           return (
-            <span key={key} style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+            <span key={key} data-qnums={questionNumber} style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
               <span style={{ ...styles.questionNumber, width: "28px", height: "28px", minWidth: "28px", fontSize: "13px", lineHeight: 1 }}>
                 {questionNumber}
               </span>
@@ -1071,8 +1085,18 @@ export default function ListeningStudentStyleReview({ test, submission, details 
     const actualQuestionCount = sectionQuestions.reduce((sum, question) => sum + getQuestionCount(question), 0);
     const displayEndNumber = startNumber + actualQuestionCount - 1;
 
+    const sectionSize = Math.max(
+      actualQuestionCount,
+      getSectionQuestionCount(section, sectionQuestions)
+    );
+    const sectionNumbers = Array.from({ length: sectionSize }, (_, i) => startNumber + i).join(" ");
+
     return (
-      <div key={`section-${partIndex}-${sectionIndex}`} style={styles.sectionContainer}>
+      <div
+        key={`section-${partIndex}-${sectionIndex}`}
+        data-qnums={sectionNumbers}
+        style={styles.sectionContainer}
+      >
         <div style={reviewStyles.sectionDivider}></div>
         <div style={{ padding: "18px 22px 0" }}>
           <div style={styles.sectionTitle}>{section.sectionTitle || `Questions ${startNumber}-${displayEndNumber}`}</div>
@@ -1141,8 +1165,10 @@ export default function ListeningStudentStyleReview({ test, submission, details 
     partInstructions.length > 0 &&
     partInstructions.every((_, index) => !collapsedParts[index]);
 
+  partRangesRef.current = [];
+
   return (
-    <div>
+    <div ref={rootRef}>
       <div style={reviewStyles.intro}>
         This view recreates the Listening layout students saw during the test so teachers can replay the audio, inspect each response, and compare answers section by section.
       </div>
@@ -1170,6 +1196,7 @@ export default function ListeningStudentStyleReview({ test, submission, details 
 
       {partInstructions.map((part, partIndex) => {
         const partRange = getPartQuestionRange(partIndex);
+        partRangesRef.current[partIndex] = [partRange.start, partRange.end];
         const audioUrl = Array.isArray(test?.partAudioUrls) ? test.partAudioUrls[partIndex] : null;
         const isCollapsed = Boolean(collapsedParts[partIndex]);
         return (
