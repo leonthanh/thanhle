@@ -704,6 +704,25 @@ const StudentAnnotations = ({
                   />
                 );
               })}
+              <button
+                type="button"
+                className="student-annotation-palette-delete"
+                onClick={() => {
+                  // Ghi chú đã gõ sẽ mất theo, nên hỏi lại trước.
+                  if (
+                    paletteAnnotation.noteText.trim() &&
+                    !window.confirm("Delete this highlight and its note?")
+                  ) {
+                    return;
+                  }
+                  removeAnnotation(paletteAnnotation.id);
+                  setPalette(null);
+                }}
+                aria-label="Remove highlight"
+                title="Remove highlight"
+              >
+                <LineIcon name="trash" size={14} strokeWidth={2.2} />
+              </button>
             </div>
           )}
 

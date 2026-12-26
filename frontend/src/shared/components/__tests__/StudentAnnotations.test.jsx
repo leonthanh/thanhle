@@ -184,5 +184,12 @@ describe("StudentAnnotations", () => {
     );
     const stored = JSON.parse(window.localStorage.getItem("student-annotations:test"));
     expect(stored.annotations[0].color).toBe("green");
+
+    fireEvent.mouseOver(mark());
+    await userEvent.click(screen.getByRole("button", { name: "Remove highlight" }));
+    await waitFor(() => expect(mark()).not.toBeInTheDocument());
+    expect(
+      JSON.parse(window.localStorage.getItem("student-annotations:test")).annotations
+    ).toEqual([]);
   });
 });
