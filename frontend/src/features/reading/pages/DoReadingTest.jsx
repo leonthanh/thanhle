@@ -156,6 +156,8 @@ const DoReadingTest = () => {
   // Refs
   const questionRefs = useRef({});
   const passageRef = useRef(null);
+  const passageHeaderRef = useRef(null);
+  const questionsColumnRef = useRef(null);
   const containerRef = useRef(null);
   const isDragging = useRef(false);
 
@@ -3330,6 +3332,10 @@ const DoReadingTest = () => {
               layoutRef={containerRef}
               storageKey={annotationStorageKey}
               scopeKey={`passage:${currentPartIndex}`}
+              extraRegions={[
+                { ref: passageHeaderRef, scopeKey: `passage-title:${currentPartIndex}` },
+                { ref: questionsColumnRef, scopeKey: `questions:${currentPartIndex}` },
+              ]}
               scopeLabel={currentPassage?.passageTitle || `Passage ${currentPartIndex + 1}`}
               disabled={!started || submitted}
             />
@@ -3430,7 +3436,7 @@ const DoReadingTest = () => {
           className="reading-passage-column"
           style={{ width: `${leftPanelWidth}%` }}
         >
-          <div className="passage-header">
+          <div ref={passageHeaderRef} className="passage-header">
             <div className="passage-part">PASSAGE {currentPartIndex + 1}</div>
             {currentPassage.passageTitle && (
               <h2 className="passage-title">{currentPassage.passageTitle}</h2>
@@ -3500,6 +3506,7 @@ const DoReadingTest = () => {
 
         {/* Right: Questions */}
         <div
+          ref={questionsColumnRef}
           className="reading-questions-column"
           style={{ width: `${100 - leftPanelWidth}%` }}
         >

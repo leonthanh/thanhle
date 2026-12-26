@@ -187,6 +187,7 @@ const DoListeningTest = () => {
   const audioRef = useRef(null);
   const questionRefs = useRef({});
   const listQuestionRef = useRef(null);
+  const partInfoRef = useRef(null);
   const mainContentRef = useRef(null);
   const flowchartDropdownRefs = useRef({});
 
@@ -3007,6 +3008,7 @@ const DoListeningTest = () => {
             layoutRef={mainContentRef}
             storageKey={annotationStorageKey}
             scopeKey={`part:${currentPartIndex}`}
+            extraRegions={[{ ref: partInfoRef, scopeKey: `part-info:${currentPartIndex}` }]}
             scopeLabel={currentPart?.title || `Part ${currentPartIndex + 1}`}
             disabled={!started || submitted}
           />
@@ -3037,7 +3039,7 @@ const DoListeningTest = () => {
       )}
 
       {/* Part Info Box */}
-      <div style={styles.partInfoBox}>
+      <div ref={partInfoRef} style={styles.partInfoBox}>
         <div style={styles.partTitle}>
           {currentPart?.title || `Part ${currentPartIndex + 1}`}
         </div>

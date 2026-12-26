@@ -11,6 +11,10 @@ import LineIcon from "./LineIcon.jsx";
 import "./StudentAnnotations.css";
 
 const STORAGE_VERSION = 1;
+const HIGHLIGHT_COLORS = ["yellow", "green", "blue", "pink", "purple"];
+const MARK_SELECTOR = "mark[data-student-annotation-id]";
+// Đủ để đưa chuột từ chữ đã tô sang bảng màu mà bảng không kịp ẩn.
+const PALETTE_HIDE_DELAY = 300;
 
 const normalizeText = (value) => String(value || "").replace(/\s+/g, " ").trim();
 
@@ -44,6 +48,8 @@ const normalizeAnnotation = (annotation) => {
     noteText: String(annotation?.noteText || ""),
     start,
     end,
+    rawText: String(annotation?.rawText || ""),
+    color: HIGHLIGHT_COLORS.includes(annotation?.color) ? annotation.color : "",
     createdAt: Number(annotation?.createdAt) || Date.now(),
     updatedAt: Number(annotation?.updatedAt) || Date.now(),
   };
@@ -141,6 +147,7 @@ const getSelectionWithinContainer = (container) => {
     start,
     end,
     selectedText,
+    rawText: range.toString(),
     rect: {
       top: effectiveRect.top,
       left: effectiveRect.left,
@@ -205,8 +212,39 @@ const unwrapAppliedHighlights = (container) => {
   });
 };
 
+// Chữ trên đề có thể dịch chuyển (vd. học sinh kéo đáp án vào ô trống phía trước),
+// nên nếu vị trí cũ không còn đúng thì tìm lại đoạn chữ đã tô ở chỗ gần nhất.
+const locateAnnotation = (container, annotation) => {
+  const { start, end, rawText } = annotation;
+  if (!container || !rawText) return { start, end };
+
+  const text = collectTextNodes(container)
+    .map((node) => node.textContent)
+    .join("");
+  if (text.slice(start, end) === rawText) return { start, end };
+
+  let best = -1;
+  for (let at = text.indexOf(rawText); at >= 0; at = text.indexOf(rawText, at + 1)) {
+    if (best < 0 || Math.abs(at - start) < Math.abs(best - start)) best = at;
+  }
+
+  return best < 0 ? null : { start: best, end: best + rawText.length };
+};
+
+// Không chèn <mark> vào những chỗ trình duyệt không cho phép hoặc làm vỡ bố cục.
+const canWrapTextNode = (node) => {
+  const parent = node.parentElement;
+  if (parent.closest("select, option, textarea, svg, style, script")) return false;
+  return !(
+    /^(TABLE|THEAD|TBODY|TR|UL|OL)$/.test(parent.tagName) && !node.textContent.trim()
+  );
+};
+
 const applyAnnotationHighlight = (container, annotation) => {
   if (!container || !annotation) return;
+
+  const position = locateAnnotation(container, annotation);
+  if (!position) return;
 
   const textNodes = collectTextNodes(container);
   let offset = 0;
@@ -217,13 +255,13 @@ const applyAnnotationHighlight = (container, annotation) => {
     const nodeEnd = offset + originalLength;
     offset = nodeEnd;
 
-    if (annotation.end <= nodeStart || annotation.start >= nodeEnd || !originalLength) {
+    if (position.end <= nodeStart || position.start >= nodeEnd || !originalLength) {
       return;
     }
 
-    const startInNode = Math.max(0, annotation.start - nodeStart);
-    const endInNode = Math.min(originalLength, annotation.end - nodeStart);
-    if (endInNode <= startInNode) return;
+    const startInNode = Math.max(0, position.start - nodeStart);
+    const endInNode = Math.min(originalLength, position.end - nodeStart);
+    if (endInNode <= startInNode || !canWrapTextNode(textNode)) return;
 
     let highlightedNode = textNode;
     if (startInNode > 0) {
@@ -235,7 +273,13 @@ const applyAnnotationHighlight = (container, annotation) => {
 
     const mark = document.createElement("mark");
     mark.setAttribute("data-student-annotation-id", annotation.id);
-    mark.className = `student-annotation-highlight${annotation.noteText.trim() ? " student-annotation-highlight--noted" : ""}`;
+    mark.className = [
+      "student-annotation-highlight",
+      annotation.noteText.trim() && "student-annotation-highlight--noted",
+      annotation.color && `student-annotation-highlight--${annotation.color}`,
+    ]
+      .filter(Boolean)
+      .join(" ");
     mark.title = annotation.noteText.trim() || annotation.selectedText;
 
     highlightedNode.parentNode?.insertBefore(mark, highlightedNode);
@@ -251,11 +295,15 @@ const StudentAnnotations = ({
   scopeLabel,
   buttonLabel = "Notes",
   disabled = false,
+  // Vùng khác cũng được ghi chú: [{ ref, scopeKey }]. containerRef là vùng chính.
+  extraRegions = [],
 }) => {
   const [annotations, setAnnotations] = useState(() => readStoredAnnotations(storageKey));
   const [panelOpen, setPanelOpen] = useState(false);
   const [pendingSelection, setPendingSelection] = useState(null);
   const [activeAnnotationId, setActiveAnnotationId] = useState(null);
+  const [palette, setPalette] = useState(null);
+  const paletteTimerRef = useRef(null);
   const textareaRefs = useRef({});
 
   useEffect(() => {
@@ -269,13 +317,21 @@ const StudentAnnotations = ({
     writeStoredAnnotations(storageKey, annotations);
   }, [annotations, storageKey]);
 
-  const currentAnnotations = useMemo(
-    () =>
-      annotations
-        .filter((annotation) => annotation.scopeKey === String(scopeKey))
-        .sort((left, right) => left.start - right.start),
-    [annotations, scopeKey]
-  );
+  const regionsRef = useRef([]);
+  regionsRef.current = [{ ref: containerRef, scopeKey }, ...extraRegions];
+  const regionKeys = regionsRef.current.map((region) => String(region.scopeKey));
+  const regionSignature = regionKeys.join("|");
+
+  const currentAnnotations = useMemo(() => {
+    const keys = regionSignature.split("|");
+    return annotations
+      .filter((annotation) => keys.includes(annotation.scopeKey))
+      .sort(
+        (left, right) =>
+          keys.indexOf(left.scopeKey) - keys.indexOf(right.scopeKey) ||
+          left.start - right.start
+      );
+  }, [annotations, regionSignature]);
 
   const currentAnnotationCount = currentAnnotations.length;
 
@@ -313,13 +369,19 @@ const StudentAnnotations = ({
     (openEditor = false) => {
       if (!pendingSelection) return;
 
-      const normalizedScopeKey = String(scopeKey);
-      const overlap = annotations.find(
-        (annotation) =>
-          annotation.scopeKey === normalizedScopeKey &&
-          Math.max(annotation.start, pendingSelection.start) <
-            Math.min(annotation.end, pendingSelection.end)
-      );
+      const normalizedScopeKey = pendingSelection.scopeKey;
+      const container = regionsRef.current.find(
+        (region) => String(region.scopeKey) === normalizedScopeKey
+      )?.ref?.current;
+      const overlap = annotations.find((annotation) => {
+        if (annotation.scopeKey !== normalizedScopeKey) return false;
+        const position = locateAnnotation(container, annotation);
+        return (
+          position &&
+          Math.max(position.start, pendingSelection.start) <
+            Math.min(position.end, pendingSelection.end)
+        );
+      });
 
       if (overlap) {
         if (openEditor) {
@@ -335,6 +397,7 @@ const StudentAnnotations = ({
         scopeKey: normalizedScopeKey,
         selectedText: pendingSelection.selectedText,
         noteText: "",
+        rawText: pendingSelection.rawText,
         start: pendingSelection.start,
         end: pendingSelection.end,
         createdAt: Date.now(),
@@ -355,7 +418,7 @@ const StudentAnnotations = ({
 
       dismissPendingSelection();
     },
-    [annotations, dismissPendingSelection, pendingSelection, scopeKey]
+    [annotations, dismissPendingSelection, pendingSelection]
   );
 
   const updateAnnotationNote = useCallback((annotationId, noteText) => {
@@ -385,13 +448,96 @@ const StudentAnnotations = ({
     [activeAnnotationId]
   );
 
+  const changeAnnotationColor = useCallback((annotationId, color) => {
+    setAnnotations((previousAnnotations) =>
+      previousAnnotations.map((annotation) =>
+        annotation.id === annotationId
+          ? { ...annotation, color, updatedAt: Date.now() }
+          : annotation
+      )
+    );
+  }, []);
+
+  // Rê chuột (hoặc chạm) vào chữ đã tô thì hiện bảng màu.
+  useEffect(() => {
+    if (disabled) {
+      setPalette(null);
+      return undefined;
+    }
+
+    const cancelHide = () => {
+      window.clearTimeout(paletteTimerRef.current);
+      paletteTimerRef.current = null;
+    };
+
+    const handlePointerOver = (event) => {
+      const target = event.target;
+      if (!target?.closest) return;
+
+      if (target.closest(".student-annotation-palette")) {
+        cancelHide();
+        return;
+      }
+
+      const mark = target.closest(MARK_SELECTOR);
+      if (!mark) {
+        if (!paletteTimerRef.current) {
+          paletteTimerRef.current = window.setTimeout(() => {
+            paletteTimerRef.current = null;
+            setPalette(null);
+          }, PALETTE_HIDE_DELAY);
+        }
+        return;
+      }
+
+      cancelHide();
+      const id = mark.getAttribute("data-student-annotation-id");
+      const rect = mark.getBoundingClientRect();
+
+      // Giữ nguyên vị trí khi vẫn là highlight đó, để bảng màu không nhảy theo chuột.
+      setPalette((current) =>
+        current?.id === id
+          ? current
+          : {
+              id,
+              top: rect.top >= 56 ? rect.top - 44 : rect.bottom + 6,
+              left: clamp(rect.left + rect.width / 2, 100, window.innerWidth - 100),
+            }
+      );
+    };
+
+    const hideNow = () => {
+      cancelHide();
+      setPalette(null);
+    };
+
+    document.addEventListener("mouseover", handlePointerOver);
+    window.addEventListener("scroll", hideNow, true);
+    window.addEventListener("resize", hideNow);
+
+    return () => {
+      cancelHide();
+      document.removeEventListener("mouseover", handlePointerOver);
+      window.removeEventListener("scroll", hideNow, true);
+      window.removeEventListener("resize", hideNow);
+    };
+  }, [disabled]);
+
+  const paletteAnnotation = palette
+    ? currentAnnotations.find((annotation) => annotation.id === palette.id)
+    : null;
+
   const refreshPendingSelection = useCallback(() => {
     if (disabled) return;
 
-    const container = containerRef?.current;
-    if (!container) return;
-
-    const nextSelection = getSelectionWithinContainer(container);
+    let nextSelection = null;
+    for (const region of regionsRef.current) {
+      const found = getSelectionWithinContainer(region.ref?.current);
+      if (found) {
+        nextSelection = { ...found, scopeKey: String(region.scopeKey) };
+        break;
+      }
+    }
     if (!nextSelection) {
       setPendingSelection(null);
       return;
@@ -409,7 +555,7 @@ const StudentAnnotations = ({
       toolbarTop: top,
       toolbarLeft: left,
     });
-  }, [containerRef, disabled]);
+  }, [disabled]);
 
   useEffect(() => {
     if (disabled) return undefined;
@@ -460,16 +606,19 @@ const StudentAnnotations = ({
   }, [containerRef, layoutRef, panelOpen]);
 
   useLayoutEffect(() => {
-    const container = containerRef?.current;
-    if (!container) return undefined;
+    const containers = regionsRef.current
+      .map((region) => ({ key: String(region.scopeKey), node: region.ref?.current }))
+      .filter((region) => region.node);
 
-    unwrapAppliedHighlights(container);
-    currentAnnotations.forEach((annotation) => {
-      applyAnnotationHighlight(container, annotation);
+    containers.forEach(({ key, node }) => {
+      unwrapAppliedHighlights(node);
+      currentAnnotations
+        .filter((annotation) => annotation.scopeKey === key)
+        .forEach((annotation) => applyAnnotationHighlight(node, annotation));
     });
 
     return () => {
-      unwrapAppliedHighlights(container);
+      containers.forEach(({ node }) => unwrapAppliedHighlights(node));
     };
   });
 
@@ -530,6 +679,31 @@ const StudentAnnotations = ({
                 <LineIcon name="edit" size={14} strokeWidth={2.1} />
                 <span>Highlight</span>
               </button>
+            </div>
+          )}
+
+          {paletteAnnotation && !pendingSelection && !disabled && (
+            <div
+              className="student-annotation-palette"
+              style={{ top: `${palette.top}px`, left: `${palette.left}px` }}
+              role="group"
+              aria-label="Highlight colors"
+            >
+              {HIGHLIGHT_COLORS.map((color) => {
+                const selected =
+                  (paletteAnnotation.color ||
+                    (paletteAnnotation.noteText.trim() ? "blue" : "yellow")) === color;
+                return (
+                  <button
+                    key={color}
+                    type="button"
+                    className={`student-annotation-swatch student-annotation-swatch--${color}${selected ? " is-selected" : ""}`}
+                    onClick={() => changeAnnotationColor(paletteAnnotation.id, color)}
+                    aria-label={`${color} highlight`}
+                    aria-pressed={selected}
+                  />
+                );
+              })}
             </div>
           )}
 
