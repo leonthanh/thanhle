@@ -11,7 +11,9 @@ router.use(requireAuth, requireRole("teacher", "admin"));
 const feedbackCache = new Map();
 const inFlightRequests = new Map();
 const SUCCESS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
-const OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
+const DEFAULT_CLAUDE_MODEL = "claude-opus-5-6";
+// Thinking tokens count towards this limit, so keep it well above the reply length.
+const FEEDBACK_MAX_TOKENS = 8000;
 
 function stripHtml(value = "") {
   return String(value)
@@ -46,146 +48,156 @@ function setCachedFeedback(cacheKey, payload, ttlMs) {
   });
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function parseUpstreamError(detailText = "") {
-  try {
-    return JSON.parse(detailText);
-  } catch {
-    return null;
-  }
-}
-
-function isOpenAiQuotaExhausted(result = {}) {
-  if (result?.status !== 429) return false;
-
-  const parsed = parseUpstreamError(result?.detail || "");
-  const code = String(parsed?.error?.code || "").toLowerCase();
-  const type = String(parsed?.error?.type || "").toLowerCase();
-  const message = String(parsed?.error?.message || "").toLowerCase();
-
-  return (
-    code === "insufficient_quota" ||
-    code === "credit_balance_exhausted" ||
-    type === "insufficient_quota" ||
-    message.includes("no credits remaining") ||
-    message.includes("insufficient_quota")
-  );
-}
-
-function isOpenAiScopePermissionError(result = {}) {
-  if (result?.status !== 401 && result?.status !== 403) return false;
-
-  const parsed = parseUpstreamError(result?.detail || "");
-  const message = String(parsed?.error?.message || result?.detail || "").toLowerCase();
-
-  return message.includes("missing scopes") || message.includes("api.responses.write");
-}
-
 function getCacheTtlMsForResult(result = {}) {
   return result?.ok ? SUCCESS_CACHE_TTL_MS : 0;
 }
 
-function buildOpenAiFallbackWarning(openAiResult, language = "vi") {
-  if (!process.env.OPENAI_API_KEY) {
-    return language === "en"
-      ? "OpenAI is not configured on the server."
-      : "OpenAI chưa được cấu hình trên server.";
-  }
-
-  if (isOpenAiScopePermissionError(openAiResult)) {
-    return language === "en"
-      ? "OpenAI key is missing required scope api.responses.write. Update key/project permissions, then retry."
-      : "OpenAI key đang thiếu quyền api.responses.write. Vui lòng cấp quyền cho key/project rồi thử lại.";
-  }
-
-  if (isOpenAiQuotaExhausted(openAiResult)) {
-    return language === "en"
-      ? "OpenAI credit/quota is exhausted."
-      : "OpenAI đang hết credit/quota.";
-  }
-
-  if (openAiResult?.status) {
-    return language === "en"
-      ? `OpenAI is currently unavailable (status ${openAiResult.status}).`
-      : `OpenAI tạm thời chưa sẵn sàng (status ${openAiResult.status}).`;
-  }
-
-  return language === "en"
-    ? "OpenAI is currently unavailable."
-    : "OpenAI tạm thời chưa sẵn sàng.";
+function getClaudeModel() {
+  return process.env.CLAUDE_FEEDBACK_MODEL || DEFAULT_CLAUDE_MODEL;
 }
 
-function buildOpenAiFailureResult(openAiResult, language = "vi") {
-  const message = buildOpenAiFallbackWarning(openAiResult, language);
-  const status = Number(openAiResult?.status || 0);
+let claudeClient = null;
 
-  const normalizedStatus = status
-    ? status
-    : isOpenAiScopePermissionError(openAiResult)
-    ? 403
-    : isOpenAiQuotaExhausted(openAiResult)
-    ? 429
-    : 503;
+function getClaudeClient() {
+  if (!claudeClient) {
+    // Loaded on first use: if the package is missing on the server, only AI feedback fails.
+    const Anthropic = require("@anthropic-ai/sdk");
+    claudeClient = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY,
+      timeout: 90000,
+      maxRetries: 2,
+    });
+  }
+  return claudeClient;
+}
+
+function describeClaudeError(error, language = "vi") {
+  const status = Number(error?.status || 0);
+  const detail = String(error?.message || error);
+  const en = language === "en";
+
+  if (/credit balance|billing/i.test(detail)) {
+    return {
+      status: 429,
+      reason: "quota_exhausted",
+      message: en ? "Claude API credit is exhausted." : "Tài khoản Claude API đã hết credit.",
+      detail,
+    };
+  }
+
+  // 401/403 from Claude must not reach the browser as-is: the app would read it as an expired login.
+  if (status === 401 || status === 403) {
+    return {
+      status: 502,
+      reason: "auth_or_permission_error",
+      message: en
+        ? "The Claude API key is invalid or lacks permission."
+        : "Claude API key không đúng hoặc thiếu quyền.",
+      detail,
+    };
+  }
+
+  if (status === 429) {
+    return {
+      status: 429,
+      reason: "rate_limited",
+      message: en
+        ? "Claude is rate limited. Please try again shortly."
+        : "Claude đang giới hạn lượt gọi. Thử lại sau ít phút.",
+      detail,
+    };
+  }
 
   return {
-    ok: false,
-    status: normalizedStatus,
-    error: message,
-    message,
-    detail: openAiResult?.detail || null,
-    source: "openai",
-    fallback: false,
-    upstreamStatus: openAiResult?.status || null,
-    upstreamDetail: openAiResult?.detail || null,
-    upstreamProvider: process.env.OPENAI_API_KEY ? "openai" : null,
+    status: status >= 500 ? status : 503,
+    reason: "claude_error",
+    message: en
+      ? `Claude is currently unavailable${status ? ` (status ${status})` : ""}.`
+      : `Claude tạm thời chưa sẵn sàng${status ? ` (status ${status})` : ""}.`,
+    detail,
   };
 }
 
-function shouldRetryOpenAI(status, detailText = "") {
-  if (status >= 500) return true;
-  if (status !== 429) return false;
-
-  const parsed = parseUpstreamError(detailText);
-  const code = String(parsed?.error?.code || "").toLowerCase();
-  const type = String(parsed?.error?.type || "").toLowerCase();
-
-  if (
-    code === "insufficient_quota" ||
-    code === "credit_balance_exhausted" ||
-    type === "insufficient_quota"
-  ) {
-    return false;
-  }
-
-  return true;
+function buildClaudeFailureResult(failure) {
+  return {
+    ok: false,
+    status: failure.status,
+    error: failure.message,
+    message: failure.message,
+    detail: failure.detail || null,
+    source: "claude",
+    fallback: false,
+    upstreamStatus: failure.upstreamStatus || null,
+    upstreamDetail: failure.detail || null,
+    upstreamProvider: failure.upstreamStatus ? "claude" : null,
+  };
 }
 
-function extractOpenAiSuggestion(payload = {}) {
-  const directOutputText =
-    typeof payload?.output_text === "string" ? payload.output_text.trim() : "";
-  if (directOutputText) return directOutputText;
+async function requestClaude({ system, prompt, maxTokens }) {
+  const model = getClaudeModel();
+  const request = {
+    model,
+    max_tokens: maxTokens,
+    system,
+    output_config: { effort: "medium" },
+    messages: [{ role: "user", content: prompt }],
+  };
 
-  const outputItems = Array.isArray(payload?.output) ? payload.output : [];
-  const suggestionFromOutput = outputItems
-    .flatMap((item) => (Array.isArray(item?.content) ? item.content : []))
-    .map((item) =>
-      typeof item?.text === "string"
-        ? item.text.trim()
-        : typeof item?.output_text === "string"
-        ? item.output_text.trim()
-        : ""
-    )
-    .filter(Boolean)
+  // If the model declines a request, the API retries it on a fallback model.
+  if (/^claude-(opus-5|sonnet-5-[56]|fable-5)/.test(model)) {
+    request.betas = ["server-side-fallback-2026-07-01"];
+    request.fallbacks = "default";
+  }
+
+  const response = await getClaudeClient().beta.messages.create(request);
+  const text = response.content
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
     .join("\n\n")
     .trim();
 
-  if (suggestionFromOutput) return suggestionFromOutput;
+  return { text, stopReason: response.stop_reason };
+}
 
-  // Backward-safe extraction for chat-completions-like payloads.
-  return String(payload?.choices?.[0]?.message?.content || "").trim();
+async function generateWithClaude(prompt, system, language) {
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return buildClaudeFailureResult({
+      status: 503,
+      message:
+        language === "en"
+          ? "Claude is not configured on the server."
+          : "Claude chưa được cấu hình trên server.",
+    });
+  }
+
+  try {
+    const { text, stopReason } = await requestClaude({
+      system,
+      prompt,
+      maxTokens: FEEDBACK_MAX_TOKENS,
+    });
+
+    // A cut-off or declined reply must not be shown to the teacher as a finished draft.
+    if (stopReason !== "end_turn" || !text) {
+      console.error(`[AI feedback] Claude returned no usable draft (stop_reason: ${stopReason})`);
+      return buildClaudeFailureResult({
+        status: 503,
+        message:
+          language === "en"
+            ? "Claude could not finish this draft. Please try again."
+            : "Claude chưa viết xong nhận xét này. Vui lòng thử lại.",
+        detail: `stop_reason: ${stopReason}`,
+      });
+    }
+
+    return { ok: true, suggestion: text, source: "claude", fallback: false };
+  } catch (error) {
+    console.error("[AI feedback] Claude request failed:", error?.status || "", error?.message || error);
+    return buildClaudeFailureResult({
+      ...describeClaudeError(error, language),
+      upstreamStatus: error?.status || null,
+    });
+  }
 }
 
 function getUpstreamRateLimitSource(result = {}) {
@@ -225,199 +237,55 @@ GỢI Ý CẢI THIỆN
 OVERALL`;
 }
 
-async function callOpenAIWithRetry(prompt) {
-  const retries = [
-    { attempt: 1, delayMs: 0 },
-    { attempt: 2, delayMs: 1200 },
-    { attempt: 3, delayMs: 2500 },
-  ];
-  const model = process.env.OPENAI_FEEDBACK_MODEL || "gpt-5.4-mini";
-
-  let lastFailure = null;
-
-  for (const { attempt, delayMs } of retries) {
-    if (delayMs > 0) {
-      await sleep(delayMs);
-    }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
-
-    try {
-      const response = await fetch(OPENAI_RESPONSES_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model,
-          instructions: "Bạn là giáo viên IELTS Writing chuyên nghiệp.",
-          input: prompt,
-          max_output_tokens: 420,
-          store: false,
-        }),
-        signal: controller.signal,
-      });
-
-      clearTimeout(timeoutId);
-
-      if (response.ok) {
-        const data = await response.json();
-        const suggestion = extractOpenAiSuggestion(data);
-
-        if (!suggestion) {
-          throw new Error("OpenAI returned an empty suggestion");
-        }
-
-        return { ok: true, suggestion };
-      }
-
-      const detailText = await response.text();
-      const retryable = shouldRetryOpenAI(response.status, detailText);
-      lastFailure = {
-        status: response.status,
-        detail: detailText,
-        retryable,
-      };
-
-      console.error(
-        `[AI feedback] OpenAI attempt ${attempt} failed with ${response.status}: ${detailText}`
-      );
-
-      if (!retryable) {
-        break;
-      }
-    } catch (error) {
-      clearTimeout(timeoutId);
-
-      lastFailure = {
-        status: 500,
-        detail: error?.message || String(error),
-        retryable: true,
-      };
-
-      console.error(
-        `[AI feedback] OpenAI attempt ${attempt} threw:`,
-        error?.message || error
-      );
-    }
-  }
-
-  return { ok: false, ...lastFailure };
-}
-
-async function checkOpenAiHealth() {
-  const model = process.env.OPENAI_FEEDBACK_MODEL || "gpt-5.4-mini";
-  const apiKey = process.env.OPENAI_API_KEY;
+async function checkClaudeHealth() {
   const startedAt = Date.now();
 
-  if (!apiKey) {
+  if (!process.env.ANTHROPIC_API_KEY) {
     return {
       ok: false,
       configured: false,
       status: null,
-      reason: "missing_openai_api_key",
-      message: "OPENAI_API_KEY is missing on server.",
+      reason: "missing_anthropic_api_key",
+      message: "ANTHROPIC_API_KEY is missing on server.",
       latencyMs: Date.now() - startedAt,
     };
   }
 
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
-
   try {
-    const response = await fetch(OPENAI_RESPONSES_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        input: "Health check: reply with OK.",
-        max_output_tokens: 24,
-        store: false,
-      }),
-      signal: controller.signal,
+    // A real (tiny) request, so an empty credit balance is detected too.
+    await requestClaude({
+      system: "You are a health check.",
+      prompt: "Reply with OK.",
+      maxTokens: 1024,
     });
-
-    clearTimeout(timeoutId);
-
-    if (response.ok) {
-      const payload = await response.json();
-      const text = extractOpenAiSuggestion(payload);
-      return {
-        ok: true,
-        configured: true,
-        status: response.status,
-        reason: null,
-        message: text || "OK",
-        latencyMs: Date.now() - startedAt,
-      };
-    }
-
-    const detailText = await response.text();
-    const failure = { status: response.status, detail: detailText };
-
-    let reason = "openai_error";
-    if (isOpenAiScopePermissionError(failure)) {
-      reason = "missing_scope_api.responses.write";
-    } else if (isOpenAiQuotaExhausted(failure)) {
-      reason = "quota_exhausted";
-    } else if (response.status === 401 || response.status === 403) {
-      reason = "auth_or_permission_error";
-    }
-
     return {
-      ok: false,
+      ok: true,
       configured: true,
-      status: response.status,
-      reason,
-      message: buildOpenAiFallbackWarning(failure, "en"),
-      detail: detailText.slice(0, 600),
+      status: 200,
+      reason: null,
+      message: "OK",
       latencyMs: Date.now() - startedAt,
     };
   } catch (error) {
-    clearTimeout(timeoutId);
-
-    const isTimeout = error?.name === "AbortError";
+    const failure = describeClaudeError(error, "en");
     return {
       ok: false,
       configured: true,
-      status: isTimeout ? 504 : 500,
-      reason: isTimeout ? "timeout" : "network_error",
-      message: isTimeout
-        ? "OpenAI health check timed out."
-        : "OpenAI health check failed.",
-      detail: error?.message || String(error),
+      status: error?.status || failure.status,
+      reason: failure.reason,
+      message: failure.message,
+      detail: failure.detail.slice(0, 600),
       latencyMs: Date.now() - startedAt,
     };
   }
 }
 
 async function generateFeedback(task1, task2) {
-  const prompt = buildPrompt(task1, task2);
-
-  const hasOpenAi = Boolean(process.env.OPENAI_API_KEY);
-  let openAiResult = null;
-
-  if (!hasOpenAi) {
-    return buildOpenAiFailureResult(null, "vi");
-  }
-
-  openAiResult = await callOpenAIWithRetry(prompt);
-
-  if (openAiResult?.ok) {
-    return {
-      ok: true,
-      suggestion: openAiResult.suggestion,
-      source: "openai",
-      fallback: false,
-    };
-  }
-
-  return buildOpenAiFailureResult(openAiResult, "vi");
+  return generateWithClaude(
+    buildPrompt(task1, task2),
+    "Bạn là giáo viên IELTS Writing chuyên nghiệp.",
+    "vi"
+  );
 }
 
 function normalizeCambridgeResponses(responses = []) {
@@ -495,7 +363,7 @@ async function generateCambridgeFeedback({
       error: "Missing Cambridge open-ended responses.",
       message: "Missing Cambridge open-ended responses.",
       detail: null,
-      source: "openai",
+      source: "claude",
       fallback: false,
       upstreamStatus: null,
       upstreamDetail: null,
@@ -510,29 +378,15 @@ async function generateCambridgeFeedback({
     responses: normalizedResponses,
   });
 
-  const hasOpenAi = Boolean(process.env.OPENAI_API_KEY);
-  let openAiResult = null;
-
-  if (!hasOpenAi) {
-    return buildOpenAiFailureResult(null, "en");
-  }
-
-  openAiResult = await callOpenAIWithRetry(prompt);
-
-  if (openAiResult?.ok) {
-    return {
-      ok: true,
-      suggestion: openAiResult.suggestion,
-      source: "openai",
-      fallback: false,
-    };
-  }
-
-  return buildOpenAiFailureResult(openAiResult, "en");
+  return generateWithClaude(
+    prompt,
+    "You are an experienced Cambridge English teacher. Reply in plain text without Markdown.",
+    "en"
+  );
 }
 
 router.post("/generate-feedback", async (req, res) => {
-  const { task1, task2 } = req.body || {};
+  const { task1, task2, regenerate } = req.body || {};
 
   if (!task1 || !task2) {
     return res.status(400).json({
@@ -541,7 +395,8 @@ router.post("/generate-feedback", async (req, res) => {
   }
 
   const cacheKey = buildCacheKey(task1, task2);
-  const cached = getCachedFeedback(cacheKey);
+  // "regenerate" asks for a new draft, so the stored one is skipped.
+  const cached = regenerate === true ? null : getCachedFeedback(cacheKey);
   if (cached && cached?.ok && cached?.suggestion) {
     return res.json({
       suggestion: cached.suggestion,
@@ -563,10 +418,10 @@ router.post("/generate-feedback", async (req, res) => {
       const sharedResult = await inFlightRequests.get(cacheKey);
       if (!sharedResult?.ok) {
         return res.status(sharedResult?.status || 503).json({
-          error: sharedResult?.error || sharedResult?.message || "OpenAI is unavailable.",
-          message: sharedResult?.message || sharedResult?.error || "OpenAI is unavailable.",
+          error: sharedResult?.error || sharedResult?.message || "Claude is unavailable.",
+          message: sharedResult?.message || sharedResult?.error || "Claude is unavailable.",
           detail: sharedResult?.detail || null,
-          source: sharedResult?.source || "openai",
+          source: sharedResult?.source || "claude",
           fallback: false,
           upstreamStatus: sharedResult?.upstreamStatus || null,
           upstreamDetail: sharedResult?.upstreamDetail || null,
@@ -601,10 +456,10 @@ router.post("/generate-feedback", async (req, res) => {
     const result = await requestPromise;
     if (!result?.ok) {
       return res.status(result?.status || 503).json({
-        error: result?.error || result?.message || "OpenAI is unavailable.",
-        message: result?.message || result?.error || "OpenAI is unavailable.",
+        error: result?.error || result?.message || "Claude is unavailable.",
+        message: result?.message || result?.error || "Claude is unavailable.",
         detail: result?.detail || null,
-        source: result?.source || "openai",
+        source: result?.source || "claude",
         fallback: false,
         upstreamStatus: result?.upstreamStatus || null,
         upstreamDetail: result?.upstreamDetail || null,
@@ -682,10 +537,10 @@ router.post("/generate-cambridge-feedback", async (req, res) => {
       const sharedResult = await inFlightRequests.get(cacheKey);
       if (!sharedResult?.ok) {
         return res.status(sharedResult?.status || 503).json({
-          error: sharedResult?.error || sharedResult?.message || "OpenAI is unavailable.",
-          message: sharedResult?.message || sharedResult?.error || "OpenAI is unavailable.",
+          error: sharedResult?.error || sharedResult?.message || "Claude is unavailable.",
+          message: sharedResult?.message || sharedResult?.error || "Claude is unavailable.",
           detail: sharedResult?.detail || null,
-          source: sharedResult?.source || "openai",
+          source: sharedResult?.source || "claude",
           fallback: false,
           upstreamStatus: sharedResult?.upstreamStatus || null,
           upstreamDetail: sharedResult?.upstreamDetail || null,
@@ -725,10 +580,10 @@ router.post("/generate-cambridge-feedback", async (req, res) => {
     const result = await requestPromise;
     if (!result?.ok) {
       return res.status(result?.status || 503).json({
-        error: result?.error || result?.message || "OpenAI is unavailable.",
-        message: result?.message || result?.error || "OpenAI is unavailable.",
+        error: result?.error || result?.message || "Claude is unavailable.",
+        message: result?.message || result?.error || "Claude is unavailable.",
         detail: result?.detail || null,
-        source: result?.source || "openai",
+        source: result?.source || "claude",
         fallback: false,
         upstreamStatus: result?.upstreamStatus || null,
         upstreamDetail: result?.upstreamDetail || null,
@@ -765,18 +620,14 @@ router.post("/generate-cambridge-feedback", async (req, res) => {
   }
 });
 
-router.get("/health/openai", async (req, res) => {
-  const result = await checkOpenAiHealth();
+router.get("/health/claude", async (req, res) => {
+  const result = await checkClaudeHealth();
 
   return res.json({
-    provider: "openai",
-    model: process.env.OPENAI_FEEDBACK_MODEL || "gpt-5.4-mini",
+    provider: "claude",
+    model: getClaudeModel(),
     timestamp: new Date().toISOString(),
     ...result,
-    hint:
-      result.reason === "missing_scope_api.responses.write"
-        ? "OpenAI dashboard -> API keys -> edit key -> enable Responses API write scope."
-        : null,
   });
 });
 

@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AdminNavbar from "../../../shared/components/AdminNavbar";
 import {
-  AiAppendModeToggle,
   AiFeedbackButton,
   AiFeedbackStatus,
 } from "../../../shared/components/AiFeedbackAssist";
@@ -12,7 +11,6 @@ import {
   clearAiDraftFromStorage,
   getAiRequestErrorMessage,
   loadAiDraftFromStorage,
-  mergeAiSuggestionText,
   saveAiDraftToStorage,
 } from "../../../shared/utils/aiFeedback";
 import AttemptExtensionControls from "../components/AttemptExtensionControls";
@@ -70,10 +68,10 @@ const getSubmissionTimestamp = (submission) => {
   return Number.isFinite(timestamp) ? timestamp : null;
 };
 
-const OPENAI_SOURCE_BADGE_STYLE = {
-  background: "#e0f2fe",
-  border: "1px solid #bae6fd",
-  color: "#075985",
+const CLAUDE_SOURCE_BADGE_STYLE = {
+  background: "#ffedd5",
+  border: "1px solid #fed7aa",
+  color: "#9a3412",
 };
 
 const AdminWritingSubmissions = () => {
@@ -85,7 +83,7 @@ const AdminWritingSubmissions = () => {
   const [bands, setBands] = useState({});
   const [messages, setMessages] = useState({});
   const [aiStatusById, setAiStatusById] = useState({});
-  const [appendModeById, setAppendModeById] = useState({});
+  const [hasAiDraftById, setHasAiDraftById] = useState({});
   const [aiLoading, setAiLoading] = useState({});
   const [sendLoading, setSendLoading] = useState({});
   const [hasSaved, setHasSaved] = useState({});
@@ -105,8 +103,8 @@ const AdminWritingSubmissions = () => {
   const [selectedSubmissionIds, setSelectedSubmissionIds] = useState(new Set());
   const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [activeWorkspaceGroup, setActiveWorkspaceGroup] = useState("ix");
-  const [openAiHealthStatus, setOpenAiHealthStatus] = useState(null);
-  const [openAiHealthLoading, setOpenAiHealthLoading] = useState(false);
+  const [claudeHealthStatus, setClaudeHealthStatus] = useState(null);
+  const [claudeHealthLoading, setClaudeHealthLoading] = useState(false);
 
   let teacher = null;
   try {
@@ -135,7 +133,6 @@ const AdminWritingSubmissions = () => {
         const savedMap = {};
         const feedbackMap = {};
         const bandMap = {};
-        const appendMap = {};
         items.forEach((item) => {
           if (item.feedback && item.feedbackBy) {
             savedMap[item.id] = true;
@@ -162,14 +159,11 @@ const AdminWritingSubmissions = () => {
                 task2: localDraft.bandTask2 != null ? String(localDraft.bandTask2) : "",
               };
             }
-
-            appendMap[item.id] = Boolean(localDraft.appendAiMode);
           }
         });
         setFeedbacks(feedbackMap);
         setBands(bandMap);
         setHasSaved(savedMap);
-        setAppendModeById(appendMap);
       } catch (err) {
         if (err?.name === "AbortError") return;
         console.error("Failed to load writing submissions:", err);
@@ -350,10 +344,9 @@ const AdminWritingSubmissions = () => {
           overrides.bandTask2 ??
           currentBand.task2 ??
           (currentItem?.bandTask2 != null ? String(currentItem.bandTask2) : ""),
-        appendAiMode: overrides.appendAiMode ?? Boolean(appendModeById[submissionId]),
       });
     },
-    [appendModeById, bands, data, feedbacks]
+    [bands, data, feedbacks]
   );
 
   const handleSendFeedback = async (submissionId) => {
@@ -434,19 +427,27 @@ const AdminWritingSubmissions = () => {
     }
   };
 
-  const handleAIComment = async (submission, { regenerate = false } = {}) => {
+  const handleAIComment = async (submission) => {
     const task1 = String(submission?.task1 || "").trim();
     const task2 = String(submission?.task2 || "").trim();
-    const appendMode = Boolean(appendModeById[submission.id]);
+    const regenerate = Boolean(hasAiDraftById[submission.id]);
 
     if (!task1 || !task2) {
       setAiStatusById((prev) => ({
         ...prev,
         [submission.id]: {
           tone: "warning",
-          text: "This submission is missing Task 1 or Task 2 content, so AI cannot draft feedback yet.",
+          text: "Bài này thiếu nội dung Task 1 hoặc Task 2 nên AI chưa viết nháp được.",
         },
       }));
+      return;
+    }
+
+    const currentFeedback = feedbacks[submission.id] ?? submission?.feedback ?? "";
+    if (
+      String(currentFeedback).trim() &&
+      !window.confirm("Thay nội dung đang có trong ô nhận xét bằng bản nháp của AI?")
+    ) {
       return;
     }
 
@@ -455,13 +456,7 @@ const AdminWritingSubmissions = () => {
       ...prev,
       [submission.id]: {
         tone: "info",
-        text: regenerate
-          ? appendMode
-            ? "Regenerating AI feedback and appending to current notes..."
-            : "Regenerating AI feedback..."
-          : appendMode
-          ? "Generating AI feedback and appending to current notes..."
-          : "Generating AI feedback...",
+        text: regenerate ? "AI đang viết lại nhận xét..." : "AI đang viết nháp nhận xét...",
       },
     }));
 
@@ -472,6 +467,7 @@ const AdminWritingSubmissions = () => {
         body: JSON.stringify({
           task1,
           task2,
+          regenerate,
         }),
       });
 
@@ -481,28 +477,20 @@ const AdminWritingSubmissions = () => {
       }
 
       if (aiData.suggestion) {
-        const currentFeedback = feedbacks[submission.id] ?? submission?.feedback ?? "";
-        const nextFeedback = mergeAiSuggestionText(
-          currentFeedback,
-          aiData.suggestion,
-          appendMode
-        );
-
         setFeedbacks((prev) => ({
           ...prev,
-          [submission.id]: nextFeedback,
+          [submission.id]: aiData.suggestion,
         }));
-        persistDraftForSubmission(submission.id, { feedback: nextFeedback });
-
-        const nextStatus = buildAiFeedbackStatus(aiData);
+        persistDraftForSubmission(submission.id, { feedback: aiData.suggestion });
+        setHasAiDraftById((prev) => ({ ...prev, [submission.id]: true }));
 
         setAiStatusById((prev) => ({
           ...prev,
           [submission.id]: {
-            ...nextStatus,
-            text: appendMode
-              ? `${nextStatus.text} The new draft was appended below your current notes.`
-              : nextStatus.text,
+            ...buildAiFeedbackStatus(aiData),
+            text: aiData.cached
+              ? "Đã lấy lại bản nháp tạo trước đó. Bấm \"AI viết lại\" nếu muốn bản mới."
+              : "Đã viết xong bản nháp.",
           },
         }));
       } else {
@@ -522,17 +510,17 @@ const AdminWritingSubmissions = () => {
     }
   };
 
-  const handleOpenAiHealthCheck = async () => {
-    setOpenAiHealthLoading(true);
-    setOpenAiHealthStatus({
+  const handleClaudeHealthCheck = async () => {
+    setClaudeHealthLoading(true);
+    setClaudeHealthStatus({
       tone: "info",
-      text: "Checking OpenAI availability...",
-      sourceLabel: "OpenAI",
-      sourceStyle: OPENAI_SOURCE_BADGE_STYLE,
+      text: "Checking Claude availability...",
+      sourceLabel: "Claude",
+      sourceStyle: CLAUDE_SOURCE_BADGE_STYLE,
     });
 
     try {
-      const response = await authFetch(apiPath("ai/health/openai"));
+      const response = await authFetch(apiPath("ai/health/claude"));
       const payload = await response.json().catch(() => ({}));
 
       if (!response.ok) {
@@ -544,36 +532,36 @@ const AdminWritingSubmissions = () => {
         ? `${Math.max(0, Math.round(latencyMs))}ms`
         : null;
       const statusLabel = payload?.status ? `HTTP ${payload.status}` : "no status";
-      const modelLabel = String(payload?.model || "gpt-5.4-mini");
+      const modelLabel = String(payload?.model || "claude-opus-5-6");
 
       if (payload?.ok) {
-        setOpenAiHealthStatus({
+        setClaudeHealthStatus({
           tone: "success",
-          text: `OpenAI is ready (${statusLabel}${latencyLabel ? `, ${latencyLabel}` : ""}). Model: ${modelLabel}.`,
-          sourceLabel: "OpenAI",
-          sourceStyle: OPENAI_SOURCE_BADGE_STYLE,
+          text: `Claude is ready (${statusLabel}${latencyLabel ? `, ${latencyLabel}` : ""}). Model: ${modelLabel}.`,
+          sourceLabel: "Claude",
+          sourceStyle: CLAUDE_SOURCE_BADGE_STYLE,
         });
         return;
       }
 
-      const reason = String(payload?.reason || "openai_error");
-      const detail = String(payload?.message || payload?.detail || "OpenAI health check failed.");
+      const reason = String(payload?.reason || "claude_error");
+      const detail = String(payload?.message || payload?.detail || "Claude health check failed.");
 
-      setOpenAiHealthStatus({
+      setClaudeHealthStatus({
         tone: reason.includes("scope") ? "warning" : "error",
         text: `${detail}${payload?.hint ? ` ${payload.hint}` : ""}`,
-        sourceLabel: "OpenAI",
-        sourceStyle: OPENAI_SOURCE_BADGE_STYLE,
+        sourceLabel: "Claude",
+        sourceStyle: CLAUDE_SOURCE_BADGE_STYLE,
       });
     } catch (error) {
-      setOpenAiHealthStatus({
+      setClaudeHealthStatus({
         tone: "error",
-        text: error?.message || "Could not run OpenAI health check.",
-        sourceLabel: "OpenAI",
-        sourceStyle: OPENAI_SOURCE_BADGE_STYLE,
+        text: error?.message || "Could not run Claude health check.",
+        sourceLabel: "Claude",
+        sourceStyle: CLAUDE_SOURCE_BADGE_STYLE,
       });
     } finally {
-      setOpenAiHealthLoading(false);
+      setClaudeHealthLoading(false);
     }
   };
 
@@ -922,34 +910,36 @@ const AdminWritingSubmissions = () => {
             )}
           />
 
-          <div
-            style={{
-              marginBottom: 12,
-              display: "flex",
-              alignItems: "flex-start",
-              gap: 10,
-              flexWrap: "wrap",
-            }}
-          >
-            <AiFeedbackButton
-              onClick={handleOpenAiHealthCheck}
-              loading={openAiHealthLoading}
-              disabled={false}
-              idleLabel="Check OpenAI"
-              loadingLabel="Checking..."
-              backgroundColor="#0f766e"
+          {canDeleteSubmissions && (
+            <div
               style={{
-                minWidth: 148,
-                flex: "0 0 auto",
+                marginBottom: 12,
+                display: "flex",
+                alignItems: "flex-start",
+                gap: 10,
+                flexWrap: "wrap",
               }}
-            />
-            <div style={{ flex: "1 1 320px", minWidth: 280 }}>
-              <AiFeedbackStatus
-                status={openAiHealthStatus}
-                style={{ marginTop: 0, marginBottom: 0 }}
+            >
+              <AiFeedbackButton
+                onClick={handleClaudeHealthCheck}
+                loading={claudeHealthLoading}
+                disabled={false}
+                idleLabel="Check Claude"
+                loadingLabel="Checking..."
+                backgroundColor="#0f766e"
+                style={{
+                  minWidth: 148,
+                  flex: "0 0 auto",
+                }}
               />
+              <div style={{ flex: "1 1 320px", minWidth: 280 }}>
+                <AiFeedbackStatus
+                  status={claudeHealthStatus}
+                  style={{ marginTop: 0, marginBottom: 0 }}
+                />
+              </div>
             </div>
-          </div>
+          )}
 
           {canDeleteSubmissions && (
             <>
@@ -1329,6 +1319,7 @@ const AdminWritingSubmissions = () => {
                     }}
                     value={feedbacks[item.id] ?? item.feedback ?? ""}
                     disabled={isDraft}
+                    readOnly={Boolean(aiLoading[item.id])}
                     onChange={(e) => {
                       const nextFeedback = e.target.value;
                       setFeedbacks((prev) => ({ ...prev, [item.id]: nextFeedback }));
@@ -1375,23 +1366,18 @@ const AdminWritingSubmissions = () => {
                         : "Send Feedback"}
                     </button>
                     <AiFeedbackButton
-                      onClick={() => handleAIComment(item, { regenerate: false })}
+                      onClick={() => handleAIComment(item)}
                       loading={Boolean(aiLoading[item.id])}
                       disabled={isDraft || Boolean(sendLoading[item.id])}
-                      idleLabel={isDraft ? "Wait for student submission" : "Generate AI Draft"}
-                      loadingLabel="Generating..."
+                      idleLabel={
+                        isDraft
+                          ? "Wait for student submission"
+                          : hasAiDraftById[item.id]
+                          ? "AI viết lại"
+                          : "AI viết nháp nhận xét"
+                      }
+                      loadingLabel="AI đang viết..."
                       backgroundColor="#ee0033"
-                      style={{
-                        flex: 1,
-                      }}
-                    />
-                    <AiFeedbackButton
-                      onClick={() => handleAIComment(item, { regenerate: true })}
-                      loading={Boolean(aiLoading[item.id])}
-                      disabled={isDraft || Boolean(sendLoading[item.id])}
-                      idleLabel={isDraft ? "Wait for student submission" : "Regenerate"}
-                      loadingLabel="Regenerating..."
-                      backgroundColor="#0d9488"
                       style={{
                         flex: 1,
                       }}
@@ -1420,15 +1406,9 @@ const AdminWritingSubmissions = () => {
                       </button>
                     )}
                   </div>
-                  <AiAppendModeToggle
-                    checked={Boolean(appendModeById[item.id])}
-                    disabled={isDraft || Boolean(sendLoading[item.id]) || Boolean(aiLoading[item.id])}
-                    onChange={(checked) => {
-                      setAppendModeById((prev) => ({ ...prev, [item.id]: checked }));
-                      persistDraftForSubmission(item.id, { appendAiMode: checked });
-                    }}
-                    style={{ marginTop: 6 }}
-                  />
+                  <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "#64748b" }}>
+                    Bản nháp của AI, giáo viên đọc và sửa trước khi gửi.
+                  </p>
                   {messages[item.id] && (
                     <p
                       style={{

@@ -66,6 +66,15 @@ const AI_STATUS_STYLES = {
 };
 
 const AI_SOURCE_META = {
+  claude: {
+    sourceKey: "claude",
+    sourceLabel: "Claude",
+    sourceStyle: {
+      background: "#ffedd5",
+      border: "1px solid #fed7aa",
+      color: "#9a3412",
+    },
+  },
   openai: {
     sourceKey: "openai",
     sourceLabel: "OpenAI",
@@ -105,9 +114,9 @@ function getAiSourceMeta(payload = {}) {
     ? "gemini"
     : normalizedSource === "openai"
     ? "openai"
-    : "openai";
+    : "claude";
 
-  return AI_SOURCE_META[sourceKey] || AI_SOURCE_META.openai;
+  return AI_SOURCE_META[sourceKey] || AI_SOURCE_META.claude;
 }
 
 function withAiSourceMeta(payload, status) {
