@@ -74,6 +74,15 @@ const getCambridgeSubmissionTabs = (platformFilter) => [
   },
 ];
 
+const ORANGE_LEVEL_OPTIONS = [
+  { key: 'all', label: 'All' },
+  { key: 'ket', label: 'KET' },
+  { key: 'pet', label: 'PET' },
+  { key: 'flyers', label: 'Flyers' },
+  { key: 'movers', label: 'Movers' },
+  { key: 'starters', label: 'Starters' },
+];
+
 const normalizeSubmissionView = (value) => {
   const normalized = String(value || "all").trim().toLowerCase();
   return ["all", "listening", "reading"].includes(normalized)
@@ -267,6 +276,12 @@ const CambridgeSubmissionsPage = ({
   const [activeTab, setActiveTab] = useState(() =>
     normalizeSubmissionView(searchParams.get('view'))
   ); // all, listening, reading
+  // Lọc theo level chỉ có ở Orange; lưu trên URL để Back từ trang kết quả còn giữ.
+  const levelParam = String(searchParams.get('level') || '').toLowerCase();
+  const activeLevel =
+    resolvedPlatformFilter === 'orange' && ORANGE_LEVEL_OPTIONS.some((item) => item.key === levelParam)
+      ? levelParam
+      : 'all';
   const [activeWorkspaceGroup, setActiveWorkspaceGroup] = useState(
     resolvedPlatformFilter === 'general'
       ? 'general'
@@ -362,6 +377,16 @@ const CambridgeSubmissionsPage = ({
     [searchParams, setSearchParams]
   );
 
+  const handleSelectLevel = (nextLevel) => {
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextLevel === 'all') {
+      nextParams.delete('level');
+    } else {
+      nextParams.set('level', nextLevel);
+    }
+    setSearchParams(nextParams, { replace: true });
+  };
+
   useEffect(() => {
     const viewFromUrl = normalizeSubmissionView(searchParams.get('view'));
     setActiveTab((prev) => (prev === viewFromUrl ? prev : viewFromUrl));
@@ -382,7 +407,10 @@ const CambridgeSubmissionsPage = ({
         } else if (activeTab === 'reading') {
           url += '&testType=reading';
         }
-        
+        if (activeLevel !== 'all') {
+          url += `&level=${activeLevel}`;
+        }
+
         if (filters.classCode) {
           url += `&classCode=${encodeURIComponent(filters.classCode)}`;
         }
@@ -432,6 +460,7 @@ const CambridgeSubmissionsPage = ({
 
     fetchSubmissions();
   }, [
+    activeLevel,
     activeTab,
     filters.classCode,
     filters.reviewedBy,
@@ -454,6 +483,7 @@ const CambridgeSubmissionsPage = ({
       prev.page === 1 ? prev : { ...prev, page: 1 }
     );
   }, [
+    activeLevel,
     activeTab,
     filters.classCode,
     filters.reviewedBy,
@@ -1560,6 +1590,44 @@ const CambridgeSubmissionsPage = ({
                 <AdminSidebarNavList items={workspaceGroupLinks} ariaLabel="Review workspace groups" />
               </AdminSidebarPanel>
 
+              {resolvedPlatformFilter === 'orange' && activeWorkspaceGroup !== 'ix' && (
+                <AdminSidebarPanel
+                  eyebrow="Filter"
+                  title="Level"
+                  meta={ORANGE_LEVEL_OPTIONS.find((item) => item.key === activeLevel)?.label}
+                >
+                  <div
+                    role="group"
+                    aria-label="Orange level"
+                    style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}
+                  >
+                    {ORANGE_LEVEL_OPTIONS.map((item) => {
+                      const active = item.key === activeLevel;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => handleSelectLevel(item.key)}
+                          style={{
+                            padding: '9px 4px',
+                            borderRadius: 10,
+                            border: `1px solid ${active ? '#d45512' : '#fed7aa'}`,
+                            background: active ? 'linear-gradient(135deg, #d45512 0%, #fb923c 100%)' : '#fff7ed',
+                            color: active ? '#ffffff' : '#c2410c',
+                            fontWeight: 700,
+                            fontSize: 13,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </AdminSidebarPanel>
+              )}
+
               <AdminSidebarPanel eyebrow="View" title="Submission type" meta={submissionViewMeta}>
                 <AdminSidebarNavList items={submissionViewLinks} ariaLabel={submissionViewAriaLabel} />
               </AdminSidebarPanel>
@@ -1619,6 +1687,11 @@ const CambridgeSubmissionsPage = ({
                   : resolvedPlatformFilter === 'general'
                   ? 'general'
                   : 'cambridge'
+              }
+              countQuery={
+                resolvedPlatformFilter === 'orange'
+                  ? `&platform=orange${activeLevel === 'all' ? '' : `&level=${activeLevel}`}`
+                  : ''
               }
               onSelect={handleSelectSubmissionView}
             />

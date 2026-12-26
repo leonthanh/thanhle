@@ -88,6 +88,21 @@ const buildSubmissionTypeFilter = (testType) => {
   return { testType: normalized };
 };
 
+const ORANGE_LEVELS = ['ket', 'pet', 'flyers', 'movers', 'starters'];
+
+// testType của một level: "ket", "ket-reading", "ket-listening"...
+const buildSubmissionLevelFilter = (level) => {
+  const normalized = String(level || '').trim().toLowerCase();
+  if (!ORANGE_LEVELS.includes(normalized)) return null;
+
+  return {
+    [Op.or]: [
+      { testType: normalized },
+      { testType: { [Op.like]: `${normalized}-%` } },
+    ],
+  };
+};
+
 const buildSubmissionPlatformFilter = (platform) => {
   const normalized = String(platform || '').trim().toLowerCase();
 
@@ -458,6 +473,11 @@ const listCambridgeSubmissions = async ({
   const platformFilter = buildSubmissionPlatformFilter(platform || queryPlatform);
   if (platformFilter) {
     andConditions.push(platformFilter);
+  }
+
+  const levelFilter = buildSubmissionLevelFilter(query.level);
+  if (levelFilter) {
+    andConditions.push(levelFilter);
   }
 
   pushContainsFilter('classCode', classCode);
