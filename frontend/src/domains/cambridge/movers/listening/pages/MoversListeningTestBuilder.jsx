@@ -19,6 +19,7 @@ import LineIcon from "../../../../../shared/components/LineIcon.jsx";
 import "./MoversListeningTestBuilder.css";
 import { normalizeAudioReference, normalizeListeningPartsAudio } from "../../../../../shared/utils/audioUrls";
 import resolveAuthUserDisplayName, { readStoredAuthUser } from '../../../../../shared/utils/authUserDisplayName';
+import { getOrangeSelectTestPathForTestType } from "../../../config/navigation";
 import {
   inputStyle,
   labelStyle,
@@ -511,7 +512,7 @@ const MoversListeningTestBuilder = ({ editId = null, initialData = null }) => {
           ? `Đề thi "${title}" đã được cập nhật!`
           : `Đề thi "${title}" đã được tạo thành công!`,
       });
-      setTimeout(() => navigate("/select-test"), 1500);
+      setTimeout(() => navigate(getOrangeSelectTestPathForTestType(payload.testType)), 1500);
     } catch (err) {
       setMessage({ type: "error", text: err.message });
     } finally {
