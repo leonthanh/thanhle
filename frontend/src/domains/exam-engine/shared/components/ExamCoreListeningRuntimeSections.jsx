@@ -602,6 +602,7 @@ export function ImageTickSlideSection({
   activeQuestion,
   onSlideChange,
   imageFit = 'cover',
+  large = false,
 }) {
   const hasExample = !!(exampleItem && exampleItem.questionText);
   const [slide, setSlide] = useState(0);
@@ -630,7 +631,7 @@ export function ImageTickSlideSection({
     const imageOptions = Array.isArray(question.imageOptions) ? question.imageOptions : [{}, {}, {}];
 
     return (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px', marginTop: '16px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: large ? 'clamp(14px, 3vw, 36px)' : '14px', marginTop: '16px' }}>
         {['A', 'B', 'C'].map((letter, idx) => {
           const option = imageOptions[idx] || {};
           const isSelected = userAnswer === letter;
@@ -662,7 +663,7 @@ export function ImageTickSlideSection({
                 className={`it-img-box${isSelected && !isExample ? ' it-selected' : ''}`}
                 style={{
                   width: '100%',
-                  aspectRatio: '1 / 1',
+                  aspectRatio: large ? '4 / 3' : '1 / 1',
                   border: `3px solid ${boxBorder}`,
                   borderRadius: '14px',
                   overflow: 'hidden',
@@ -688,9 +689,9 @@ export function ImageTickSlideSection({
               <span
                 style={{
                   fontWeight: 900,
-                  fontSize: '15px',
-                  width: '28px',
-                  height: '28px',
+                  fontSize: large ? '19px' : '15px',
+                  width: large ? '36px' : '28px',
+                  height: large ? '36px' : '28px',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -704,8 +705,8 @@ export function ImageTickSlideSection({
               </span>
               <div
                 style={{
-                  width: '28px',
-                  height: '28px',
+                  width: large ? '36px' : '28px',
+                  height: large ? '36px' : '28px',
                   borderRadius: '6px',
                   border: `2.5px solid ${checkBorder}`,
                   background: checkBg,
@@ -750,6 +751,7 @@ export function ImageTickSlideSection({
           <div
             key={`sentinel-${idx}`}
             id={`question-${sectionStartNum + idx}`}
+            data-slide-sentinel="true"
             ref={(element) => {
               questionRefs.current[key] = element;
             }}
@@ -760,7 +762,7 @@ export function ImageTickSlideSection({
         );
       })}
 
-      <div style={{ maxWidth: '680px', margin: '0 auto', width: '100%' }}>
+      <div style={{ maxWidth: large ? '1080px' : '680px', margin: '0 auto', width: '100%' }}>
         {hasExample && slide === 0 ? (
           <div
             style={{
@@ -822,9 +824,9 @@ export function ImageTickSlideSection({
                 boxShadow: `0 3px 8px ${submitted ? (isCorrect ? '#22c55e55' : '#ef444455') : accent + '55'}`,
               }}
             >
-              {submitted ? <InlineIcon name={isCorrect ? 'correct' : 'wrong'} size={16} style={{ color: '#fff' }} /> : sectionStartNum + questionIndex}
+              {sectionStartNum + questionIndex}
             </span>
-            <span style={{ fontWeight: 700, fontSize: '15px', color: isDarkMode ? '#e2e8f0' : '#0f172a', flex: 1 }}>
+            <span style={{ fontWeight: 700, fontSize: large ? '19px' : '15px', color: isDarkMode ? '#e2e8f0' : '#0f172a', flex: 1 }}>
               {question?.questionText || ''}
             </span>
             {submitted && !isCorrect ? (

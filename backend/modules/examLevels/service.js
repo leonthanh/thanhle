@@ -629,8 +629,20 @@ const listSubmissions = async ({ code, skill, status, includeActive = false }) =
   const includeActiveSubmissions = ["1", "true", "yes"].includes(
     String(includeActive).toLowerCase()
   );
+  // Submissions do not store the teacher, so take it from the test for filtering.
+  const withTeacherName = async (rows) => {
+    const testIds = [...new Set(rows.map((row) => row.testId).filter(Boolean))];
+    if (!testIds.length) return rows;
+    const tests = await ExamLevelTest.findAll({
+      where: { id: testIds },
+      attributes: ["id", "teacherName"],
+    });
+    const teacherByTestId = new Map(tests.map((test) => [test.id, test.teacherName]));
+    return rows.map((row) => ({ ...row, teacherName: teacherByTestId.get(row.testId) || "" }));
+  };
+
   if (!includeActiveSubmissions) {
-    return submissions.map(toSubmissionSummary);
+    return withTeacherName(submissions.map(toSubmissionSummary));
   }
 
   const activeSubmissions = ["reviewed", "archived"].includes(status)
@@ -647,7 +659,7 @@ const listSubmissions = async ({ code, skill, status, includeActive = false }) =
         attributes: { exclude: ["answers", "detailedResults", "progressMeta"] },
       });
 
-  return [...submissions, ...activeSubmissions]
+  return withTeacherName([...submissions, ...activeSubmissions]
     .sort((left, right) => {
       const getTimestamp = (submission) => new Date(
         submission.lastSavedAt
@@ -659,7 +671,7 @@ const listSubmissions = async ({ code, skill, status, includeActive = false }) =
       return getTimestamp(right) - getTimestamp(left);
     })
     .slice(0, 500)
-    .map(toSubmissionSummary);
+    .map(toSubmissionSummary));
 };
 
 const extendSubmissionTime = async ({ code, submissionId, extraMinutes }) => {

@@ -2320,6 +2320,10 @@ body.dark-mode .cambridge-question-wrapper > div > div > div[style*="background"
   vertical-align: middle;
 }
 
+.prepare-review .cambridge-question-number {
+  background: #c2410c;
+}
+
 .cambridge-test-container--prepare .prepare-question-number-badge {
   background: #c2410c;
 }

@@ -2016,6 +2016,8 @@ const ExamCoreListeningRuntimePage = ({
       onSlideChange={(qi) => setActiveQuestion(`${currentPartIndex}-${secIdx}-${qi}`)}
       // Prepare papers use wide pictures, so show them whole instead of cropping.
       imageFit={isPrepareListening ? 'contain' : 'cover'}
+      // Older Prepare students get a wider layout; Movers keeps the compact one.
+      large={isPrepareListening}
     />
   );
 
