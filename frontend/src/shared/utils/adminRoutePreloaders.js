@@ -30,7 +30,6 @@ const adminRoutePreloaders = {
   "/admin/teacher-permissions": () => import("../../features/admin/pages/TeacherPermissionsPage"),
   "/admin/shadowing": () => import("../../domains/shadowing/ShadowingPage"),
   "/admin/users": () => import("../../features/admin/pages/AdminUserManagement"),
-  "/admin/progress-reports": () => import("../../features/admin/pages/ProgressReportsPage"),
 };
 
 export const preloadAdminRoute = (path) => {

@@ -10,18 +10,6 @@ import { useDisplaySettings } from "../contexts/DisplaySettingsContext";
 import "./AdminNavbar.css";
 
 const COMPACT_NAVBAR_BREAKPOINT = 900;
-const PROGRESS_REPORT_OPTIONS = [
-  {
-    id: "general",
-    label: "Star Edu",
-    to: "/admin/progress-reports?report=general",
-  },
-  {
-    id: "ielts",
-    label: "IELTS",
-    to: "/admin/progress-reports?report=ielts",
-  },
-];
 
 const NavIcon = ({ name }) => {
   const sharedProps = {
@@ -370,7 +358,7 @@ const AdminNavbar = () => {
   const [seenNotificationKeysById, setSeenNotificationKeysById] = useState({});
   const [expandedNotificationGroups, setExpandedNotificationGroups] = useState({});
   const [adminDropdownVisible, setAdminDropdownVisible] = useState(false);
-  const [progressReportsDropdownVisible, setProgressReportsDropdownVisible] =
+  const [reportsDropdownVisible, setReportsDropdownVisible] =
     useState(false);
   const [isCompactMenu, setIsCompactMenu] = useState(
     typeof window !== "undefined" ? window.innerWidth <= COMPACT_NAVBAR_BREAKPOINT : false
@@ -397,8 +385,8 @@ const AdminNavbar = () => {
   const [desktopNavbarHeight, setDesktopNavbarHeight] = useState(0);
   const notificationDropdownRef = useRef(null);
   const adminDropdownRef = useRef(null);
-  const progressReportsDropdownRef = useRef(null);
-  const progressReportsDropdownToggleRef = useRef(null);
+  const reportsDropdownRef = useRef(null);
+  const reportsDropdownToggleRef = useRef(null);
   const navRef = useRef(null);
   const userDisplayName = resolveAdminUserDisplayName(user);
   const canManageWriting = canManageCategory(user, "writing");
@@ -657,10 +645,10 @@ const AdminNavbar = () => {
         setAdminDropdownVisible(false);
       }
       if (
-        progressReportsDropdownRef.current &&
-        !progressReportsDropdownRef.current.contains(event.target)
+        reportsDropdownRef.current &&
+        !reportsDropdownRef.current.contains(event.target)
       ) {
-        setProgressReportsDropdownVisible(false);
+        setReportsDropdownVisible(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
@@ -796,30 +784,30 @@ const AdminNavbar = () => {
     if (
       !mobileDrawerOpen &&
       !desktopDrawerMode &&
-      !progressReportsDropdownVisible
+      !reportsDropdownVisible
     ) {
       return undefined;
     }
 
     const handleKeyDown = (event) => {
       if (event.key !== "Escape") return;
-      if (progressReportsDropdownVisible) {
-        progressReportsDropdownToggleRef.current?.focus();
+      if (reportsDropdownVisible) {
+        reportsDropdownToggleRef.current?.focus();
       }
       setMobileDrawerOpen(false);
       setAdminDropdownVisible(false);
       setDesktopDrawerMode(null);
-      setProgressReportsDropdownVisible(false);
+      setReportsDropdownVisible(false);
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileDrawerOpen, desktopDrawerMode, progressReportsDropdownVisible]);
+  }, [mobileDrawerOpen, desktopDrawerMode, reportsDropdownVisible]);
 
   useEffect(() => {
     setDesktopDrawerMode(null);
     setAdminDropdownVisible(false);
-    setProgressReportsDropdownVisible(false);
+    setReportsDropdownVisible(false);
   }, [location.pathname, location.search]);
 
   const handleLogout = async () => {
@@ -832,7 +820,7 @@ const AdminNavbar = () => {
   const closeDesktopMenus = () => {
     setNotificationDropdownVisible(false);
     setAdminDropdownVisible(false);
-    setProgressReportsDropdownVisible(false);
+    setReportsDropdownVisible(false);
     setDesktopDrawerMode(null);
   };
 
@@ -861,7 +849,7 @@ const AdminNavbar = () => {
 
     if (pathname.startsWith("/games")) return "games";
     if (pathname.startsWith("/review")) return "submissions";
-    if (pathname.startsWith("/admin/progress-reports") || pathname.startsWith("/admin/display-settings")) {
+    if (pathname.startsWith("/admin/display-settings")) {
       return "reports";
     }
     if (
@@ -1663,8 +1651,6 @@ const AdminNavbar = () => {
 
       if (mobileDrawerTab === "reports") {
         preloadAdminRoute("/admin/display-settings");
-        preloadAdminRoute("/admin/progress-reports");
-        preloadAdminRoute("/admin/progress-reports?report=ielts");
         return;
       }
 
@@ -1943,23 +1929,10 @@ const AdminNavbar = () => {
     pathname === "/select-test" && !["gateway", "prepare"].includes(platformParam);
   const isReviewCurrent = pathname.startsWith("/review");
   const isProfileCurrent = pathname.startsWith("/profile");
-  const isProgressReportsCurrent = pathname.startsWith("/admin/progress-reports");
   const isExamLevelCurrent = pathname.startsWith("/exam-levels/");
-  const activeProgressReportId =
-    new URLSearchParams(location.search || "").get("report") === "ielts"
-      ? "ielts"
-      : "general";
-  const progressReportMenuItems = PROGRESS_REPORT_OPTIONS.map((report) => ({
-    key: `progress-report-${report.id}`,
-    label: report.label,
-    to: report.to,
-    iconName: "review",
-    active: isProgressReportsCurrent && report.id === activeProgressReportId,
-  }));
   const isTestActivityCurrent = pathname.startsWith("/admin/display-settings");
   const isTaAssessmentResultsCurrent = pathname.startsWith("/admin/ta-assessment-results");
-  const isReportsCurrent =
-    isProgressReportsCurrent || isTestActivityCurrent || isTaAssessmentResultsCurrent;
+  const isReportsCurrent = isTestActivityCurrent || isTaAssessmentResultsCurrent;
   const isTestsCurrent =
     isIxCurrent ||
     isGatewayCurrent ||
@@ -2003,7 +1976,6 @@ const AdminNavbar = () => {
           active: isTestActivityCurrent,
         }]
       : []),
-    ...progressReportMenuItems,
     ...(canViewTaAssessmentResults
       ? [{
           key: "ta-assessment-results",
@@ -2592,7 +2564,7 @@ const AdminNavbar = () => {
       <div className="adminNavbar__mobileMenuTop">
         <div className="adminNavbar__mobileMenuTitle">Reports</div>
         <div className="adminNavbar__mobileMenuHint">
-          Review activity and progress reports.
+          Review test activity and results.
         </div>
       </div>
       <div className="adminNavbar__mobileMenuBody adminNavbar__mobileMenuBody--compact">
@@ -2964,24 +2936,24 @@ const AdminNavbar = () => {
         {["admin", "teacher"].includes(user?.role) && (
           <div
             className="adminNavbar__dropdown"
-            ref={progressReportsDropdownRef}
+            ref={reportsDropdownRef}
           >
             <button
-              ref={progressReportsDropdownToggleRef}
+              ref={reportsDropdownToggleRef}
               type="button"
-              className={`adminNavbar__link adminNavbar__dropdownToggle adminNavbar__progressReportsToggle${
-                isReportsCurrent || progressReportsDropdownVisible
+              className={`adminNavbar__link adminNavbar__dropdownToggle adminNavbar__reportsToggle${
+                isReportsCurrent || reportsDropdownVisible
                   ? " adminNavbar__link--active"
                   : ""
               }`}
               title="Reports"
-              aria-expanded={progressReportsDropdownVisible}
+              aria-expanded={reportsDropdownVisible}
               aria-controls="admin-navbar-reports-options"
               onClick={() => {
                 setAdminDropdownVisible(false);
                 setNotificationDropdownVisible(false);
                 setDesktopDrawerMode(null);
-                setProgressReportsDropdownVisible((isVisible) => !isVisible);
+                setReportsDropdownVisible((isVisible) => !isVisible);
               }}
             >
               <span className="adminNavbar__icon" aria-hidden="true">
@@ -2992,12 +2964,12 @@ const AdminNavbar = () => {
                 <NavIcon name="chevron-down" />
               </span>
             </button>
-            {progressReportsDropdownVisible ? (
+            {reportsDropdownVisible ? (
               <div
                 id="admin-navbar-reports-options"
                 className="adminNavbar__menu"
               >
-                {renderMenuItems(reportsMenuItems, () => setProgressReportsDropdownVisible(false))}
+                {renderMenuItems(reportsMenuItems, () => setReportsDropdownVisible(false))}
               </div>
             ) : null}
           </div>
@@ -3215,7 +3187,7 @@ const AdminNavbar = () => {
             aria-expanded={adminDropdownVisible}
             onClick={() => {
               setNotificationDropdownVisible(false);
-              setProgressReportsDropdownVisible(false);
+              setReportsDropdownVisible(false);
               setDesktopDrawerMode(null);
               setAdminDropdownVisible((isVisible) => !isVisible);
             }}

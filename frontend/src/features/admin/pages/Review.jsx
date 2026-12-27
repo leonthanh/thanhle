@@ -189,6 +189,8 @@ const Review = () => {
   const [loadingCambridge, setLoadingCambridge] = useState(true);
   const [generalSubmissions, setGeneralSubmissions] = useState([]);
   const [loadingGeneral, setLoadingGeneral] = useState(true);
+  const [prepareSubmissions, setPrepareSubmissions] = useState([]);
+  const [loadingPrepare, setLoadingPrepare] = useState(true);
   const [cambridgeDetailsById, setCambridgeDetailsById] = useState({});
   const [cambridgeLoadingDetailById, setCambridgeLoadingDetailById] = useState(
     {}
@@ -423,6 +425,26 @@ const Review = () => {
       }
     };
 
+    const fetchPrepareSubmissions = async () => {
+      try {
+        setLoadingPrepare(true);
+        const res = await authFetch(
+          apiPath("exam-levels/prepare/submissions?includeActive=1")
+        );
+        if (!res.ok) {
+          throw new Error("Could not load Prepare submissions.");
+        }
+        const data = await res.json();
+        setPrepareSubmissions(Array.isArray(data) ? data : []);
+      } catch (err) {
+        console.error("Failed to load Prepare submissions:", err);
+        setPrepareSubmissions([]);
+      } finally {
+        setLoadingPrepare(false);
+      }
+    };
+
+    fetchPrepareSubmissions();
     fetchUnreviewedWriting();
     fetchUnreviewedReading();
     fetchUnreviewedListening();
@@ -526,11 +548,26 @@ const Review = () => {
     );
   }, [unreviewedWriting, unreviewedReading, unreviewedListening]);
 
+  const mergedPrepareRows = useMemo(
+    () =>
+      prepareSubmissions.map((sub) => ({
+        source: "prepare",
+        sub,
+        submittedAt: sub.submittedAt || sub.lastSavedAt || sub.createdAt || 0,
+      })),
+    [prepareSubmissions]
+  );
+
   const mergedReviewRows = useMemo(() => {
-    return [...mergedIxRows, ...mergedCambridgeRows, ...mergedGeneralRows].sort(
+    return [
+      ...mergedIxRows,
+      ...mergedCambridgeRows,
+      ...mergedGeneralRows,
+      ...mergedPrepareRows,
+    ].sort(
       (a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()
     );
-  }, [mergedCambridgeRows, mergedGeneralRows, mergedIxRows]);
+  }, [mergedCambridgeRows, mergedGeneralRows, mergedIxRows, mergedPrepareRows]);
 
   const ensureCambridgeDetailLoaded = async (row) => {
     const submissionId = row?.sub?.id;
@@ -1295,6 +1332,52 @@ const Review = () => {
     );
   };
 
+  const renderPrepareExpandedContent = (submission, tone) => (
+    <>
+      {renderInfoGrid(
+        [
+          { label: "Student", value: submission?.studentName },
+          { label: "Phone", value: submission?.studentPhone },
+          { label: "Test", value: submission?.testTitle },
+          { label: "Class Code", value: submission?.classCode },
+          { label: "Teacher", value: submission?.teacherName },
+          {
+            label: "Submitted",
+            value: formatDateTime(submission?.submittedAt || submission?.createdAt),
+          },
+          {
+            label: "Reviewed By",
+            value: submission?.feedbackBy,
+            fallback: getQueueStatusLabel(submission),
+          },
+        ],
+        tone,
+        160
+      )}
+
+      {renderFeedbackPreview(submission?.feedback, tone, "Feedback")}
+
+      {submission?.finished !== false && (
+        <div style={expandedActionRowStyle}>
+          <button
+            type="button"
+            onClick={() => navigate(`/prepare/submissions/${submission.id}`)}
+            style={primaryButtonStyle}
+          >
+            Review
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate(`/prepare/submission-results/${submission.id}`)}
+            style={secondaryButtonStyle}
+          >
+            View Result
+          </button>
+        </div>
+      )}
+    </>
+  );
+
   const getWritingFilterMeta = (submission) => {
     const test = submission?.writing_test || submission?.WritingTest || {};
     return {
@@ -1528,10 +1611,10 @@ const Review = () => {
       : listeningNeedsReviewCount;
   const activeReviewedCount = Math.max(activeTotalCount - activePendingCount, 0);
   const isReviewQueueLoading =
-    loadingWriting || loadingReading || loadingListening || loadingCambridge || loadingGeneral;
+    loadingWriting || loadingReading || loadingListening || loadingCambridge || loadingGeneral || loadingPrepare;
   const activeQueueHint =
     activeTab === "review"
-      ? "Showing all submissions across IX, Orange, Gateway, and General in one queue."
+      ? "Showing all submissions across IX, Orange, Gateway, Prepare, and General in one queue."
       : activeTab === "ix"
       ? "Quick view for all IX writing, reading, and listening submissions."
       : activeTab === "writing"
@@ -1928,6 +2011,7 @@ const Review = () => {
           {loadingListening && <p>Loading listening submissions...</p>}
           {loadingCambridge && <p>Loading Orange and Gateway submissions...</p>}
           {loadingGeneral && <p>Loading General submissions...</p>}
+          {loadingPrepare && <p>Loading Prepare submissions...</p>}
         </>
       );
     }
@@ -1975,6 +2059,8 @@ const Review = () => {
               ? "Gateway"
               : source === "general"
               ? "General"
+              : source === "prepare"
+              ? "Prepare"
               : source === "pet-writing"
               ? "PET Writing"
               : "Orange";
@@ -1999,7 +2085,7 @@ const Review = () => {
           const scoreSummary =
             source === "reading" || source === "listening"
               ? getObjectiveScoreSummary(submission)
-              : source === "cambridge" || source === "gateway" || source === "general"
+              : ["cambridge", "gateway", "general", "prepare"].includes(source)
               ? getCambridgeScoreSummary(submission)
               : null;
 
@@ -2080,6 +2166,10 @@ const Review = () => {
               getListeningTestLabel,
               (entry) => navigate(`/listening-results/${entry.id}`)
             );
+          }
+
+          if (source === "prepare") {
+            return renderPrepareExpandedContent(submission, tone);
           }
 
           return renderCambridgeRowExpandedContent(row, tone);

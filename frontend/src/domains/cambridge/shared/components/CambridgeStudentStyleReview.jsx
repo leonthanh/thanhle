@@ -1,3 +1,4 @@
+import { resolveOneDriveImageUrl } from '../../../../shared/utils/oneDriveImageUrls';
 import React, { useMemo, useRef, useState } from 'react';
 import useJumpToQuestion from '../../../../shared/hooks/useJumpToQuestion';
 import { hostPath } from '../../../../shared/utils/api';
@@ -642,7 +643,8 @@ const styles = {
 
 function resolveAsset(url) {
   if (!url) return '';
-  if (/^https?:\/\//i.test(String(url))) return String(url);
+  // OneDrive/SharePoint share links only load as images in their direct-download form.
+  if (/^https?:\/\//i.test(String(url))) return resolveOneDriveImageUrl(String(url));
   return hostPath(String(url));
 }
 
@@ -1166,10 +1168,14 @@ const numberList = (start, count) => Array.from({ length: count }, (_, i) => sta
 
 // Mỗi dạng câu hiển thị số câu một kiểu: ưu tiên id="question-N", sau đó ô số "N" hoặc "(N)".
 function findQuestionElement(root, block, number) {
+  const byId = root.querySelector(`[id="question-${number}"]`);
+  // Picture-tick shows one question at a time: focusing its hidden marker switches the slide.
+  if (byId?.dataset.slideSentinel) {
+    byId.focus({ preventScroll: true });
+    return block;
+  }
   // Khối chỉ có đúng một câu thì viền cả câu.
   if (block.getAttribute('data-qnums') === String(number)) return block;
-
-  const byId = root.querySelector(`[id="question-${number}"]`);
   if (byId) return byId;
 
   const labels = [`${number}`, `(${number})`, `${number}.`, `Q${number}`];
@@ -2336,7 +2342,11 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
     () => computeQuestionStarts(test?.parts || [], testType),
     [test?.parts, testType]
   );
-  const listeningStyles = useMemo(() => createListeningStyles(false, examType), [examType]);
+  // Prepare tests use generic template ids, so the page tells us to apply the Prepare colour.
+  const listeningStyles = useMemo(
+    () => createListeningStyles(false, isPrepareResultPage ? 'PREPARE' : examType),
+    [examType, isPrepareResultPage]
+  );
   const runtimeResults = useMemo(() => ({ answers: detailedResults }), [detailedResults]);
   const rootRef = useRef(null);
   const sectionRangesRef = useRef([]);
@@ -2405,7 +2415,9 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
   return (
     <div
       ref={rootRef}
-      className={isGatewayListeningTest ? 'cambridge-test-container--gateway-listening' : undefined}
+      className={isGatewayListeningTest
+        ? 'cambridge-test-container--gateway-listening'
+        : isPrepareResultPage ? 'prepare-review' : undefined}
       style={{
         ...styles.wrapper,
         '--review-question-badge-background': isPrepareResultPage ? '#ea580c' : '#0e276f',
@@ -3000,6 +3012,7 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
                   if (qIdx > 0) return null;
                   return (
                     <ImageTickSlideSection
+                      imageFit={testType === 'exam-listening-v1' ? 'contain' : 'cover'}
                       key={`${partIdx}-${secIdx}`}
                       questions={Array.isArray(section?.questions) ? section.questions : []}
                       exampleItem={section?.exampleItem || null}

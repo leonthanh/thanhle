@@ -43,6 +43,7 @@ import { normalizeAudioReference, normalizeListeningPartsAudio } from "../../../
 import { resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import resolveAuthUserDisplayName from "../../../../shared/utils/authUserDisplayName";
 import GATEWAY_WRITING_RUBRIC from "../../../../shared/config/gatewayWritingRubric";
+import { ImageTickEditor } from "../../../cambridge/shared/components/MoversListeningEditorComponents";
 import PrepareQuestionsEditor from "../../../prepare/PrepareQuestionsEditor";
 import PrepareFillSectionPreview from "../../../prepare/PrepareFillSectionPreview";
 import { PREPARE_LISTENING_AUDIO_PLAYS_PER_PART } from "../../../prepare/prepareListeningConfig";
@@ -1098,9 +1099,10 @@ const ExamCoreTestBuilder = ({
   const availableTypes = useMemo(() => {
     if (prepareFlexibleReadingWriting) return getPrepareReadingWritingQuestionTypes();
     const baseTypes = getQuestionTypesForTest(testType);
+    if (prepareListening) return [...baseTypes, QUESTION_TYPES['image-tick']];
     if (!supportedTypeIds) return baseTypes;
     return baseTypes.filter((type) => supportedTypeIds.includes(type.id));
-  }, [prepareFlexibleReadingWriting, supportedTypeIds, testType]);
+  }, [prepareFlexibleReadingWriting, prepareListening, supportedTypeIds, testType]);
   const defaultQuestionType = availableTypes[0]?.id || 'fill';
   const builderDisplayName = useMemo(() => {
     if (testType === 'movers') return 'Orange Movers Reading & Writing';
@@ -1758,12 +1760,21 @@ const ExamCoreTestBuilder = ({
             writingRubric: PREPARE_WRITING_RUBRIC,
           };
         }
+        // A new picture-tick section starts with 5 questions and an optional example, like Movers.
+        const { exampleItem, ...sectionWithoutExample } = section;
+        const imageTickFields = newType === 'image-tick'
+          ? {
+              questions: Array.from({ length: 5 }, () => getDefaultQuestionData(newType)),
+              exampleItem: getDefaultQuestionData(newType),
+            }
+          : null;
         return {
-          ...section,
+          ...(section.questionType === 'image-tick' ? sectionWithoutExample : section),
           questionType: newType,
           preparePointsPerAnswer: prepareFlexibleReadingWriting &&
             ['word-bank-completion', 'conditional-sentence-completion'].includes(newType) ? 0.5 : 1,
           questions,
+          ...imageTickFields,
         };
       });
       return { ...part, sections: nextSections };
@@ -1884,6 +1895,29 @@ const ExamCoreTestBuilder = ({
 
     setSelectedSectionIndex(Math.max(nextSelectedIndex, 0));
   }, [selectedPartIndex, selectedSectionIndex, updateParts]);
+
+  const updateCurrentSection = (changes) => {
+    updateParts((previous) => previous.map((part, partIndex) => (
+      partIndex !== selectedPartIndex ? part : {
+        ...part,
+        sections: part.sections.map((section, sectionIndex) => (
+          sectionIndex === selectedSectionIndex ? { ...section, ...changes } : section
+        )),
+      }
+    )));
+  };
+
+  const uploadOptionImage = async (file) => {
+    const formData = new FormData();
+    formData.append('image', file);
+    const res = await fetch(apiPath('upload/cambridge-image'), { method: 'POST', body: formData });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) {
+      window.alert(data.message || 'Lỗi khi upload hình ảnh');
+      return '';
+    }
+    return data.url;
+  };
 
   const handleAddQuestion = () => {
     const currentType = currentSection?.questionType;
@@ -3584,7 +3618,7 @@ const ExamCoreTestBuilder = ({
                     />
                   )}
                 </div>
-                {prepareListening && ['abc', 'abcd'].includes(currentSection.questionType) && (
+                {prepareListening && ['abc', 'abcd', 'image-tick'].includes(currentSection.questionType) && (
                   <PrepareSectionScoreNoteInput
                     scoreNote={currentSection.scoreNote}
                     onChange={(scoreNote) => {
@@ -3673,7 +3707,17 @@ const ExamCoreTestBuilder = ({
                   borderRadius: '8px',
                   border: isMoversReading ? '1px solid var(--builder-border, #d7dee8)' : '1px solid #e5e7eb',
                 }}>
-                  {currentSection.questions.map((question, qIdx) => {
+                  {currentSection.questionType === 'image-tick' ? (
+                    <ImageTickEditor
+                      questions={currentSection.questions}
+                      onChange={(questions) => updateCurrentSection({ questions })}
+                      startNumber={questionStarts.sectionStart[`${selectedPartIndex}-${selectedSectionIndex}`] || 1}
+                      exampleItem={currentSection.exampleItem || null}
+                      onExampleChange={(exampleItem) => updateCurrentSection({ exampleItem })}
+                      onUploadImage={uploadOptionImage}
+                      onRemove={handleDeleteQuestion}
+                    />
+                  ) : currentSection.questions.map((question, qIdx) => {
                     const isCollapsed = collapsedQuestions[`${selectedPartIndex}-${selectedSectionIndex}-${qIdx}`];
                     const startNum = questionStarts.questionStart[`${selectedPartIndex}-${selectedSectionIndex}-${qIdx}`] || 1;
                     
@@ -3926,6 +3970,9 @@ const ExamCoreTestBuilder = ({
                   >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><InlineIcon name="create" size={14} style={{ color: 'white' }} />Thêm câu hỏi</span>
                   </button>}
+                  {prepareListening && currentSection.questionType === 'image-tick' && (
+                    <PrepareSectionScoreNotePreview scoreNote={currentSection.scoreNote} />
+                  )}
                   {prepareListening && ['abc', 'abcd'].includes(currentSection.questionType) && (
                     <PrepareListeningSectionScoreNotePreview
                       section={currentSection}

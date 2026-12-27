@@ -107,6 +107,9 @@ const incrementAttemptKeyCount = (target, key) => {
   target[key] = Number(target[key] || 0) + 1;
 };
 
+// Card badges are narrow, so "Reading & Writing" is shortened to stay on one line.
+const getCardSkillLabel = (label) => (/reading.*writing/i.test(label) ? "R & W" : label);
+
 const SelectTest = () => {
   let user = null;
   try {
@@ -1678,7 +1681,7 @@ const SelectTest = () => {
                                 <div className="select-test-cardHeader">
                                   <span className={`select-test-cardBadge select-test-cardBadge--${activeOrangeTab}`}>
                                     <LineIcon name={SKILL_META[activeOrangeTab]?.icon || "orange"} size={16} />
-                                    <span>{displayTitle}</span>
+                                    <span>{getCardSkillLabel(displayTitle)}</span>
                                   </span>
                                   <span className={`select-test-cardTitleBadge select-test-cardTitleBadge--${activeOrangeTab}`}>
                                     {titleBadgeValue}
@@ -1693,10 +1696,7 @@ const SelectTest = () => {
                                   </span>
                                 </div>
 
-                                <div className="select-test-cardFooter">
-                                  <span className="select-test-cardFootnote">
-                                    {orangeConfig.totalQuestions || "?"} Q • {orangeConfig.duration || "?"} min
-                                  </span>
+                                <div className="select-test-cardFooter select-test-cardFooter--noFootnote">
                                   <div className="select-test-cardFooterMeta">
                                     {isAttemptComplete ? (
                                       <span className="select-test-cardCompletionState">Complete</span>
@@ -1733,7 +1733,7 @@ const SelectTest = () => {
                                       onClick={() => handleTogglePlacement(placementSelection)}
                                     >
                                       <LineIcon name={placementShown ? "publish" : "target"} size={16} />
-                                      <span>{placementShown ? "Show Off" : "Show On"}</span>
+                                      <span>{placementShown ? "Hide" : "Show"}</span>
                                     </button>
                                   ) : null}
                                 </div>
@@ -1781,7 +1781,7 @@ const SelectTest = () => {
                                 <div className="select-test-cardHeader">
                                   <span className={`select-test-cardBadge select-test-cardBadge--${activeGeneralTab}`}>
                                     <LineIcon name={GENERAL_SKILL_META[activeGeneralTab]?.icon || "tests"} size={16} />
-                                    <span>{displayTitle}</span>
+                                    <span>{getCardSkillLabel(displayTitle)}</span>
                                   </span>
                                   <span className={`select-test-cardTitleBadge select-test-cardTitleBadge--${activeGeneralTab}`}>
                                     {titleBadgeValue}
@@ -1796,10 +1796,7 @@ const SelectTest = () => {
                                   </span>
                                 </div>
 
-                                <div className="select-test-cardFooter">
-                                  <span className="select-test-cardFootnote">
-                                    {generalConfig.totalQuestions || "?"} Q • {generalConfig.duration || "?"} min
-                                  </span>
+                                <div className="select-test-cardFooter select-test-cardFooter--noFootnote">
                                   <div className="select-test-cardFooterMeta">
                                     {isAttemptComplete ? (
                                       <span className="select-test-cardCompletionState">Complete</span>
@@ -1836,7 +1833,7 @@ const SelectTest = () => {
                                       onClick={() => handleTogglePlacement(placementSelection)}
                                     >
                                       <LineIcon name={placementShown ? "publish" : "target"} size={16} />
-                                      <span>{placementShown ? "Show Off" : "Show On"}</span>
+                                      <span>{placementShown ? "Hide" : "Show"}</span>
                                     </button>
                                   ) : null}
                                 </div>
@@ -1847,14 +1844,13 @@ const SelectTest = () => {
                       ) : currentContext.isPrepare ? (
                         visibleList.map((test, index) => {
                           const title = test.title || `Prepare ${currentSkillInfo.label}`;
-                          const hideTestTitle = activePrepareTab === "reading-writing";
                           const placementSelection = createPlacementSelection({
                             platform: "exam-level",
                             levelCode: "prepare",
                             skill: activePrepareTab,
                             testId: test.id,
                             testType: test.testType,
-                            title: hideTestTitle ? test.classCode || title : title,
+                            title: activePrepareTab === "reading-writing" ? test.classCode || title : title,
                             badge: "Prepare",
                             questionsLabel: `${test.totalQuestions || 0} questions`,
                             durationLabel: `${test.duration || 0} min`,
@@ -1883,14 +1879,13 @@ const SelectTest = () => {
                                 <div className="select-test-cardHeader">
                                   <span className={`select-test-cardBadge select-test-cardBadge--${activePrepareTab}`}>
                                     <LineIcon name={currentSkillInfo.icon} size={16} />
-                                    <span>{currentSkillInfo.label}</span>
+                                    <span>{getCardSkillLabel(currentSkillInfo.label)}</span>
                                   </span>
                                   <span className={`select-test-cardTitleBadge select-test-cardTitleBadge--${activePrepareTab}`}>
                                     {index + 1}
                                   </span>
                                 </div>
 
-                                {!hideTestTitle && <h3 className="select-test-cardTitle">{title}</h3>}
                                 <div className="select-test-cardMeta select-test-cardMeta--grid">
                                   <span className="select-test-chip">{test.classCode || "No class"}</span>
                                   <span className="select-test-cardPill">
@@ -1901,7 +1896,6 @@ const SelectTest = () => {
 
                                 <div className="select-test-cardFooter select-test-cardFooter--noFootnote">
                                   <div className="select-test-cardFooterMeta">
-                                    <span className="select-test-cardActionHint">Start</span>
                                     {placementEligible ? (
                                       <span className={`select-test-cardPlacementState${placementShown ? " is-active" : ""}`}>
                                         {placementShown ? "Placement On" : "Placement Off"}
@@ -1932,7 +1926,7 @@ const SelectTest = () => {
                                       onClick={() => handleTogglePlacement(placementSelection)}
                                     >
                                       <LineIcon name={placementShown ? "publish" : "target"} size={16} />
-                                      <span>{placementShown ? "Show Off" : "Show On"}</span>
+                                      <span>{placementShown ? "Hide" : "Show"}</span>
                                     </button>
                                   ) : null}
                                 </div>
@@ -1965,7 +1959,7 @@ const SelectTest = () => {
                                 <div className="select-test-cardHeader">
                                   <span className={`select-test-cardBadge select-test-cardBadge--${activeGatewayTab}`}>
                                     <LineIcon name={currentSkillInfo.icon || "document"} size={16} />
-                                    <span>{currentSkillInfo.label}</span>
+                                    <span>{getCardSkillLabel(currentSkillInfo.label)}</span>
                                   </span>
                                   <span className={`select-test-cardTitleBadge select-test-cardTitleBadge--${activeGatewayTab}`}>
                                     {index + 1}
@@ -1982,7 +1976,6 @@ const SelectTest = () => {
 
                                 <div className="select-test-cardFooter select-test-cardFooter--noFootnote">
                                   <div className="select-test-cardFooterMeta">
-                                    <span className="select-test-cardActionHint">Start</span>
                                     {placementEligible ? (
                                       <span className={`select-test-cardPlacementState${placementShown ? " is-active" : ""}`}>
                                         {placementShown ? "Placement On" : "Placement Off"}
@@ -2012,7 +2005,7 @@ const SelectTest = () => {
                                       onClick={() => handleTogglePlacement(placementSelection)}
                                     >
                                       <LineIcon name={placementShown ? "publish" : "target"} size={16} />
-                                      <span>{placementShown ? "Show Off" : "Show On"}</span>
+                                      <span>{placementShown ? "Hide" : "Show"}</span>
                                     </button>
                                   ) : null}
                                 </div>
@@ -2123,7 +2116,7 @@ const SelectTest = () => {
                                       onClick={() => handleTogglePlacement(placementSelection)}
                                     >
                                       <LineIcon name={placementShown ? "publish" : "target"} size={16} />
-                                      <span>{placementShown ? "Show Off" : "Show On"}</span>
+                                      <span>{placementShown ? "Hide" : "Show"}</span>
                                     </button>
                                   ) : null}
                                 </div>

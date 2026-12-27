@@ -27,13 +27,13 @@ describe("ProtectedRoute", () => {
       hasStoredSession.mockReturnValue(true);
 
       render(
-        <MemoryRouter initialEntries={["/admin/progress-reports"]}>
+        <MemoryRouter initialEntries={["/admin/display-settings"]}>
           <Routes>
             <Route
-              path="/admin/progress-reports"
+              path="/admin/display-settings"
               element={(
                 <ProtectedRoute role="teacher">
-                  <div>Progress Reports</div>
+                  <div>Test Activity</div>
                 </ProtectedRoute>
               )}
             />
@@ -41,7 +41,7 @@ describe("ProtectedRoute", () => {
         </MemoryRouter>
       );
 
-      expect(screen.getByText("Progress Reports")).toBeInTheDocument();
+      expect(screen.getByText("Test Activity")).toBeInTheDocument();
     }
   );
 
@@ -50,13 +50,13 @@ describe("ProtectedRoute", () => {
     hasStoredSession.mockReturnValue(true);
 
     render(
-      <MemoryRouter initialEntries={["/admin/progress-reports"]}>
+      <MemoryRouter initialEntries={["/admin/display-settings"]}>
         <Routes>
           <Route
-            path="/admin/progress-reports"
+            path="/admin/display-settings"
             element={(
               <ProtectedRoute role="teacher">
-                <div>Progress Reports</div>
+                <div>Test Activity</div>
               </ProtectedRoute>
             )}
           />
@@ -66,7 +66,7 @@ describe("ProtectedRoute", () => {
     );
 
     expect(await screen.findByText("Student Home")).toBeInTheDocument();
-    expect(screen.queryByText("Progress Reports")).not.toBeInTheDocument();
+    expect(screen.queryByText("Test Activity")).not.toBeInTheDocument();
   });
 
   test("redirects teachers away from admin-only pages to review", async () => {

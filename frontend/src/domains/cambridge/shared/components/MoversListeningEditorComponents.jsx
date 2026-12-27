@@ -1080,6 +1080,7 @@ export const ImageTickEditor = ({
   exampleItem = null,
   onExampleChange = null,
   onUploadImage,
+  onRemove = null,
 }) => {
   const [uploading, setUploading] = useState({});
 
@@ -1229,6 +1230,15 @@ export const ImageTickEditor = ({
               {startNumber + idx}
             </span>
             <span style={{ fontSize: "14px", fontWeight: 700, color: "#6b7280" }}>Câu {startNumber + idx}</span>
+            {onRemove && questions.length > 1 && (
+              <button
+                type="button"
+                onClick={() => onRemove(idx)}
+                style={{ marginLeft: "auto", padding: "6px 10px", border: "none", borderRadius: "6px", background: "#fee2e2", color: "#b91c1c", cursor: "pointer", fontWeight: 700, fontSize: "12px" }}
+              >
+                Xóa câu
+              </button>
+            )}
           </div>
           <input
             type="text"
