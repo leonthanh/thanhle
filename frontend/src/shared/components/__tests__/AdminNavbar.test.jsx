@@ -336,7 +336,7 @@ describe('AdminNavbar auth sync', () => {
     });
 
     const { unmount } = render(
-      <MemoryRouter initialEntries={['/admin/progress-reports']}>
+      <MemoryRouter initialEntries={['/admin/display-settings']}>
         <AdminNavbar />
       </MemoryRouter>
     );
@@ -369,7 +369,7 @@ describe('AdminNavbar auth sync', () => {
     });
 
     const { unmount } = render(
-      <MemoryRouter initialEntries={['/admin/progress-reports']}>
+      <MemoryRouter initialEntries={['/admin/display-settings']}>
         <AdminNavbar />
       </MemoryRouter>
     );
@@ -388,52 +388,8 @@ describe('AdminNavbar auth sync', () => {
         'href',
         '/admin/display-settings'
       );
-      expect(within(drawer).getByRole('link', { name: 'Star Edu' })).toHaveAttribute(
-        'href',
-        '/admin/progress-reports?report=general'
-      );
-      expect(within(drawer).getByRole('link', { name: 'IELTS' })).toHaveAttribute(
-        'href',
-        '/admin/progress-reports?report=ielts'
-      );
-    } finally {
-      unmount();
-      window.innerWidth = originalWidth;
-    }
-  });
-
-  test('shows the Star Edu and IELTS choices in the desktop Progress Reports dropdown', async () => {
-    const originalWidth = window.innerWidth;
-    window.innerWidth = 1280;
-    getStoredUser.mockReturnValue({
-      id: 14,
-      name: 'Teacher',
-      role: 'teacher',
-      canManageTests: true,
-    });
-
-    const { unmount } = render(
-      <MemoryRouter initialEntries={['/admin/progress-reports?report=ielts']}>
-        <AdminNavbar />
-      </MemoryRouter>
-    );
-
-    try {
-      const reportsToggle = await screen.findByRole('button', { name: 'Reports' });
-      fireEvent.click(reportsToggle);
-
-      expect(screen.getByRole('link', { name: 'Star Edu' })).toHaveAttribute(
-        'href',
-        '/admin/progress-reports?report=general'
-      );
-      expect(screen.getByRole('link', { name: 'IELTS' })).toHaveAttribute(
-        'href',
-        '/admin/progress-reports?report=ielts'
-      );
-      expect(screen.getByRole('link', { name: 'IELTS' })).toHaveAttribute(
-        'aria-current',
-        'page'
-      );
+      expect(within(drawer).queryByRole('link', { name: 'Star Edu' })).not.toBeInTheDocument();
+      expect(within(drawer).queryByRole('link', { name: 'IELTS' })).not.toBeInTheDocument();
     } finally {
       unmount();
       window.innerWidth = originalWidth;
@@ -468,7 +424,7 @@ describe('AdminNavbar auth sync', () => {
     });
 
     const { unmount } = render(
-      <MemoryRouter initialEntries={['/admin/progress-reports']}>
+      <MemoryRouter initialEntries={['/admin/display-settings']}>
         <AdminNavbar />
       </MemoryRouter>
     );

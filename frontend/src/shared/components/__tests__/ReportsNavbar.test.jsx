@@ -25,7 +25,7 @@ jest.mock("../../utils/permissions", () => ({
 
 const { getStoredUser } = require("../../utils/api");
 
-describe("AdminNavbar progress report access", () => {
+describe("AdminNavbar reports access", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -43,7 +43,7 @@ describe("AdminNavbar progress report access", () => {
     });
 
     render(
-      <MemoryRouter initialEntries={["/admin/progress-reports"]}>
+      <MemoryRouter initialEntries={["/admin/display-settings"]}>
         <AdminNavbar />
       </MemoryRouter>
     );
@@ -54,9 +54,11 @@ describe("AdminNavbar progress report access", () => {
     if (!reportsButton) return;
 
     fireEvent.click(reportsButton);
-    expect(screen.getByRole("link", { name: "Star Edu" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Test activity" })).toHaveAttribute(
       "href",
-      "/admin/progress-reports?report=general"
+      "/admin/display-settings"
     );
+    expect(screen.queryByRole("link", { name: "Star Edu" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "IELTS" })).not.toBeInTheDocument();
   });
 });
