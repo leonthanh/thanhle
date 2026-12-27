@@ -30,3 +30,14 @@ test("removes blank Quill paragraphs from Notes Completion while preserving othe
   expect(parts[0].sections[0].questions[0].notesText).toBe(sourceHtml);
   expect(normalizeNotesCompletionParts(normalized)).toBe(normalized);
 });
+
+describe("notes indentation", () => {
+  test("keeps leading spaces, tabs and editor classes when notes are saved", () => {
+    const { preserveNotesWhitespace } = require("../normalizePromptHtml");
+    const result = preserveNotesWhitespace('<p class="ql-indent-1">\t- use the ___</p><p>  see   a model</p>');
+
+    expect(result).toBe(
+      '<p class="ql-indent-1">\u00a0\u00a0\u00a0\u00a0- use the ___</p><p>\u00a0\u00a0see\u00a0\u00a0\u00a0a model</p>'
+    );
+  });
+});

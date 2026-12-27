@@ -41,6 +41,29 @@ export const normalizeQuillPromptHtml = (source = '') => {
   }
 };
 
+// Quill drops leading/repeated spaces and tabs when it reloads saved HTML,
+// so turn them into non-breaking spaces before the notes are stored.
+export const preserveNotesWhitespace = (source = '') => {
+  const html = String(source || '');
+  if (!html || typeof DOMParser === 'undefined' || !/\t| {2}|>\s/.test(html)) return html;
+
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const toNbsp = (value) => value.replace(/\t/g, '    ').replace(/ /g, '\u00a0');
+
+  doc.querySelectorAll('p, li, h1, h2, h3').forEach((block) => {
+    const walker = doc.createTreeWalker(block, 4); // text nodes
+    let atLineStart = true;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      let text = node.data;
+      if (atLineStart) text = text.replace(/^[ \t]+/, toNbsp);
+      node.data = text.replace(/\t+| {2,}/g, toNbsp);
+      if (node.data) atLineStart = false;
+    }
+  });
+
+  return doc.body.innerHTML.replace(/&nbsp;/g, '\u00a0');
+};
+
 export const normalizeNotesCompletionParts = (parts) => {
   if (!Array.isArray(parts)) return parts;
 
@@ -58,7 +81,7 @@ export const normalizeNotesCompletionParts = (parts) => {
       let sectionChanged = false;
       const questions = section.questions.map((question) => {
         if (typeof question?.notesText !== 'string') return question;
-        const notesText = normalizeQuillPromptHtml(question.notesText);
+        const notesText = preserveNotesWhitespace(normalizeQuillPromptHtml(question.notesText));
         if (notesText === question.notesText) return question;
 
         sectionChanged = true;
