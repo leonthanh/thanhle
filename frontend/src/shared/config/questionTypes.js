@@ -1025,6 +1025,26 @@ export const QUESTION_TYPES = {
     supportedTests: ['ket-listening', 'flyers', 'movers', 'starters'],
   },
 
+  // Movers Listening Part 4 and Prepare Listening: each question has 3 pictures.
+  'image-tick': {
+    id: 'image-tick',
+    label: 'Listen and Tick the Box',
+    labelVi: 'Nghe và tick vào ô đúng (3 hình)',
+    iconName: 'correct',
+    description: 'Mỗi câu có 3 hình A/B/C, học sinh tick vào hình đúng',
+    editor: 'ImageTickEditor',
+    defaultData: {
+      questionText: '',
+      imageOptions: [
+        { imageUrl: '', text: 'A' },
+        { imageUrl: '', text: 'B' },
+        { imageUrl: '', text: 'C' },
+      ],
+      correctAnswer: '',
+    },
+    supportedTests: [],
+  },
+
   'tick-cross': {
     id: 'tick-cross',
     label: 'Tick or Cross',

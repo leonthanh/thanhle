@@ -3000,6 +3000,7 @@ export default function CambridgeStudentStyleReview({ test, submission, isPrepar
                   if (qIdx > 0) return null;
                   return (
                     <ImageTickSlideSection
+                      imageFit={testType === 'exam-listening-v1' ? 'contain' : 'cover'}
                       key={`${partIdx}-${secIdx}`}
                       questions={Array.isArray(section?.questions) ? section.questions : []}
                       exampleItem={section?.exampleItem || null}

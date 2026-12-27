@@ -601,6 +601,7 @@ export function ImageTickSlideSection({
   resolveImgSrc,
   activeQuestion,
   onSlideChange,
+  imageFit = 'cover',
 }) {
   const hasExample = !!(exampleItem && exampleItem.questionText);
   const [slide, setSlide] = useState(0);
@@ -676,7 +677,7 @@ export function ImageTickSlideSection({
                 }}
               >
                 {imgSrc ? (
-                  <img src={imgSrc} alt={letter} draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={imgSrc} alt={letter} draggable={false} style={{ width: '100%', height: '100%', objectFit: imageFit, background: '#fff' }} />
                 ) : (
                   <InlineIcon name="image" size={28} style={{ color: isDarkMode ? '#475569' : '#cbd5e1' }} />
                 )}

@@ -2014,6 +2014,8 @@ const ExamCoreListeningRuntimePage = ({
       resolveImgSrc={resolveImgSrc}
       activeQuestion={activeQuestion}
       onSlideChange={(qi) => setActiveQuestion(`${currentPartIndex}-${secIdx}-${qi}`)}
+      // Prepare papers use wide pictures, so show them whole instead of cropping.
+      imageFit={isPrepareListening ? 'contain' : 'cover'}
     />
   );
 
@@ -3811,6 +3813,8 @@ const ExamCoreListeningRuntimePage = ({
                       })
                     ) : sectionType === 'letter-matching' ? (
                       renderLetterMatchingSection(section, secIdx, sectionStartNum)
+                    ) : sectionType === 'image-tick' ? (
+                      renderImageTickSection(section, secIdx, sectionStartNum)
                     ) : (
                       // Default per-question rendering
                       section.questions?.map((q, qIdx) => {
