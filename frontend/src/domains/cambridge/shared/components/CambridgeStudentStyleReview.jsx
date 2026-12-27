@@ -1879,7 +1879,7 @@ function ClozeTestReview({
             ...(gatewayTheme ? { background: '#f3faf4', borderColor: '#b7dfc0' } : {}),
           }}
         >
-          <div style={styles.clozePassageBody}>{inlinePassage}</div>
+          <div className="notes-html" style={styles.clozePassageBody}>{inlinePassage}</div>
         </div>
       ) : null}
 

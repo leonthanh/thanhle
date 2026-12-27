@@ -224,15 +224,36 @@ export const OpenClozeSectionDisplay = ({
       : sectionStartNum;
     regex.lastIndex = 0;
 
-    if (listItems.length > 0) {
+    const hasBlockFormat = Boolean(listContainer.querySelector('[class*="ql-align"], [class*="ql-indent"]'));
+
+    if (listItems.length > 0 || hasBlockFormat) {
+      // Keep every block in order: paragraphs between bullet lists hold blanks too.
+      const lines = [];
+      Array.from(listContainer.childNodes).forEach((node) => {
+        if (node.nodeName === 'UL' || node.nodeName === 'OL') {
+          Array.from(node.querySelectorAll('li')).forEach((li, liIndex) => {
+            lines.push({ html: li.innerHTML, className: li.className, marker: node.nodeName === 'OL' ? `${liIndex + 1}.` : '\u2022' });
+          });
+        } else if (node.nodeType === 1) {
+          const isBlock = /^(P|DIV|H[1-6])$/.test(node.nodeName);
+          lines.push({ html: isBlock ? node.innerHTML : node.outerHTML, className: isBlock ? node.className : '' });
+        } else if (node.textContent.trim()) {
+          const holder = document.createElement('span');
+          holder.textContent = node.textContent;
+          lines.push({ html: holder.innerHTML });
+        }
+      });
+
       return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          {listItems.map((li, idx) => (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {lines.map((line, idx) => (
             <div
               key={`cloze-line-${idx}`}
-              style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }}
+              className={line.className || undefined}
+              style={line.marker ? { display: 'flex', gap: '8px', paddingLeft: '12px' } : { minHeight: '1em' }}
             >
-              {renderInlineWithInputs(li.innerHTML, `line-${idx}`, firstNumberInPassage)}
+              {line.marker ? <span aria-hidden="true">{line.marker}</span> : null}
+              <div>{renderInlineWithInputs(line.html, `line-${idx}`, firstNumberInPassage)}</div>
             </div>
           ))}
         </div>

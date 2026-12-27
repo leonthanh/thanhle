@@ -269,7 +269,7 @@ export const ExamCoreQuestionDisplay = ({
     const options = question.options || [];
     return (
       <div
-        className={wrapperClassName}
+        className={`${wrapperClassName} cambridge-question-wrapper--choice`}
         ref={(el) => {
           questionRefs.current[questionKey] = el;
         }}

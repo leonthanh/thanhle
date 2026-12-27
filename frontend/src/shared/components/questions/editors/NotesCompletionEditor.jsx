@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
+import { preserveNotesWhitespace } from "../../../../domains/exam-engine/shared/utils/normalizePromptHtml";
 
 /**
  * NotesCompletionEditor - Paste text với ___ hoặc số câu, hệ thống tự tách
@@ -42,7 +43,7 @@ const NotesCompletionEditor = ({
 
   const notesText = question.notesText || '';
   const notesTitle = question.notesTitle || '';
-  const wordLimit = question.wordLimit || 'ONE WORD ONLY';
+  const wordLimit = question.wordLimit ?? 'ONE WORD ONLY';
   const scoreNote = question.scoreNote || '';
   const answers = question.answers || {};
 
@@ -97,6 +98,7 @@ const NotesCompletionEditor = ({
       [{ color: [] }, { background: [] }],
       [{ align: [] }],
       [{ list: 'ordered' }, { list: 'bullet' }],
+      [{ indent: '-1' }, { indent: '+1' }],
       ['clean'],
     ],
   };
@@ -160,6 +162,7 @@ const NotesCompletionEditor = ({
         onChange={(e) => onChange("wordLimit", e.target.value)}
         style={{ ...defaultStyles.input, width: "300px" }}
       >
+        <option value="">(Để trống - không giới hạn)</option>
         <option value="ONE WORD ONLY">ONE WORD ONLY</option>
         <option value="NO MORE THAN TWO WORDS">NO MORE THAN TWO WORDS</option>
         <option value="NO MORE THAN THREE WORDS">NO MORE THAN THREE WORDS</option>
@@ -188,6 +191,12 @@ const NotesCompletionEditor = ({
         theme="snow"
         value={notesText}
         onChange={(value) => onChange("notesText", value)}
+        // Keep typed indentation if the editor is re-opened before saving.
+        onBlur={(_range, _source, editor) => {
+          const html = editor.getHTML();
+          const preserved = preserveNotesWhitespace(html);
+          if (preserved !== html) onChange("notesText", preserved);
+        }}
         modules={quillModules}
         placeholder={`Paste nội dung form/notes ở đây. Dùng ___ để đánh dấu chỗ trống.
 
@@ -264,9 +273,21 @@ VD:
               </div>
             ))}
           </div>
-          <p style={{ fontSize: "11px", color: "#6b7280", marginTop: "8px" }}>
-              Tip: Dùng <code>|</code> để có nhiều đáp án đúng. VD: <code>factories|factory</code>
-          </p>
+          {testType === 'exam-listening-v1' ? (
+            <div style={{ marginTop: "8px", padding: "10px 12px", backgroundColor: "#f8fafc", border: "1px solid #e5e7eb", borderRadius: "8px", fontSize: "12px", color: "#4b5563", lineHeight: 1.7 }}>
+              <strong>Cách nhập đáp án</strong>
+              <ul style={{ margin: "4px 0 0", paddingLeft: "18px" }}>
+                <li>Nhiều đáp án đúng: ngăn cách bằng <code>|</code> hoặc <code>/</code>. VD: <code>5 pm|17.00</code></li>
+                <li>Phần có hay không đều được: đặt trong ngoặc <code>( )</code>. VD: <code>computer(s)</code> nhận computer, computers</li>
+                <li>Số viết bằng chữ và bằng số phải ghi cả hai. VD: <code>five o'clock|5 o'clock</code></li>
+                <li>Không phân biệt chữ hoa, chữ thường.</li>
+              </ul>
+            </div>
+          ) : (
+            <p style={{ fontSize: "11px", color: "#6b7280", marginTop: "8px" }}>
+                Tip: Dùng <code>|</code> để có nhiều đáp án đúng. VD: <code>factories|factory</code>
+            </p>
+          )}
         </div>
       )}
 
@@ -283,17 +304,22 @@ VD:
             <h4 style={{ margin: "0 0 8px 0", color: "#92400e" }}>
               {notesTitle || "Notes"}
             </h4>
-            <p style={{ margin: "0 0 12px 0", fontSize: "13px", color: "#b45309", fontStyle: "italic" }}>
-              Write {wordLimit} for each answer.
-            </p>
-            <div 
-              style={{
-                whiteSpace: "pre-wrap",
-                lineHeight: "1.8",
-                fontSize: "14px",
-              }}
-              dangerouslySetInnerHTML={{ __html: generatePreview() }}
-            />
+            {wordLimit ? (
+              <p style={{ margin: "0 0 12px 0", fontSize: "13px", color: "#b45309", fontStyle: "italic" }}>
+                Write {wordLimit} for each answer.
+              </p>
+            ) : null}
+            <div className="ql-snow">
+              <div
+                className="ql-editor"
+                style={{
+                  padding: 0,
+                  lineHeight: "1.8",
+                  fontSize: "14px",
+                }}
+                dangerouslySetInnerHTML={{ __html: generatePreview() }}
+              />
+            </div>
             {scoreNote && (
               <div style={{
                 marginTop: "12px",

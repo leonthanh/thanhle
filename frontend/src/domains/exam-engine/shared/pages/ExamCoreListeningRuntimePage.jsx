@@ -2941,7 +2941,7 @@ const ExamCoreListeningRuntimePage = ({
                         renderColourWriteSection(section, secIdx, sectionStartNum)
                       ) : isGroupedPart ? (
                         <div
-                          className="cambridge-question-wrapper"
+                          className={`cambridge-question-wrapper${['abc', 'abcd'].includes(sectionType) ? ' cambridge-question-wrapper--choice' : ''}`}
                           style={{ padding: '10px 12px' }}
                         >
                           {section.questions?.map((q, qIdx) => {
