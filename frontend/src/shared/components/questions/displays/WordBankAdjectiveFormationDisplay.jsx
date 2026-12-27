@@ -1,6 +1,14 @@
 import React from 'react';
 
-const normalize = (value) => String(value || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+// One sentence can have two blanks; both are stored as one answer: "Will ... live".
+const BLANK_SEPARATOR = ' ... ';
+const normalize = (value) => String(value || '')
+  .normalize('NFKC')
+  .replace(/[\u2018\u2019\u201B\u02BC]/g, "'")
+  .replace(/\s*\.{3}\s*/g, BLANK_SEPARATOR)
+  .trim()
+  .toLowerCase()
+  .replace(/\s+/g, ' ');
 const acceptedAnswers = (value) => (
   Array.isArray(value)
     ? value.map(normalize).filter(Boolean)
@@ -8,9 +16,10 @@ const acceptedAnswers = (value) => (
 );
 const primaryAnswer = (value) => String(value || '').split(/[|/]/)[0].trim();
 
-const renderSentence = (text, renderBlank) => String(text || '').split(/(\{1\})/g).map((part, index) => (
-  part === '{1}' ? renderBlank(index) : part
-));
+const renderSentence = (text, renderBlank) => String(text || '').split(/(\{[12]\})/g).map((part, index) => {
+  const match = part.match(/^\{([12])\}$/);
+  return match ? renderBlank(Number(match[1]) - 1, index) : part;
+});
 
 const WordBankAdjectiveFormationDisplay = ({
   section,
@@ -37,12 +46,31 @@ const WordBankAdjectiveFormationDisplay = ({
         ))}
       </div>
       <div style={styles.items}>
+        {question.example?.questionText ? (
+          <div style={{ ...styles.item, fontStyle: 'italic' }}>
+            <strong>0.</strong>{' '}
+            {renderSentence(question.example.questionText, (_blankIndex, key) => (
+              <u key={key}>{question.example.correctAnswer}</u>
+            ))}
+          </div>
+        ) : null}
         {items.map((item, index) => {
           const questionNumber = startingNumber + index;
           const answerKey = `${section?.id || 'section'}-${index}`;
           const userAnswer = String(answers[answerKey] || '');
           const correctAnswer = item.correctAnswer || '';
           const isCorrect = acceptedAnswers(correctAnswer).includes(normalize(userAnswer));
+          const hasTwoBlanks = String(item.questionText || '').includes('{2}');
+          const blankValues = hasTwoBlanks ? userAnswer.split(BLANK_SEPARATOR) : [userAnswer];
+          const changeBlank = (blankIndex, value) => {
+            if (!hasTwoBlanks) {
+              onAnswerChange(answerKey, value);
+              return;
+            }
+            const next = [blankValues[0] || '', blankValues[1] || ''];
+            next[blankIndex] = value;
+            onAnswerChange(answerKey, next.some(Boolean) ? next.join(BLANK_SEPARATOR) : '');
+          };
 
           return (
             <div
@@ -56,14 +84,16 @@ const WordBankAdjectiveFormationDisplay = ({
               ) : (
                 <strong>{questionNumber}.</strong>
               )}{' '}
-              {renderSentence(item.questionText || '', (key) => (
+              {renderSentence(item.questionText || '', (blankIndex, key) => (
                 <React.Fragment key={key}>
                   <input
                     type="text"
-                    aria-label={`Question ${questionNumber}, word bank answer`}
-                    value={userAnswer}
+                    aria-label={hasTwoBlanks
+                      ? `Question ${questionNumber}, word bank answer ${blankIndex + 1}`
+                      : `Question ${questionNumber}, word bank answer`}
+                    value={blankValues[blankIndex] || ''}
                     disabled={submitted}
-                    onChange={(event) => onAnswerChange(answerKey, event.target.value)}
+                    onChange={(event) => changeBlank(blankIndex, event.target.value)}
                     style={{
                       ...styles.answer,
                       ...(submitted ? {
@@ -72,7 +102,7 @@ const WordBankAdjectiveFormationDisplay = ({
                       } : {}),
                     }}
                   />
-                  {submitted && !isCorrect && correctAnswer && (
+                  {submitted && !isCorrect && correctAnswer && blankIndex === (hasTwoBlanks ? 1 : 0) && (
                     <span style={styles.correctAnswer}>{primaryAnswer(correctAnswer)}</span>
                   )}
                 </React.Fragment>

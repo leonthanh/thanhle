@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const EMPTY_ITEM = { questionText: '', correctAnswer: '' };
-const renderPrompt = (text, renderBlank) => String(text || '').split(/(\{1\})/g).map((part, index) => (
-  part === '{1}' ? renderBlank(index) : part
+const renderPrompt = (text, renderBlank) => String(text || '').split(/(\{[12]\})/g).map((part, index) => (
+  /^\{[12]\}$/.test(part) ? renderBlank(index) : part
 ));
+const parseWords = (value) => value.split(/[\n,★✦]+/).map((word) => word.trim()).filter(Boolean);
 
 const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNumber = 1 }) => {
   const wordBank = Array.isArray(question.wordBank) ? question.wordBank : [];
@@ -17,12 +18,17 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
     )));
   };
 
+  // Keep the typed text so a trailing comma is not removed while typing.
+  const [wordBankDraft, setWordBankDraft] = useState(wordBank.join(', '));
+  const wordBankText = parseWords(wordBankDraft).join('\n') === wordBank.join('\n')
+    ? wordBankDraft
+    : wordBank.join(', ');
   const updateWordBank = (value) => {
-    onChange(
-      'wordBank',
-      value.split(/[\n,★]+/).map((word) => word.trim()).filter(Boolean)
-    );
+    setWordBankDraft(value);
+    onChange('wordBank', parseWords(value));
   };
+  const example = question.example || {};
+  const updateExample = (field, value) => onChange('example', { ...example, [field]: value });
 
   const addItem = () => {
     onChange('items', [...items, { ...EMPTY_ITEM }]);
@@ -56,7 +62,7 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
       <label style={{ ...styles.label, marginTop: 16 }}>Word bank — các từ cho sẵn</label>
       <textarea
         aria-label="Word bank"
-        value={wordBank.join(', ')}
+        value={wordBankText}
         onChange={(event) => updateWordBank(event.target.value)}
         placeholder="burglary, hacking, pickpocketing, shoplifting, theft, vandalism"
         rows={2}
@@ -65,6 +71,26 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
       <p style={styles.helpText}>
         Nhập các từ, ngăn cách bằng dấu phẩy hoặc xuống dòng. Word bank cần có ít nhất một từ thừa so với số câu.
       </p>
+
+      <section style={{ ...styles.itemCard, marginTop: 16 }}>
+        <label style={styles.label}>Câu ví dụ số 0 (không tính điểm, để trống nếu không có)</label>
+        <textarea
+          aria-label="Câu ví dụ"
+          value={example.questionText || ''}
+          onChange={(event) => updateExample('questionText', event.target.value)}
+          placeholder="My sister says she {1} when she goes to university in September."
+          rows={2}
+          style={styles.textarea}
+        />
+        <input
+          type="text"
+          aria-label="Đáp án ví dụ"
+          value={example.correctAnswer || ''}
+          onChange={(event) => updateExample('correctAnswer', event.target.value)}
+          placeholder="is going to leave home"
+          style={{ ...styles.input, marginTop: 8 }}
+        />
+      </section>
 
       <div style={styles.itemsList}>
         {items.map((item, index) => (
@@ -85,7 +111,7 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
               </button>
             </div>
 
-            <label style={styles.label}>Câu có chỗ trống — dùng {'{1}'}</label>
+            <label style={styles.label}>Câu có chỗ trống — dùng {'{1}'}, thêm {'{2}'} nếu câu có 2 chỗ trống</label>
             <textarea
               value={item.questionText || ''}
               onChange={(event) => updateItem(index, 'questionText', event.target.value)}
@@ -103,7 +129,9 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
               placeholder="shoplifting"
               style={styles.input}
             />
-            <span style={styles.helpText}>Có thể nhập đáp án tương đương, ngăn cách bằng |</span>
+            <span style={styles.helpText}>
+              Có thể nhập đáp án tương đương, ngăn cách bằng |. Câu 2 chỗ trống: ghi đáp án 2 ô cách nhau bằng ... (VD: Will ... live), đúng cả 2 ô mới có điểm.
+            </span>
           </section>
         ))}
       </div>
@@ -135,6 +163,12 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
             : <span style={styles.previewEmpty}>Chưa có từ trong word bank.</span>}
         </div>
         <div style={styles.previewItems}>
+          {example.questionText ? (
+            <div style={{ ...styles.previewItem, fontStyle: 'italic' }}>
+              <strong>0.</strong>{' '}
+              {renderPrompt(example.questionText, (key) => <u key={key}>{example.correctAnswer}</u>)}
+            </div>
+          ) : null}
           {items.map((item, index) => (
             <div key={index} id={`question-${startingNumber + index}`} style={styles.previewItem}>
               <strong>{startingNumber + index}.</strong>{' '}
