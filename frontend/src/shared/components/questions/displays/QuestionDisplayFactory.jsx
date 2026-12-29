@@ -52,6 +52,7 @@ const QuestionDisplayFactory = ({
   inlineFillInput = false,
   showScoreNote = true,
   isPrepare = false,
+  singleQuestionMode = false,
 }) => {
   const singleQuestion = section?.questions?.[0] || {};
   const baseKey = `${section?.id || 'section'}-${questionIndex}`;
@@ -565,6 +566,10 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          // Taking the test shows one question at a time; review lists them all, so show it once.
+          example={singleQuestionMode || !questionIndex
+            ? gatewayMetadata?.example || section?.questions?.[0]?.example
+            : null}
         />
       );
 

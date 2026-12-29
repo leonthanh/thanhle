@@ -12,6 +12,7 @@ const SentenceTransformationDisplay = ({
   submitted,
   answerKeyPrefix,
   answerKey,
+  example,
 }) => {
   const questionData = section?.questions?.[0] || section || {};
   const originalSentence = questionData.originalSentence || '';
@@ -65,6 +66,20 @@ const SentenceTransformationDisplay = ({
 
   return (
     <div style={styles.container}>
+      {example?.originalSentence && (
+        <div style={styles.example}>
+          <strong>Example:</strong>
+          <div>{example.originalSentence}</div>
+          <div>
+            {String(example.targetSentence || '').split(/[_…]+/).map((part, index) => (
+              <React.Fragment key={index}>
+                {index > 0 && <u style={{ fontWeight: 700 }}>{example.correctAnswer}</u>}
+                {part}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+      )}
       <div style={styles.card}>
         {/* Question number + original sentence */}
         <div style={styles.header}>
@@ -122,6 +137,7 @@ const SentenceTransformationDisplay = ({
 };
 
 const styles = {
+  example: { marginBottom: 12, padding: '10px 16px', border: '1px dashed #94a3b8', borderRadius: 8, background: '#f8fafc', color: '#334155', fontStyle: 'italic', lineHeight: 1.8 },
   container: {
     marginBottom: '20px',
   },
