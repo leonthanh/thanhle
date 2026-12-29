@@ -21,6 +21,7 @@ const SentenceTransformationEditor = ({
   onChange,
   startingNumber = 1,
   prepareMode = false,
+  questionIndex = 0,
 }) => {
   const originalSentence = question.originalSentence || '';
   const keyword = question.keyword || '';
@@ -28,6 +29,8 @@ const SentenceTransformationEditor = ({
   const correctAnswer = question.correctAnswer || '';
   const wordLimit = question.wordLimit || '1-3';
   const hint = question.hint || '';
+  const example = question.example || {};
+  const updateExample = (field, value) => onChange('example', { ...example, [field]: value });
 
   return (
     <div>
@@ -74,6 +77,28 @@ const SentenceTransformationEditor = ({
         >
           PET-PP: nhập câu gốc và câu viết lại có một chỗ trống (dùng ___). Không cần từ khóa;
           dấu ⇨ đã được thêm sẵn trước câu viết lại. Mỗi đáp án tối đa 3 từ và được chấm tự động.
+        </div>
+      )}
+
+      {/* One unscored example per section, stored on its first question */}
+      {prepareMode && questionIndex === 0 && (
+        <div style={{ marginBottom: "12px", padding: "12px", border: "1px dashed #94a3b8", borderRadius: "8px" }}>
+          <label style={styles.label}>Câu ví dụ của section (không tính điểm, để trống nếu không có)</label>
+          {[
+            ['originalSentence', 'Câu gốc ví dụ', 'Perhaps his arm is broken.'],
+            ['targetSentence', 'Câu viết lại ví dụ (dùng ___ cho chỗ trống)', 'His arm ___ broken.'],
+            ['correctAnswer', 'Đáp án ví dụ', 'might be'],
+          ].map(([field, label, placeholder]) => (
+            <input
+              key={field}
+              type="text"
+              aria-label={label}
+              value={example[field] || ''}
+              onChange={(e) => updateExample(field, e.target.value)}
+              placeholder={`${label} - VD: ${placeholder}`}
+              style={{ ...styles.input, marginBottom: "8px" }}
+            />
+          ))}
         </div>
       )}
 
