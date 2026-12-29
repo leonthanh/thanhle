@@ -1152,7 +1152,7 @@ const ExamCoreReadingRuntimePage = ({
           scorableCount++;
           const normalizeReportedAnswer = (value) => normalize(
             String(value || '').replace(/[\u2018\u2019\u201B\u02BC]/g, "'")
-          ).replace(/[.]+$/, '').trim();
+          ).replace(/\s+/g, ' ').replace(/[.]+$/, '').trim();
           const normalizeAnswer = questionType === 'word-bank-adjective-formation'
             ? (value) => normalizeReportedAnswer(String(value || '').replace(/\s*(\.{3}|\u2026)\s*/g, ' ... '))
             : ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation'].includes(questionType)

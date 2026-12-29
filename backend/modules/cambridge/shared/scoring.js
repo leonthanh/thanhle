@@ -122,6 +122,7 @@ const scoreQuestion = (userAnswer, correctAnswer, questionType) => {
       .replace(/[\u2018\u2019\u201B\u02BC]/g, "'")
       // Two-blank answers are stored as "first ... second".
       .replace(/\s*\.{3}\s*/g, ' ... ')
+      .replace(/\s+/g, ' ')
       .trim()
       .toLowerCase();
   const normalizeMc = (value) => String(value).trim().toUpperCase();

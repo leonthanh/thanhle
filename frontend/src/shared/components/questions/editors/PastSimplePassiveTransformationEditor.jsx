@@ -29,7 +29,7 @@ const PastSimplePassiveTransformationEditor = ({ question = {}, onChange, starti
     <div>
       <div style={styles.header}>
         <div>
-          <div style={styles.headerTitle}>Viết lại câu bị động thì quá khứ đơn</div>
+          <div style={styles.headerTitle}>Viết lại câu (ghép câu, bị động...)</div>
           <div style={styles.headerMeta}>
             Questions {startingNumber}-{startingNumber + items.length - 1} · 1 điểm/câu
           </div>
@@ -80,7 +80,7 @@ const PastSimplePassiveTransformationEditor = ({ question = {}, onChange, starti
 
             <div style={styles.frameGrid}>
               <label style={styles.label}>
-                Phần câu trước chỗ trống
+                Phần câu trước chỗ trống (để trống nếu học sinh viết cả câu)
                 <input
                   type="text"
                   aria-label={`Phần trước câu ${startingNumber + index}`}

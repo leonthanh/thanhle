@@ -696,9 +696,9 @@ export const QUESTION_TYPES = {
   'past-simple-passive-transformation': {
     id: 'past-simple-passive-transformation',
     label: 'Past Simple Passive Transformation',
-    labelVi: 'Viết lại câu bị động thì quá khứ đơn',
+    labelVi: 'Viết lại câu (ghép câu, bị động...)',
     iconName: 'fill',
-    description: 'Viết lại câu chủ động ở thì quá khứ đơn sang dạng bị động',
+    description: 'Viết lại hoặc ghép câu: học sinh gõ phần còn thiếu hoặc cả câu',
     editor: 'PastSimplePassiveTransformationEditor',
     defaultData: {
       instruction: 'Rewrite the sentences in the past simple passive.',
