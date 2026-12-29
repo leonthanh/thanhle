@@ -473,6 +473,8 @@ test("flexible Prepare scores word-bank completion with multiple extra words", (
   expect(result.detailedResults["0-0-0-0"].questionNumber).toBe(1);
   expect(result.detailedResults["0-0-0-4"].questionNumber).toBe(5);
 
+  // No extra words is fine; fewer words than sentences is not.
+  parts[0].sections[0].questions[0].wordBank.pop();
   parts[0].sections[0].questions[0].wordBank.pop();
   expect(validatePrepareParts(parts)).toBe(true);
   parts[0].sections[0].questions[0].wordBank.pop();
