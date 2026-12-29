@@ -66,10 +66,6 @@ const InlineChoiceDisplay = ({
               if (submitted) return;
               setOpenKey((prev) => (prev === questionKey ? null : questionKey));
             }}
-            onFocus={() => {
-              if (submitted) return;
-              setOpenKey((prev) => (prev === questionKey ? prev : questionKey));
-            }}
             style={{
               ...styles.inlineButton,
               ...(submitted && isCorrect ? styles.inlineSelectCorrect : null),

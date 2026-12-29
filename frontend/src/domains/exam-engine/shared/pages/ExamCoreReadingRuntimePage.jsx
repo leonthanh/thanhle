@@ -2082,8 +2082,15 @@ const ExamCoreReadingRuntimePage = ({
     && /\bExercise\s*[34]\b/i.test(String(
       currentQuestion?.section?.sectionTitle || currentQuestion?.section?.title || ''
     ));
+  // Prepare A/B/C questions with nothing for the left column use one centred panel.
+  const isPrepareCenteredChoiceSection = isFlexiblePrepareReadingWriting
+    && currentQuestion?.section?.questionType === 'abc'
+    && !currentQuestion.part?.passage
+    && !currentQuestion.part?.imageUrl
+    && [undefined, null, '', '<p><br></p>'].includes(currentQuestion.question?.passage);
   const isPrepareCenteredSinglePanelSection = isPrepareSentenceTransformationSection
-    || isPrepareCenteredFillSection;
+    || isPrepareCenteredFillSection
+    || isPrepareCenteredChoiceSection;
   const isGatewaySinglePanelSection = isGatewayReadingWriting
     && (isPrepareCenteredSinglePanelSection ||
       (isLegacyPrepareReadingWriting && isGatewayOpenQuestionSection) ||
@@ -4291,7 +4298,7 @@ const ExamCoreReadingRuntimePage = ({
 
             {/* Right Column - Questions */}
             <div
-              className={`cambridge-questions-column${isGatewaySinglePanelSection ? ' cambridge-questions-column--gateway-single-panel' : ''}${isPrepareCenteredSinglePanelSection ? ' cambridge-questions-column--prepare-centered' : ''}`}
+              className={`cambridge-questions-column${isGatewaySinglePanelSection ? ' cambridge-questions-column--gateway-single-panel' : ''}${isPrepareCenteredSinglePanelSection ? ' cambridge-questions-column--prepare-centered' : ''}${isPrepareCenteredChoiceSection ? ' cambridge-questions-column--prepare-choice' : ''}`}
               style={{ width: isGatewaySinglePanelSection ? '100%' : `${100 - leftWidth}%` }}
             >
               {currentQuestion && (

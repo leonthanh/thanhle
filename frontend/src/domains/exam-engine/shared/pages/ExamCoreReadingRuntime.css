@@ -2381,6 +2381,12 @@ body.dark-mode .cambridge-question-wrapper > div > div > div[style*="background"
   margin: 0 auto 5px !important;
 }
 
+/* A/B/C choices: narrower card with inner spacing, so the options do not stretch. */
+.cambridge-test-container--prepare .cambridge-questions-column--prepare-choice .cambridge-question-wrapper {
+  max-width: 720px;
+  padding: 16px !important;
+}
+
 .cambridge-test-container--prepare .picture-vocabulary-fill-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   max-width: 900px;
