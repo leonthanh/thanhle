@@ -11,3 +11,9 @@ describe('question answer matching', () => {
     expect(getPrimaryAnswer('That new soap opera looks great')).toBe('That new soap opera looks great');
   });
 });
+
+test('ignores a stray space inside a contraction', () => {
+  expect(isAnswerAccepted('Phones aren’ t allowed in Jo’s school.', "Phones aren't allowed in Jo's school")).toBe(true);
+  expect(isAnswerAccepted('I ’m here', "I'm here")).toBe(true);
+  expect(isAnswerAccepted('arent', "aren't")).toBe(false);
+});

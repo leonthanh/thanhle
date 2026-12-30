@@ -57,6 +57,7 @@ import {
 import { resolveShareImageUrl, resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import { getRuntimeSyncRateLimitMessage } from "../../../../shared/utils/runtimeRateLimit";
 import { formatStudentDisplayName } from "../../../../shared/utils/personName";
+import { joinContractions } from "../../../../shared/utils/questionAnswerMatching";
 import {
   getServerCooldownMs,
   recordRuntimeSyncRequestMetric,
@@ -1190,7 +1191,7 @@ const ExamCoreReadingRuntimePage = ({
           const answer = answers[`${q.partIndex}-${q.sectionIndex}-${q.questionIndex}-${itemIndex}`];
           scorableCount++;
           const normalizeReportedAnswer = (value) => normalize(
-            String(value || '').replace(/[\u2018\u2019\u201B\u02BC]/g, "'")
+            joinContractions(String(value || '').replace(/[\u2018\u2019\u201B\u02BC]/g, "'"))
           ).replace(/\s+/g, ' ').replace(/[.]+$/, '').trim();
           const normalizeAnswer = questionType === 'word-bank-adjective-formation'
             ? (value) => normalizeReportedAnswer(String(value || '').replace(/\s*(\.{3}|\u2026)\s*/g, ' ... '))

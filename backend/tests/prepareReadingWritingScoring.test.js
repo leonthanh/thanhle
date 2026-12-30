@@ -997,3 +997,16 @@ test("Prepare writing accepts custom rubric criteria totaling ten points", () =>
     allowIncompleteContent: true,
   })).toBe(true);
 });
+
+test("a stray space inside a contraction from pasted text is still correct", () => {
+  const parts = [{ sections: [{ questionType: "fill", questions: [
+    { questionText: "Q", correctAnswer: "Phones aren't allowed in Jo's school" },
+    { questionText: "Q", correctAnswer: "aren't" },
+  ] }] }];
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, {
+    "0-0-0": "Phones aren’ t allowed in Jo’s school.",
+    "0-0-1": "arent",
+  });
+  expect(result.detailedResults["0-0-0"].isCorrect).toBe(true);
+  expect(result.detailedResults["0-0-1"].isCorrect).toBe(false);
+});
