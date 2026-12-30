@@ -3089,9 +3089,34 @@ body .select-test-card .select-test-cardCompletionState {
   color: #ffffff;
 }
 
-body .select-test-card .select-test-cardPlacementState.is-active {
-  background: #ffffff;
-  color: var(--level-from, #0f3f94);
+/* Skill, mã lớp, giáo viên, placement: chỉ chữ trắng, không nền viên thuốc. */
+body .select-test-card.select-test-card .select-test-cardBadge,
+body .select-test-card.select-test-card .select-test-chip,
+body .select-test-card.select-test-card .select-test-cardPill,
+body .select-test-card.select-test-card .select-test-cardPlacementState {
+  padding-left: 0;
+  padding-right: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+/* Mã lớp và giáo viên mỗi thứ một dòng để các thẻ đều nhau. */
+body .select-test-card.select-test-card .select-test-cardMeta--grid {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* Chấm tròn để còn nhận ra đề đang bật placement. */
+body .select-test-card .select-test-cardPlacementState.is-active::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #4ade80;
 }
 
 body .select-test-card .select-test-cardTitleBadge {
