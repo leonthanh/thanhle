@@ -12,6 +12,12 @@ import TestStartModal from "../../../../shared/components/TestStartModal";
 import ConfirmModal from "../../../../shared/components/ConfirmModal";
 import ExamCoreResultsModal from "../../../exam-engine/shared/components/ExamCoreResultsModal";
 import LineIcon from "../../../../shared/components/LineIcon.jsx";
+import {
+  FlagCountBadge,
+  NavFlagIcon,
+  SubmitReview,
+  useStoredFlags,
+} from "../../../../shared/components/flags/QuestionFlags";
 import { useTheme } from "../../../../shared/contexts/ThemeContext";
 import {
   formatClock,
@@ -111,7 +117,6 @@ const DoCambridgeListeningTest = () => {
   const [testStarted, setTestStarted] = useState(false);
   const [startedAudioByPart, setStartedAudioByPart] = useState({});
   const [showAudioTip, setShowAudioTip] = useState(false);
-  const [flaggedQuestions, setFlaggedQuestions] = useState(() => new Set());
   const [audioError, setAudioError] = useState(null);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [hasResumeAudio, setHasResumeAudio] = useState(false);
@@ -168,6 +173,7 @@ const DoCambridgeListeningTest = () => {
   }, [id, placementContext.placementAttemptItemToken, testType]);
 
   const annotationStorageKey = useMemo(() => `${storageKey}:annotations`, [storageKey]);
+  const [flaggedQuestions, setFlaggedQuestions] = useStoredFlags(`${storageKey}:flags`);
 
   const currentStudentName = useMemo(() => {
     const user = getStoredUser();
@@ -1679,7 +1685,7 @@ const DoCambridgeListeningTest = () => {
 
       return next;
     });
-  }, [questionIndex]);
+  }, [questionIndex, setFlaggedQuestions]);
 
   // Divider resize handlers (match Reading UI)
   const handleMouseDown = (e) => {
@@ -1827,6 +1833,13 @@ const DoCambridgeListeningTest = () => {
     [questionIndex]
   );
 
+  // One row per question number, for the reminder in the submit dialog.
+  const reviewQuestions = (questionIndex?.orderedKeys || []).map((item, idx) => ({
+    id: item.key,
+    label: item.number,
+    jump: () => goToKeyIndex(idx),
+  }));
+
   // Confirm and submit
   const confirmSubmit = async () => {
     try {
@@ -1860,6 +1873,7 @@ const DoCambridgeListeningTest = () => {
       submissionIdRef.current = null;
       try {
         localStorage.removeItem(storageKey);
+        setFlaggedQuestions(new Set());
       } catch {
         // ignore
       }
@@ -1899,6 +1913,7 @@ const DoCambridgeListeningTest = () => {
         submissionIdRef.current = null;
         try {
           localStorage.removeItem(storageKey);
+          setFlaggedQuestions(new Set());
         } catch {
           // ignore
         }
@@ -2051,7 +2066,7 @@ const DoCambridgeListeningTest = () => {
   }
 
   return (
-    <div ref={annotationContentRef} className="cambridge-test-container" data-student-annotation-layout="true">
+    <div ref={annotationContentRef} className="cambridge-test-container cambridge-test-container--general" data-student-annotation-layout="true">
       <ExtensionToast message={extensionToast} />
       <ExtensionToast message={runtimeLimitToast} label="Autosave" tone="warning" top={152} />
       {/* Header */}
@@ -3424,6 +3439,7 @@ const DoCambridgeListeningTest = () => {
                 >
                   <span className="cambridge-part-label">Part</span>
                   <span className="cambridge-part-number">{p.partIndex + 1}</span>
+                  <FlagCountBadge count={p.keys.filter((item) => flaggedQuestions.has(item.key)).length} />
                 </button>
 
                 {isActive && (
@@ -3439,9 +3455,7 @@ const DoCambridgeListeningTest = () => {
                       >
                         {item.hiddenLabel ? '●' : item.number}
                         {flaggedQuestions.has(item.key) && (
-                          <span className="nav-flag-icon" aria-hidden="true">
-                            <InlineIcon name="flag" size={14} />
-                          </span>
+                          <NavFlagIcon />
                         )}
                       </button>
                     ))}
@@ -3505,9 +3519,14 @@ const DoCambridgeListeningTest = () => {
             <div style={{ fontWeight: 700, marginBottom: 6 }}>
               Progress summary
             </div>
-            <div>
+            <div style={{ marginBottom: 10 }}>
               Answered {answeredCount} of {totalQuestions} questions.
             </div>
+            <SubmitReview
+              flagged={reviewQuestions.filter((item) => flaggedQuestions.has(item.id))}
+              unanswered={reviewQuestions.filter((item) => !answers[item.id])}
+              onClose={() => setShowConfirm(false)}
+            />
           </div>
         }
       />

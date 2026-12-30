@@ -154,7 +154,7 @@ const styles = {
   instructions: {
     margin: 0,
     fontSize: '14px',
-    color: '#0369a1',
+    color: 'var(--lv-accent, #0369a1)',
     lineHeight: 1.6,
   },
   storyCard: {
@@ -202,7 +202,7 @@ const styles = {
     justifyContent: 'center',
     width: '32px',
     height: '32px',
-    backgroundColor: '#8b5cf6',
+    backgroundColor: 'var(--lv-accent, #8b5cf6)',
     color: '#fff',
     borderRadius: '50%',
     fontWeight: 600,

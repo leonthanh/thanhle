@@ -23,6 +23,14 @@ import {
 } from "../../../shared/utils/runtimeSync";
 import ExtensionToast from "../../../shared/components/ExtensionToast";
 import TestStartModal from "../../../shared/components/TestStartModal";
+import ConfirmModal from "../../../shared/components/ConfirmModal";
+import {
+  FlagButton,
+  FlagCountBadge,
+  SubmitReview,
+  toggleInSet,
+  useStoredFlags,
+} from "../../../shared/components/flags/QuestionFlags";
 import InlineIcon from "../../../shared/components/InlineIcon.jsx";
 import {
   buildPlacementAttemptPath,
@@ -148,6 +156,8 @@ const WritingTest = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState("");
   const [activeTask, setActiveTask] = useState("task1");
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [flags, setFlags] = useStoredFlags(`writing_flags:${uid}:${writingStorageScope}`);
   const [testData, setTestData] = useState(null);
   const [feedback, setFeedback] = useState("");
   const [isMobile, setIsMobile] = useState(typeof window !== "undefined" ? window.innerWidth <= 768 : false);
@@ -784,6 +794,7 @@ const WritingTest = () => {
       }
 
       localStorage.removeItem(writingTask1Key);
+      setFlags(new Set());
       localStorage.removeItem(writingTask2Key);
       localStorage.removeItem(writingTimeKey);
       localStorage.removeItem(writingStartedKey);
@@ -812,6 +823,7 @@ const WritingTest = () => {
       setIsSubmitting(false);
     }
   }, [
+    setFlags,
     exitPath,
     isPlacementRuntime,
     isSubmitting,
@@ -986,6 +998,10 @@ const WritingTest = () => {
 
   // Tính progress cho vòng tròn
   const totalWords = countWords(task1) + countWords(task2);
+  const writingReviewItems = [
+    { id: "task1", label: "Task 1", text: task1, jump: () => setActiveTask("task1") },
+    { id: "task2", label: "Task 2", text: task2, jump: () => setActiveTask("task2") },
+  ];
   const minWords = 150 + 250;
   const progress = Math.min(totalWords / minWords, 1);
   const progressRingStateClass = isTimeCritical
@@ -1035,7 +1051,7 @@ const WritingTest = () => {
             </div>
           </div>
           <button
-            onClick={handleSubmit}
+            onClick={() => setShowConfirm(true)}
             className="writing-test-submit-btn"
             disabled={isSubmitting || attemptLimitReached}
           >
@@ -1104,6 +1120,11 @@ const WritingTest = () => {
 
         <div className="writing-test-right-pane">
           <h3 className="writing-test-answer-heading">
+            <FlagButton
+              flagged={flags.has(activeTask)}
+              onToggle={() => setFlags((previous) => toggleInSet(previous, activeTask))}
+              label={`Flag ${activeTask === "task1" ? "Task 1" : "Task 2"}`}
+            />
             Your Answer – {activeTask.toUpperCase()} (
             {countWords(activeTask === "task1" ? task1 : task2)} words)
           </h3>
@@ -1125,15 +1146,38 @@ const WritingTest = () => {
           className={`writing-test-task-btn ${activeTask === "task1" ? "is-active" : ""}`.trim()}
         >
           Task 1
+          <FlagCountBadge count={flags.has("task1") ? 1 : 0} />
         </button>
         <button
           onClick={() => setActiveTask("task2")}
           className={`writing-test-task-btn ${activeTask === "task2" ? "is-active" : ""}`.trim()}
         >
           Task 2
+          <FlagCountBadge count={flags.has("task2") ? 1 : 0} />
         </button>
         {/* Submit moved to header to avoid accidental clicks next to Task 2 */}
       </div>
+      <ConfirmModal
+        isOpen={showConfirm}
+        onClose={() => setShowConfirm(false)}
+        onConfirm={() => {
+          setShowConfirm(false);
+          handleSubmit();
+        }}
+        title="Submit writing test?"
+        message="Are you sure you want to submit your answers? After submission, you will not be able to edit them."
+        type="info"
+        iconName="writing"
+        confirmText="Submit now"
+        cancelText="Keep working"
+        extraContent={
+          <SubmitReview
+            flagged={writingReviewItems.filter((item) => flags.has(item.id))}
+            unanswered={writingReviewItems.filter((item) => !item.text.trim())}
+            onClose={() => setShowConfirm(false)}
+          />
+        }
+      />
       {message && !submitted && (
         <div className={`writing-test-message-banner ${messageToneClass}`.trim()}>
           {message}

@@ -14,6 +14,15 @@ import LineIcon from "../../../shared/components/LineIcon.jsx";
 import ExtensionToast from "../../../shared/components/ExtensionToast";
 import StudentAnnotations from "../../../shared/components/StudentAnnotations.jsx";
 import TestStartModal from "../../../shared/components/TestStartModal";
+import {
+  FlagCountBadge,
+  ItemFlag,
+  ItemFlagContext,
+  NavFlagIcon,
+  SubmitReview,
+  toggleInSet,
+  useStoredFlags,
+} from "../../../shared/components/flags/QuestionFlags";
 import "../styles/ReadingTestRuntime.css";
 import {
   hasPlaceholderPattern,
@@ -231,6 +240,7 @@ const DoReadingTest = () => {
   const readingExpiresKey = `reading_test_${id}_expiresAt:${storageUserId}`;
   const readingStartedKey = `reading_test_${id}_started:${storageUserId}`;
   const readingSubmissionKey = `reading_test_${id}_submissionId:${storageUserId}`;
+  const [flags, setFlags] = useStoredFlags(`${readingAnswersKey}:flags`);
 
   // Track absolute expiry so we can survive power-loss (ref avoids stale closure in effects)
   const expiresAtRef = React.useRef(null);
@@ -1813,6 +1823,7 @@ const DoReadingTest = () => {
 
       // Clear saved answers and timer so returning student gets a fresh attempt
       localStorage.removeItem(readingAnswersKey);
+      setFlags(new Set());
       localStorage.removeItem(readingExpiresKey);
       localStorage.removeItem(readingStartedKey);
       localStorage.removeItem(readingSubmissionKey);
@@ -2043,6 +2054,16 @@ const DoReadingTest = () => {
     totalQuestionsInPassage += countQuestionsInSection(s.questions);
   }
 
+  const itemFlags = {
+    isFlagged: (number) => flags.has(number),
+    toggle: (number) => setFlags((previous) => toggleInSet(previous, number)),
+  };
+  const toReviewItem = (number) => ({
+    id: number,
+    label: number,
+    jump: () => scrollToQuestion(number),
+  });
+
   // Render multiple choice many (checkboxes) - Multi-select style (matching listening)
   const renderMultipleChoiceMany = (question, startNumber, count = 2) => {
     const options = question.options || [];
@@ -2064,6 +2085,7 @@ const DoReadingTest = () => {
       >
         {/* Question number badge + text */}
         <div className="multi-select-header">
+          <ItemFlag questionNumber={realStartNum} />
           <span className="multi-select-badge">{realStartNum}-{endNumber}</span>
           <span className="multi-select-question-text">{question.questionText}</span>
         </div>
@@ -2252,8 +2274,11 @@ const DoReadingTest = () => {
       >
         {/* Hide single question number for multi-question blocks - show range instead */}
         {!isMultiQuestionBlock && (
-          <div className={`question-number ${isAnswered ? "answered" : ""}`}>
-            {questionNumber}
+          <div className="question-number-col">
+            <div className={`question-number ${isAnswered ? "answered" : ""}`}>
+              {questionNumber}
+            </div>
+            <ItemFlag questionNumber={questionNumber} />
           </div>
         )}
 
@@ -2608,6 +2633,7 @@ const DoReadingTest = () => {
                                   thisVal ? "answered" : ""
                                 }`}
                               >
+                                <ItemFlag questionNumber={questionNumber + thisIndex} />
                                 <span className="paragraph-question-number">
                                   {questionNumber + thisIndex}
                                 </span>
@@ -2983,6 +3009,7 @@ const DoReadingTest = () => {
                         }
                         onMouseLeave={handleParagraphUnhighlight}
                       >
+                        <ItemFlag questionNumber={actualQuestionNum} />
                         <span className="paragraph-question-number">
                           {actualQuestionNum}
                         </span>
@@ -3123,6 +3150,7 @@ const DoReadingTest = () => {
                           }}
                           style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                         >
+                          <ItemFlag questionNumber={blankNum} />
                           <span className="cloze-inline-number">{blankNum}</span>
                           {blankInput}
                         </span>
@@ -3202,6 +3230,7 @@ const DoReadingTest = () => {
                                 setActiveQuestion(blankNum);
                               }}
                             >
+                              <ItemFlag questionNumber={blankNum} />
                               <span className="cloze-inline-number">{blankNum}</span>
                               {question.options && question.options.length > 0 ? (
                                 <select
@@ -3252,6 +3281,7 @@ const DoReadingTest = () => {
                         setActiveQuestion(blankQuestionNum);
                       }}
                     >
+                      <ItemFlag questionNumber={blankQuestionNum} />
                       <span className="cloze-blank-number">
                         {blank.id || blankQuestionNum}.
                       </span>
@@ -3518,6 +3548,7 @@ const DoReadingTest = () => {
             </span>
           </div>
 
+          <ItemFlagContext.Provider value={itemFlags}>
           <div className="questions-list">
             {currentSections.map((section, sectionIdx) => {
               const sectionQuestions = section.questions || [];
@@ -3704,6 +3735,7 @@ const DoReadingTest = () => {
               );
             })}
           </div>
+          </ItemFlagContext.Provider>
         </div>
       </main>
 
@@ -3750,6 +3782,11 @@ const DoReadingTest = () => {
                   <span className="number">{part.answered}</span> of{" "}
                   <span className="total">{part.count}</span>
                 </span>
+                <FlagCountBadge
+                  count={buildQuestionGroups(part.index)
+                    .flatMap((group) => group.questionNumbers)
+                    .filter((number) => flags.has(number)).length}
+                />
                 <span className="part-caret">
                   {expandedPart === part.index ? "▾" : "▸"}
                 </span>
@@ -3776,6 +3813,7 @@ const DoReadingTest = () => {
 ? group.questionNumbers[0]
   : `${group.questionNumbers[0]}-${group.questionNumbers[group.questionNumbers.length - 1]}`;
                   const isMerged = group.type === "multi-select";
+                  const isFlagged = group.questionNumbers.some((number) => flags.has(number));
                   
                   return (
                     <button
@@ -3784,7 +3822,7 @@ const DoReadingTest = () => {
                       data-testid={`nav-question-${group.start}`}
                       className={`nav-question-btn ${
                         isAnswered ? "answered" : ""
-                      } ${isActive ? "active" : ""} ${isMerged ? "merged" : ""}`}
+                      } ${isActive ? "active" : ""} ${isMerged ? "merged" : ""} ${isFlagged ? "flagged" : ""}`}
                       title={
                         isAnswered ? `Questions ${label} answered` : `Questions ${label}`
                       }
@@ -3800,6 +3838,7 @@ const DoReadingTest = () => {
 }}
                     >
                       {label}
+                      {isFlagged && <NavFlagIcon />}
                     </button>
                   );
                 })}
@@ -3826,16 +3865,12 @@ const DoReadingTest = () => {
         cancelText="Keep working"
         hideCancel={timeUp}
         extraContent={
-          !timeUp && stats.unanswered.length > 0 ? (
-            <div>
-              <div style={{ fontWeight: 700, marginBottom: 6 }}>
-                Unanswered questions: {stats.unanswered.length}
-              </div>
-              <div>
-                {stats.unanswered.slice(0, 10).join(", ")}
-                {stats.unanswered.length > 10 ? "..." : ""}
-              </div>
-            </div>
+          !timeUp ? (
+            <SubmitReview
+              flagged={[...flags].sort((x, y) => x - y).map(toReviewItem)}
+              unanswered={stats.unanswered.map(toReviewItem)}
+              onClose={() => setShowConfirm(false)}
+            />
           ) : null
         }
       />
@@ -3848,6 +3883,7 @@ const DoReadingTest = () => {
           // Also explicitly remove persisted localStorage keys synchronously to avoid races
           try {
             localStorage.removeItem(readingAnswersKey);
+            setFlags(new Set());
             localStorage.removeItem(readingExpiresKey);
             localStorage.removeItem(readingStartedKey);
             expiresAtRef.current = null;

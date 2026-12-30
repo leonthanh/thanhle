@@ -1,0 +1,206 @@
+/* Flags take the colour of the level being taken. IX pages have no level class,
+   so navy is the default. Every Cambridge-style runtime without a more specific
+   class below is Orange. Prepare containers also carry the Gateway class, so the
+   Prepare rule has to stay after the Gateway one. */
+:root {
+  --flag-color: #0e276f;
+  --flag-edge: #06143f;
+  --flag-soft: rgba(14, 39, 111, 0.12);
+}
+
+.cambridge-test-container {
+  --flag-color: #d45512;
+  --flag-edge: #8f3608;
+  --flag-soft: rgba(212, 85, 18, 0.14);
+}
+
+.cambridge-test-container.cambridge-test-container--general {
+  --flag-color: #0369a1;
+  --flag-edge: #06446a;
+  --flag-soft: rgba(3, 105, 161, 0.13);
+}
+
+.cambridge-test-container.cambridge-test-container--gateway,
+.cambridge-test-container.cambridge-test-container--gateway-listening {
+  --flag-color: #2f7d46;
+  --flag-edge: #174a27;
+  --flag-soft: rgba(47, 125, 70, 0.14);
+}
+
+.cambridge-test-container.cambridge-test-container--prepare,
+.cambridge-test-container.cambridge-test-container--prepare-listening {
+  --flag-color: #c42b1c;
+  --flag-edge: #7f1a10;
+  --flag-soft: rgba(196, 43, 28, 0.12);
+}
+
+/* Question number buttons. The number row scrolls sideways and clips anything
+   drawn outside a button, so the flag mark has to stay inside it. */
+button.cambridge-question-num-btn.flagged,
+.cambridge-footer .cambridge-questions-inline button.cambridge-question-num-btn.flagged,
+.cambridge-test-container .cambridge-footer .cambridge-questions-inline button.cambridge-question-num-btn.flagged,
+button.nav-question-btn.flagged,
+.ix-nav-box.flagged,
+.question-nav-panel .palette-part-items button.nav-question-btn.flagged {
+  position: relative;
+  background: var(--flag-color) !important;
+  border-color: var(--flag-edge) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+button.cambridge-question-num-btn.flagged.active,
+.cambridge-footer .cambridge-questions-inline button.cambridge-question-num-btn.flagged.active,
+button.nav-question-btn.flagged.active {
+  border: 3px solid var(--flag-edge) !important;
+  box-shadow: inset 0 0 0 2px #fff !important;
+}
+
+.cambridge-question-num-btn .nav-flag-icon,
+.nav-question-btn .nav-flag-icon,
+.ix-nav-box .nav-flag-icon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 13px;
+  height: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--flag-color);
+  line-height: 1;
+  pointer-events: none;
+  animation: none;
+  filter: none;
+}
+
+/* Count shown on a part / exercise tab */
+.flag-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  border: 1px solid #fff;
+  background: var(--flag-color);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Small flag next to one question */
+.item-flag-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 6px 0 2px;
+  padding: 0;
+  vertical-align: middle;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.item-flag-button:hover {
+  border-color: var(--flag-color);
+  color: var(--flag-color);
+}
+
+.item-flag-button.flagged {
+  border-color: var(--flag-edge);
+  background: var(--flag-color);
+  color: #fff;
+}
+
+/* Submit dialog */
+.submit-review {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.submit-review__title {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.submit-review__group--flagged .submit-review__title { color: var(--flag-color); }
+.submit-review__group--unanswered .submit-review__title { color: #dc2626; }
+
+.submit-review__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 116px;
+  overflow-y: auto;
+}
+
+.submit-review__chip {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.submit-review__group--flagged .submit-review__chip {
+  border: 1.5px solid var(--flag-edge);
+  background: var(--flag-color);
+  color: #fff;
+}
+
+.submit-review__group--unanswered .submit-review__chip {
+  border: 1.5px solid #fca5a5;
+  background: #fff;
+  color: #b91c1c;
+}
+
+.submit-review__hint { font-size: 12px; opacity: 0.8; }
+.submit-review__done { font-weight: 700; }
+
+.ix-nav-box { position: relative; }
+
+/* IX Reading: flag sits under the round question number */
+.question-number-col {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.question-number-col .item-flag-button { margin: 0; }
+
+/* Corner flag on a question card, and the card it marks */
+@keyframes flagPulseLevel {
+  0%, 100% { box-shadow: 0 0 0 0 var(--flag-soft); }
+  50% { box-shadow: 0 0 0 8px var(--flag-soft); }
+}
+
+.cambridge-test-container button.cambridge-flag-button.flagged {
+  animation-name: flagPulseLevel;
+}
+
+.cambridge-test-container button.cambridge-flag-button:hover,
+.cambridge-test-container button.cambridge-flag-button.flagged {
+  color: var(--flag-color);
+  background: var(--flag-soft);
+  border-color: var(--flag-color);
+  box-shadow: 0 10px 22px var(--flag-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cambridge-test-container button.cambridge-flag-button.flagged { animation: none; }
+}

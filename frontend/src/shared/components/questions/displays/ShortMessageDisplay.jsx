@@ -107,13 +107,13 @@ const styles = {
   header: {
     marginBottom: '20px',
     paddingBottom: '16px',
-    borderBottom: '2px solid #0e276f',
+    borderBottom: '2px solid var(--lv-primary, #0e276f)',
   },
   questionTitle: {
     margin: '0 0 12px',
     fontSize: '18px',
     fontWeight: 600,
-    color: '#0e276f',
+    color: 'var(--lv-primary, #0e276f)',
   },
   instruction: {
     fontSize: '14px',
@@ -122,7 +122,7 @@ const styles = {
     backgroundColor: '#f0f9ff',
     padding: '12px 16px',
     borderRadius: '8px',
-    borderLeft: '4px solid #3b82f6',
+    borderLeft: '4px solid var(--lv-accent, #3b82f6)',
   },
   content: {
     display: 'grid',

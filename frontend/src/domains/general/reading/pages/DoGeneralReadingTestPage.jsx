@@ -13,6 +13,12 @@ import StudentAnnotations from "../../../../shared/components/StudentAnnotations
 import TestStartModal from "../../../../shared/components/TestStartModal";
 import ConfirmModal from "../../../../shared/components/ConfirmModal";
 import InlineIcon from "../../../../shared/components/InlineIcon.jsx";
+import {
+  FlagCountBadge,
+  NavFlagIcon,
+  SubmitReview,
+  useStoredFlags,
+} from "../../../../shared/components/flags/QuestionFlags";
 import { TEST_CONFIGS } from "../../../../shared/config/questionTypes";
 import QuestionDisplayFactory from "../../../../shared/components/questions/displays/QuestionDisplayFactory";
 import PrepositionGapFillDisplay from "../../../../shared/components/questions/displays/PrepositionGapFillDisplay";
@@ -166,7 +172,7 @@ const DoGeneralReadingTest = ({
   /* eslint-disable-next-line no-unused-vars */
   const [activeQuestion, setActiveQuestion] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0); // Current question number
-  const [flaggedQuestions, setFlaggedQuestions] = useState(new Set()); // Flagged questions
+  const [flaggedQuestions, setFlaggedQuestions] = useStoredFlags(`${camReadAnsKey}:flags`);
   const [hasSavedProgress, setHasSavedProgress] = useState(false);
   const testType = useMemo(
     () => String(test?.testType || routeTestType || 'general-reading-60').trim().toLowerCase(),
@@ -471,6 +477,7 @@ const DoGeneralReadingTest = ({
           localStorage.removeItem(camReadTimeKey);
           localStorage.removeItem(camReadAnsKey);
           localStorage.removeItem(camReadSubmissionKey);
+          setFlaggedQuestions(new Set());
           // If there's no saved progress, force start modal again
           localStorage.removeItem(camReadStartKey);
           setStarted(false);
@@ -497,6 +504,7 @@ const DoGeneralReadingTest = ({
     syncTimingState,
     testConfig.duration,
     startedKey,
+    setFlaggedQuestions,
   ]);
 
   // Timer countdown
@@ -822,6 +830,7 @@ const DoGeneralReadingTest = ({
       localStorage.removeItem(camReadAnsKey);
       localStorage.removeItem(camReadStartKey);
       localStorage.removeItem(camReadSubmissionKey);
+      setFlaggedQuestions(new Set());
       expiresAtRef.current = null;
       submissionIdRef.current = null;
 
@@ -867,6 +876,7 @@ const DoGeneralReadingTest = ({
         localStorage.removeItem(camReadAnsKey);
         localStorage.removeItem(camReadStartKey);
         localStorage.removeItem(camReadSubmissionKey);
+        setFlaggedQuestions(new Set());
         expiresAtRef.current = null;
         submissionIdRef.current = null;
       }
@@ -1678,6 +1688,13 @@ const DoGeneralReadingTest = ({
     });
   };
 
+  // Used by the reminder list in the submit dialog.
+  const toReviewItem = ({ entry, index }) => ({
+    id: entry.key,
+    label: isNumberedQuestion(entry) ? entry.questionNumber : 'Writing',
+    jump: () => goToQuestion(index),
+  });
+
   // Divider resize handlers
   const handleMouseDown = (e) => {
     e.preventDefault();
@@ -1761,7 +1778,7 @@ const DoGeneralReadingTest = ({
   }
 
   return (
-    <div ref={annotationContentRef} className={`cambridge-test-container bg-slate-50${examType === 'MOVERS' ? ' cambridge-movers' : ''}`} data-student-annotation-layout="true">
+    <div ref={annotationContentRef} className={`cambridge-test-container cambridge-test-container--general bg-slate-50${examType === 'MOVERS' ? ' cambridge-movers' : ''}`} data-student-annotation-layout="true">
       <ExtensionToast message={extensionToast} />
       <ExtensionToast message={runtimeLimitToast} label="Autosave" tone="warning" top={152} />
       {/* Start Modal (only starts timer after click) */}
@@ -1804,6 +1821,7 @@ const DoGeneralReadingTest = ({
                   localStorage.removeItem(camReadAnsKey);
                   localStorage.removeItem(camReadStartKey);
                   localStorage.removeItem(camReadSubmissionKey);
+                  setFlaggedQuestions(new Set());
                 } catch {
                   // ignore
                 }
@@ -3320,6 +3338,7 @@ const DoGeneralReadingTest = ({
                   {!isActive && totalInPart > 0 && (
                     <span className="cambridge-part-badge">{answeredInPart}/{totalInPart}</span>
                   )}
+                  <FlagCountBadge count={partEntries.filter((entry) => flaggedQuestions.has(entry.key)).length} />
                 </button>
 
                 {/* Question bubbles – only when this part is active */}
@@ -3338,11 +3357,11 @@ const DoGeneralReadingTest = ({
                               onClick={() => goToQuestion(questionIndex)}
                               title={`Question ${q.questionNumber}${isQuestionAnswered(q) ? ' answered' : ''}`}
                             >
-                              {isQuestionAnswered(q) && !isActiveQuestion
+                              {isQuestionAnswered(q) && !isActiveQuestion && !flaggedQuestions.has(q.key)
                                 ? <i className="fa fa-check" style={{ fontSize: 10 }}></i>
                                 : q.questionNumber}
                               {flaggedQuestions.has(q.key) && (
-                                <span className="nav-flag-icon" aria-hidden="true"><InlineIcon name="flag" size={10} /></span>
+                                <NavFlagIcon />
                               )}
                             </button>
                           );
@@ -3361,7 +3380,7 @@ const DoGeneralReadingTest = ({
                             >
                               {label}
                               {flaggedQuestions.has(q.key) && (
-                                <span className="nav-flag-icon" aria-hidden="true"><InlineIcon name="flag" size={10} /></span>
+                                <NavFlagIcon />
                               )}
                             </button>
                           );
@@ -3396,6 +3415,7 @@ const DoGeneralReadingTest = ({
         confirmText="Submit now"
         cancelText="Keep working"
         extraContent={
+          <div style={{ display: 'grid', gap: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 12, padding: '12px 14px', textAlign: 'center' }}>
               <div style={{ fontSize: 26, fontWeight: 800, color: '#1d4ed8', lineHeight: 1 }}>
@@ -3409,6 +3429,18 @@ const DoGeneralReadingTest = ({
               </div>
               <div style={{ fontSize: 11, color: unansweredCount > 0 ? '#ef4444' : '#16a34a', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginTop: 4 }}>Unanswered</div>
             </div>
+          </div>
+          <SubmitReview
+            flagged={allQuestions
+              .map((entry, index) => ({ entry, index }))
+              .filter(({ entry }) => flaggedQuestions.has(entry.key))
+              .map(toReviewItem)}
+            unanswered={allQuestions
+              .map((entry, index) => ({ entry, index }))
+              .filter(({ entry }) => !isQuestionAnswered(entry))
+              .map(toReviewItem)}
+            onClose={() => setShowConfirm(false)}
+          />
           </div>
         }
       />

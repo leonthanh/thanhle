@@ -454,7 +454,7 @@ export const ExamCoreQuestionDisplay = ({
                         width: '34px',
                         height: '34px',
                         borderRadius: '10px',
-                        background: '#0e276f',
+                        background: 'var(--lv-primary, #0e276f)',
                         color: '#ffffff',
                         display: 'flex',
                         alignItems: 'center',

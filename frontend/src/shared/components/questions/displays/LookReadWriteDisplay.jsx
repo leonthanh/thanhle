@@ -38,10 +38,10 @@ const parseFlexibleAnswer = (answer) => {
 
 const GROUP_THEMES = {
   complete: {
-    headerBg: 'linear-gradient(135deg, #4f46e5, #6366f1)',
-    cardBg: '#eef2ff',
-    cardBorder: '#a5b4fc',
-    numBg: '#4f46e5',
+    headerBg: 'linear-gradient(135deg, var(--lv-accent, #4f46e5), var(--lv-accent, #6366f1))',
+    cardBg: 'var(--lv-soft, #eef2ff)',
+    cardBorder: 'var(--lv-line, #a5b4fc)',
+    numBg: 'var(--lv-accent, #4f46e5)',
   },
   answer: {
     headerBg: 'linear-gradient(135deg, #9333ea, #a855f7)',
@@ -128,16 +128,16 @@ export default function LookReadWriteDisplay({
       {examples.filter((ex) => ex.sentence || ex.answer).length > 0 && (
         <div
           style={{
-            background: "#f0f7ff",
+            background: "var(--lv-soft, #f0f7ff)",
             borderRadius: 8,
             padding: "12px 14px",
-            border: "1px solid #bfdbfe",
+            border: "1px solid var(--lv-line, #bfdbfe)",
           }}
         >
           <div
             style={{
               fontWeight: 700,
-              color: "#1d4ed8",
+              color: "var(--lv-accent, #1d4ed8)",
               fontSize: "0.85em",
               marginBottom: 10,
               textTransform: "uppercase",
@@ -176,8 +176,8 @@ export default function LookReadWriteDisplay({
         .lrw-item-enter:nth-child(2) { animation-delay: 0.13s; }
         .lrw-item-enter:nth-child(3) { animation-delay: 0.20s; }
         .lrw-input:focus {
-          border-color: #6366f1 !important;
-          box-shadow: 0 0 0 3px rgba(99,102,241,0.20) !important;
+          border-color: var(--lv-accent, #6366f1) !important;
+          box-shadow: 0 0 0 3px rgba(var(--lv-accent-rgb, 99, 102, 241), 0.20) !important;
           outline: none !important;
         }
       `}</style>
@@ -336,7 +336,7 @@ function ExampleItem({ sentence, answer }) {
             style={{
               marginLeft: 8,
               fontWeight: 700,
-              color: "#1d4ed8",
+              color: "var(--lv-accent, #1d4ed8)",
               fontStyle: "italic",
             }}
           >
@@ -356,7 +356,7 @@ function ExampleItem({ sentence, answer }) {
             <span
               style={{
                 fontWeight: 700,
-                color: "#1d4ed8",
+                color: "var(--lv-accent, #1d4ed8)",
                 fontStyle: "italic",
                 marginInline: 4,
               }}
@@ -392,7 +392,7 @@ function InlineInput({ sentence, typedValue, submitted, correct, onChange, onCle
                   padding: '6px 12px',
                   border: submitted
                     ? correct ? '2.5px solid #22c55e' : '2.5px solid #ef4444'
-                    : '2.5px solid #a5b4fc',
+                    : '2.5px solid var(--lv-line, #a5b4fc)',
                   borderRadius: 9,
                   fontSize: '1em',
                   fontWeight: 700,
@@ -433,7 +433,7 @@ function AnswerInput({ typedValue, submitted, correct, onChange, onClear, placeh
           padding: '7px 14px',
           border: submitted
             ? correct ? '2.5px solid #22c55e' : '2.5px solid #ef4444'
-            : '2.5px solid #a5b4fc',
+            : '2.5px solid var(--lv-line, #a5b4fc)',
           borderRadius: 9,
           fontSize: '1em',
           fontWeight: 700,

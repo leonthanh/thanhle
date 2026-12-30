@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 import { getPrimaryAnswer, isAnswerAccepted } from '../../../utils/questionAnswerMatching';
 
 const ReportedSpeechTransformationDisplay = ({
@@ -7,6 +8,7 @@ const ReportedSpeechTransformationDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const items = Array.isArray(question.items) ? question.items : [];
@@ -31,7 +33,8 @@ const ReportedSpeechTransformationDisplay = ({
               style={styles.item}
             >
               <div style={styles.source}>
-                <strong>{questionNumber}.</strong> {item.sourceText}
+                <ItemFlag questionNumber={questionNumber} />
+                {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <strong>{questionNumber}.</strong>} {item.sourceText}
               </div>
               <div style={styles.target}>
                 <span style={styles.arrow}>↳</span>

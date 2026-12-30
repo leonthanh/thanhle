@@ -69,7 +69,7 @@ const WordBankAdjectiveFormationEditor = ({ question = {}, onChange, startingNum
         style={styles.textarea}
       />
       <p style={styles.helpText}>
-        Nhập các từ, ngăn cách bằng dấu phẩy hoặc xuống dòng. Word bank cần có ít nhất một từ thừa so với số câu.
+        Nhập các từ, ngăn cách bằng dấu phẩy hoặc xuống dòng. Số từ phải bằng hoặc nhiều hơn số câu; có từ thừa hay không đều được.
       </p>
 
       <section style={{ ...styles.itemCard, marginTop: 16 }}>

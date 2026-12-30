@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 
 const normalize = (value) => String(value || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
@@ -60,6 +61,7 @@ const ReadingOpenQuestionsDisplay = ({
                 style={styles.itemCard}
               >
                 <div style={styles.questionHeader}>
+                  <ItemFlag questionNumber={questionNumber} />
                   {gatewayQuestionNumbers ? (
                     <span className="gateway-question-number">{questionNumber}</span>
                   ) : (
@@ -116,6 +118,7 @@ const ReadingOpenQuestionsDisplay = ({
             return (
               <div key={index} id={`question-${questionNumber}`} tabIndex={-1} style={styles.rewriteItemCard}>
                 <div style={styles.rewriteQuestionText}>
+                <ItemFlag questionNumber={questionNumber} />
                 {gatewayQuestionNumbers ? (
                   <span className="gateway-question-number">{questionNumber}</span>
                 ) : (
@@ -233,7 +236,7 @@ const styles = {
     justifyContent: 'center',
     width: '32px',
     height: '32px',
-    backgroundColor: '#2563eb',
+    backgroundColor: 'var(--lv-accent, #2563eb)',
     color: '#fff',
     borderRadius: '50%',
     fontWeight: 700,

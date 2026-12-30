@@ -353,3 +353,44 @@
     display: none;
   }
 }
+
+/* The exam screens write their blues as var(--lv-*, <blue>). Only Orange sets
+   these, so every other level keeps the original colours. */
+.cambridge-test-container--orange {
+  --lv-primary: #b8430a;
+  --lv-accent: #d45512;
+  --lv-soft: #fff4ec;
+  --lv-soft2: #ffe4d1;
+  --lv-line: #fdba74;
+  --lv-primary-rgb: 184, 67, 10;
+  --lv-accent-rgb: 212, 85, 18;
+}
+
+.cambridge-test-container--orange input[type="radio"],
+.cambridge-test-container--orange input[type="checkbox"] {
+  accent-color: #d45512;
+}
+
+/* Orange level (Starters, Movers, Flyers, KET, PET). Text stays white, so the
+   gradient is kept dark enough to read against. */
+.cambridge-test-container--orange .test-header {
+  background: linear-gradient(135deg, #b8430a 0%, #d45512 100%);
+  box-shadow: 0 2px 8px rgba(143, 54, 8, 0.3);
+}
+
+/* The badge colour is set inline by TestHeader. */
+.cambridge-test-container--orange .test-header .test-badge {
+  background: #7c2d06 !important;
+}
+
+.cambridge-test-container--orange .test-header .test-meta,
+.cambridge-test-container--orange .test-header .timer-label {
+  color: #fff;
+}
+
+/* The usual red-orange Submit button would disappear into an orange bar. */
+.cambridge-test-container--orange .test-header .submit-btn {
+  background: #fff;
+  color: #a33a08;
+  box-shadow: 0 2px 8px rgba(91, 33, 4, 0.35);
+}

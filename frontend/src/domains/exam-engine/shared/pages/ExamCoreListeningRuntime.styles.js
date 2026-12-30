@@ -20,7 +20,7 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
         text: "#0f172a",
         muted: "#475569",
         border: "#e5e7eb",
-        primary: examType === 'GATEWAY' ? '#2f7d46' : "#0e276f",
+        primary: examType === 'GATEWAY' ? '#2f7d46' : "var(--lv-primary, #0e276f)",
         warning: "#f59e0b",
       };
 
@@ -131,7 +131,7 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
     padding: '6px',
   },
   pictureChoiceSelected: {
-    outline: '2px solid rgba(14,39,111,0.22)',
+    outline: '2px solid rgba(var(--lv-primary-rgb, 14, 39, 111), 0.22)',
     outlineOffset: '2px',
   },
   pictureChoiceCorrect: {
@@ -252,8 +252,8 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
   },
   footerPartBtnActive: {
     background: isDarkMode ? '#1f2b47' : '#ffffff',
-    borderColor: isDarkMode ? '#4f6db6' : '#0e276f',
-    boxShadow: isDarkMode ? '0 0 0 2px rgba(79,109,182,0.2)' : '0 0 0 2px rgba(14,39,111,0.08)',
+    borderColor: isDarkMode ? '#4f6db6' : 'var(--lv-primary, #0e276f)',
+    boxShadow: isDarkMode ? '0 0 0 2px rgba(79,109,182,0.2)' : '0 0 0 2px rgba(var(--lv-primary-rgb, 14, 39, 111), 0.08)',
   },
   footerAttemptedCount: {
     fontSize: '12px',
@@ -280,8 +280,8 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
     borderColor: '#06b6d4',
   },
   footerSubquestionActive: {
-    background: '#0e276f',
-    borderColor: '#0e276f',
+    background: 'var(--lv-primary, #0e276f)',
+    borderColor: 'var(--lv-primary, #0e276f)',
     color: '#ffffff',
   },
   footerDeliverBtn: {
@@ -290,7 +290,7 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
     height: '44px',
     borderRadius: '14px',
     border: '1px solid #e5e7eb',
-    background: '#0e276f',
+    background: 'var(--lv-primary, #0e276f)',
     color: '#ffffff',
     fontWeight: 900,
     cursor: 'pointer',
@@ -336,7 +336,7 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
     backgroundColor: isDarkMode ? '#0f172a' : '#f0f9ff',
     padding: '12px 16px',
     borderRadius: '8px',
-    borderLeft: `4px solid ${isDarkMode ? '#4a90d9' : '#3b82f6'}`,
+    borderLeft: `4px solid ${isDarkMode ? '#4a90d9' : 'var(--lv-accent, #3b82f6)'}`,
   },
   audioContainer: {
     display: 'flex',
@@ -358,7 +358,7 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
   },
   audioOpenLink: {
     display: 'inline-block',
-    color: '#0e276f',
+    color: 'var(--lv-primary, #0e276f)',
     fontWeight: 700,
     textDecoration: 'underline',
   },
@@ -441,8 +441,8 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
     color: colors.text,
   },
   optionSelected: {
-    backgroundColor: isDarkMode ? '#1e3a5f' : '#dbeafe',
-    borderColor: isDarkMode ? '#4f6db6' : '#3b82f6',
+    backgroundColor: isDarkMode ? '#1e3a5f' : 'var(--lv-soft2, #dbeafe)',
+    borderColor: isDarkMode ? '#4f6db6' : 'var(--lv-accent, #3b82f6)',
   },
   optionCorrect: {
     backgroundColor: '#dcfce7',
@@ -516,7 +516,7 @@ const createStyles = (isDarkMode = false, examType = 'CAMBRIDGE') => {
   },
   navButton: {
     padding: '12px 24px',
-    backgroundColor: '#0e276f',
+    backgroundColor: 'var(--lv-primary, #0e276f)',
     color: 'white',
     border: 'none',
     borderRadius: '8px',

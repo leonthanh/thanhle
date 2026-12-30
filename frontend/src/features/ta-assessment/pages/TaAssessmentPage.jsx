@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import StudentNavbar from "../../../shared/components/StudentNavbar";
-import { apiPath, authFetch, getStoredUser, hostPath } from "../../../shared/utils/api";
+import { apiPath, authFetch, getStoredUser } from "../../../shared/utils/api";
 import "./TaAssessmentPage.css";
 
 const shuffle = (items) => {
@@ -245,7 +245,7 @@ const TaAssessmentPage = () => {
           <div className="taAssessmentPage__brand" aria-label="Star Edu">
             <img
               className="taAssessmentPage__logo"
-              src={hostPath("uploads/staredu.jpg")}
+              src="/staredu.jpg"
               alt=""
             />
             <span>STAR EDU</span>

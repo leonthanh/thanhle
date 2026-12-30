@@ -103,6 +103,12 @@ const computeScoreBreakdown = (test, detailedResults, score, total) => {
   };
 };
 
+// Text pasted from Word/PDF often carries a stray space inside a contraction
+// ("aren’ t", "I ’m"). Expects apostrophes already straightened to '.
+const joinContractions = (value) => value
+  .replace(/n\s*'\s*t(?![\w'-])/gi, "n't")
+  .replace(/([a-z])(?:\s+'|'\s+)(s|re|ve|ll|d|m)(?![\w'-])/gi, "$1'$2");
+
 const scoreQuestion = (userAnswer, correctAnswer, questionType) => {
   if (!userAnswer) {
     return false;
@@ -117,11 +123,12 @@ const scoreQuestion = (userAnswer, correctAnswer, questionType) => {
   };
 
   const normalize = (value) =>
-    String(value)
+    joinContractions(String(value)
       .normalize('NFKC')
-      .replace(/[\u2018\u2019\u201B\u02BC]/g, "'")
+      .replace(/[\u2018\u2019\u201B\u02BC]/g, "'"))
       // Two-blank answers are stored as "first ... second".
       .replace(/\s*\.{3}\s*/g, ' ... ')
+      .replace(/\s+/g, ' ')
       .trim()
       .toLowerCase();
   const normalizeMc = (value) => String(value).trim().toUpperCase();

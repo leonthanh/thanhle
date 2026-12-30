@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 
 const normalize = (value) => String(value || '')
   .normalize('NFKC')
@@ -20,6 +21,7 @@ const PastSimplePassiveTransformationDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const items = Array.isArray(question.items) ? question.items : [];
@@ -44,7 +46,8 @@ const PastSimplePassiveTransformationDisplay = ({
               style={styles.item}
             >
               <div style={styles.source}>
-                <strong>{questionNumber}.</strong> {item.sourceText}
+                <ItemFlag questionNumber={questionNumber} />
+                {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <strong>{questionNumber}.</strong>} {item.sourceText}
               </div>
               <div style={styles.target}>
                 <span style={styles.arrow}>↳</span>
@@ -75,7 +78,6 @@ const PastSimplePassiveTransformationDisplay = ({
         })}
       </div>
 
-      {question.scoreNote && <div style={styles.scoreNote}>{question.scoreNote}</div>}
     </div>
   );
 };
@@ -91,7 +93,6 @@ const styles = {
   frame: { whiteSpace: 'pre-wrap' },
   answer: { flex: '1 1 260px', minWidth: 160, maxWidth: 650, height: 30, padding: '2px 6px', border: 0, borderBottom: '1px solid #334155', borderRadius: 0, background: '#fff', color: '#0f172a', font: 'inherit', fontWeight: 600, outlineOffset: 2, boxSizing: 'border-box' },
   correctAnswer: { margin: '4px 0 0 42px', color: '#b91c1c', fontSize: 13 },
-  scoreNote: { marginTop: 16, textAlign: 'right', color: '#475569', fontWeight: 700 },
 };
 
 export default PastSimplePassiveTransformationDisplay;

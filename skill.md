@@ -318,3 +318,7 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-26: Note/Highlight ở IX Reading và IX Listening áp dụng cho cả câu hỏi và tiêu đề, không chỉ bài đọc (`StudentAnnotations` nhận thêm `extraRegions`; highlight tự tìm lại đoạn chữ nếu nội dung dịch chuyển). Gateway/Prepare/Orange/General đã ghi chú được cả trang từ trước.
 - 2026-12-26: Rê chuột (hoặc chạm) vào chữ đã highlight hiện bảng 5 màu (vàng, xanh lá, xanh dương, hồng, tím) trong `StudentAnnotations`, áp dụng cho mọi trang có Note/Highlight. Chữ có ghi chú được gạch chân chấm.
 - 2026-12-26: Bảng màu highlight có thêm nút xoá (highlight có ghi chú thì hỏi xác nhận).
+- 2026-12-30: Grammar Builder Prepare 1 có tranh riêng từng câu (`prepare1SentenceArt.js`, `assets/prepare1-grammar/`, `wordArt.js` thêm pr1 vào SENTENCE_ART_BY_BAND). Gắn tấm 1 (câu 1–25, lưới 5x5; ảnh `H:\prepare-games\PREPARE1\prepare1-grammar1.png`; xóa nét chữ giả trên bảng ở câu 1; ô 'I am not tired today' còn ký hiệu 'zz' nhỏ). Dựng bằng script ngoài repo `gsentp.py <N> <từ> <đến>`. Còn 175 câu Prepare 1 (tấm 2–8), sau đó Prepare 2–5 (mỗi cuốn 200 câu = 8 tấm); câu chưa có tranh riêng vẫn dùng tranh của từ trong câu.
+- 2026-12-30: Grammar Builder Prepare 1: gắn tấm 2 (câu 26–50, 50/200 câu có tranh riêng; không phải sửa ô nào).
+- 2026-12-30: Grammar Builder Prepare 1: gắn tấm 4 (câu 76–100, 100/200 câu có tranh riêng; không phải sửa ô nào, cắt bằng ac5.py).
+- 2026-12-30: Grammar Builder Prepare 1: gắn tấm 6 (câu 126–150, 150/200 câu có tranh riêng; không phải sửa ô nào).

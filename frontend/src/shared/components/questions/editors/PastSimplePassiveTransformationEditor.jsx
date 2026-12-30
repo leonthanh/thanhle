@@ -29,7 +29,7 @@ const PastSimplePassiveTransformationEditor = ({ question = {}, onChange, starti
     <div>
       <div style={styles.header}>
         <div>
-          <div style={styles.headerTitle}>Viết lại câu bị động thì quá khứ đơn</div>
+          <div style={styles.headerTitle}>Viết lại câu (ghép câu, bị động...)</div>
           <div style={styles.headerMeta}>
             Questions {startingNumber}-{startingNumber + items.length - 1} · 1 điểm/câu
           </div>
@@ -80,7 +80,7 @@ const PastSimplePassiveTransformationEditor = ({ question = {}, onChange, starti
 
             <div style={styles.frameGrid}>
               <label style={styles.label}>
-                Phần câu trước chỗ trống
+                Phần câu trước chỗ trống (để trống nếu học sinh viết cả câu)
                 <input
                   type="text"
                   aria-label={`Phần trước câu ${startingNumber + index}`}
@@ -122,18 +122,6 @@ const PastSimplePassiveTransformationEditor = ({ question = {}, onChange, starti
 
       <button type="button" onClick={addItem} style={styles.addButton}>+ Thêm câu</button>
 
-      <label style={{ ...styles.label, marginTop: 16 }}>
-        Ghi chú điểm hiển thị dưới bài
-        <input
-          aria-label="Ghi chú điểm"
-          type="text"
-          value={question.scoreNote || ''}
-          onChange={(event) => onChange('scoreNote', event.target.value)}
-          placeholder="____/5 (1 mark per answer)"
-          style={styles.input}
-        />
-      </label>
-
       <section aria-label="Xem trước câu hỏi" style={styles.preview}>
         <h3 style={styles.previewTitle}>Xem trước:</h3>
         {question.instruction && <p style={styles.previewInstruction}>{question.instruction}</p>}
@@ -149,7 +137,6 @@ const PastSimplePassiveTransformationEditor = ({ question = {}, onChange, starti
             </div>
           ))}
         </div>
-        {question.scoreNote && <div style={styles.previewScore}>{question.scoreNote}</div>}
       </section>
     </div>
   );
@@ -179,7 +166,6 @@ const styles = {
   previewItem: { lineHeight: 1.8 },
   targetSentence: { marginLeft: 20, color: '#334155', whiteSpace: 'pre-wrap' },
   blank: { display: 'inline-block', minWidth: 180, borderBottom: '1px solid #334155', color: 'transparent', whiteSpace: 'nowrap' },
-  previewScore: { marginTop: 12, textAlign: 'right', color: '#475569', fontWeight: 700 },
   empty: { color: '#64748b' },
 };
 

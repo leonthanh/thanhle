@@ -3037,13 +3037,34 @@ body.dark-mode .select-test-search::placeholder {
   }
 }
 
-/* Thẻ bài test: nền xanh (cùng màu nút Login), chữ trắng, không dùng ảnh logo. Đặt cuối file để thắng cả chế độ tối. */
+/* Thẻ bài test: nền theo màu của level (giống nút level bên trái), chữ trắng, không dùng ảnh logo. Đặt cuối file để thắng cả chế độ tối. */
 body .select-test-card.select-test-card {
   --card-accent: #ffffff;
-  background: linear-gradient(135deg, #0f3f94 0%, #2563eb 100%);
+  background: linear-gradient(135deg, var(--level-from, #0f3f94) 0%, var(--level-to, #2563eb) 100%);
   border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 16px 28px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 16px 28px rgba(15, 23, 42, 0.18);
   color: #ffffff;
+}
+
+/* IX dùng màu mặc định ở trên. */
+.select-test-card--gateway {
+  --level-from: #25603a;
+  --level-to: #3a8f55;
+}
+
+.select-test-card--prepare {
+  --level-from: #b32417;
+  --level-to: #e4502a;
+}
+
+.select-test-card--orange {
+  --level-from: #b8430a;
+  --level-to: #ee6c12;
+}
+
+.select-test-card--general {
+  --level-from: #075985;
+  --level-to: #0e87bd;
 }
 
 body .select-test-card.select-test-card::before {
@@ -3068,9 +3089,34 @@ body .select-test-card .select-test-cardCompletionState {
   color: #ffffff;
 }
 
-body .select-test-card .select-test-cardPlacementState.is-active {
-  background: #ffffff;
-  color: #0f3f94;
+/* Skill, mã lớp, giáo viên, placement: chỉ chữ trắng, không nền viên thuốc. */
+body .select-test-card.select-test-card .select-test-cardBadge,
+body .select-test-card.select-test-card .select-test-chip,
+body .select-test-card.select-test-card .select-test-cardPill,
+body .select-test-card.select-test-card .select-test-cardPlacementState {
+  padding-left: 0;
+  padding-right: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+/* Mã lớp và giáo viên mỗi thứ một dòng để các thẻ đều nhau. */
+body .select-test-card.select-test-card .select-test-cardMeta--grid {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+/* Chấm tròn để còn nhận ra đề đang bật placement. */
+body .select-test-card .select-test-cardPlacementState.is-active::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #4ade80;
 }
 
 body .select-test-card .select-test-cardTitleBadge {
@@ -3101,7 +3147,7 @@ body .select-test-card .select-test-placementToggle {
 
 body .select-test-card .select-test-placementToggle.is-active {
   background: #ffffff;
-  color: #0f3f94;
+  color: var(--level-from, #0f3f94);
 }
 
 /* Điện thoại: nút nền tảng, kỹ năng và thẻ bài test thành thẻ vuông nhỏ gọn */

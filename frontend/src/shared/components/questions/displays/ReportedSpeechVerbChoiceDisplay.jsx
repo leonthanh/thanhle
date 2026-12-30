@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 
 const normalize = (value) => String(value || '').normalize('NFKC').trim().toLowerCase();
 const isSameAnswer = (left, right) => normalize(left) === normalize(right);
@@ -9,6 +10,7 @@ const ReportedSpeechVerbChoiceDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const items = Array.isArray(question.items) ? question.items : [];
@@ -46,7 +48,8 @@ const ReportedSpeechVerbChoiceDisplay = ({
               style={styles.item}
             >
               <span style={styles.sentence}>
-                <strong>{questionNumber}.</strong> {item.sentencePrefix}
+                <ItemFlag questionNumber={questionNumber} />
+                {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <strong>{questionNumber}.</strong>} {item.sentencePrefix}
               </span>
               <span role="radiogroup" aria-label={`Question ${questionNumber} answer`} style={styles.options}>
                 {options.map((option, optionIndex) => {

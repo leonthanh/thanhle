@@ -297,7 +297,12 @@ test("word-bank completion allows multiple extra words and scores each item once
   expect(getPrepareTotalPoints(parts)).toBe(4);
   expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toBe("");
 
-  section.questions[0].wordBank = section.questions[0].wordBank.slice(0, section.questions[0].items.length);
+  // No extra words is fine; fewer words than sentences is not.
+  const itemCount = section.questions[0].items.length;
+  section.questions[0].wordBank = section.questions[0].wordBank.slice(0, itemCount);
+  expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toBe("");
+
+  section.questions[0].wordBank = section.questions[0].wordBank.slice(0, itemCount - 1);
   expect(validateFlexiblePrepareReadingWritingParts(parts, { allowIncompleteScoring: true })).toMatch(/từ thừa/i);
 });
 

@@ -473,6 +473,8 @@ test("flexible Prepare scores word-bank completion with multiple extra words", (
   expect(result.detailedResults["0-0-0-0"].questionNumber).toBe(1);
   expect(result.detailedResults["0-0-0-4"].questionNumber).toBe(5);
 
+  // No extra words is fine; fewer words than sentences is not.
+  parts[0].sections[0].questions[0].wordBank.pop();
   parts[0].sections[0].questions[0].wordBank.pop();
   expect(validatePrepareParts(parts)).toBe(true);
   parts[0].sections[0].questions[0].wordBank.pop();
@@ -994,4 +996,17 @@ test("Prepare writing accepts custom rubric criteria totaling ten points", () =>
     allowIncompleteScoring: true,
     allowIncompleteContent: true,
   })).toBe(true);
+});
+
+test("a stray space inside a contraction from pasted text is still correct", () => {
+  const parts = [{ sections: [{ questionType: "fill", questions: [
+    { questionText: "Q", correctAnswer: "Phones aren't allowed in Jo's school" },
+    { questionText: "Q", correctAnswer: "aren't" },
+  ] }] }];
+  const result = scoreTest({ testType: "gateway-reading-writing", parts }, {
+    "0-0-0": "Phones aren’ t allowed in Jo’s school.",
+    "0-0-1": "arent",
+  });
+  expect(result.detailedResults["0-0-0"].isCorrect).toBe(true);
+  expect(result.detailedResults["0-0-1"].isCorrect).toBe(false);
 });

@@ -269,7 +269,7 @@ const styles = {
     justifyContent: 'center',
     width: '32px',
     height: '32px',
-    backgroundColor: '#0e276f',
+    backgroundColor: 'var(--lv-primary, #0e276f)',
     color: '#fff',
     borderRadius: '50%',
     fontWeight: 600,
@@ -329,8 +329,8 @@ const styles = {
     transition: 'all 0.2s',
   },
   optionSelected: {
-    backgroundColor: '#dbeafe',
-    borderColor: '#3b82f6',
+    backgroundColor: 'var(--lv-soft2, #dbeafe)',
+    borderColor: 'var(--lv-accent, #3b82f6)',
   },
   optionCorrect: {
     backgroundColor: '#dcfce7',
@@ -351,7 +351,7 @@ const styles = {
     justifyContent: 'center',
     width: '28px',
     height: '28px',
-    backgroundColor: '#0e276f',
+    backgroundColor: 'var(--lv-primary, #0e276f)',
     color: '#fff',
     borderRadius: '50%',
     fontWeight: 600,

@@ -34,8 +34,8 @@ const DroppableBlank = ({ userAnswer, submitted, isCorrect, onDrop }) => {
         display: 'inline-block',
         minWidth: '80px',
         padding: '2px 10px',
-        borderBottom: `2px solid ${submitted ? (isCorrect ? '#22c55e' : '#ef4444') : '#3b82f6'}`,
-        color: submitted ? (isCorrect ? '#15803d' : '#b91c1c') : '#1d4ed8',
+        borderBottom: `2px solid ${submitted ? (isCorrect ? '#22c55e' : '#ef4444') : 'var(--lv-accent, #3b82f6)'}`,
+        color: submitted ? (isCorrect ? '#15803d' : '#b91c1c') : 'var(--lv-accent, #1d4ed8)',
         fontWeight: 600,
         margin: '0 4px',
         textAlign: 'center',
@@ -44,8 +44,8 @@ const DroppableBlank = ({ userAnswer, submitted, isCorrect, onDrop }) => {
         backgroundColor: submitted
           ? 'transparent'
           : dragOver
-          ? '#bfdbfe'
-          : '#eff6ff',
+          ? 'var(--lv-line, #bfdbfe)'
+          : 'var(--lv-soft, #eff6ff)',
         transition: 'background-color 0.15s ease',
       }}
     >
@@ -131,7 +131,7 @@ const PrepositionGapFillDisplay = ({
         ))}
       </div>
       {!submitted && (
-        <p style={{ margin: '12px 0 0', fontSize: '12px', color: '#7c3aed', fontStyle: 'italic' }}>
+        <p style={{ margin: '12px 0 0', fontSize: '12px', color: 'var(--lv-accent, #7c3aed)', fontStyle: 'italic' }}>
           Drag a word and drop it into a blank, or type your answer below.
         </p>
       )}
@@ -227,7 +227,7 @@ const styles = {
     margin: '0 0 14px',
     fontSize: 'clamp(18px, 2vw, 24px)',
     fontWeight: 700,
-    color: '#0e276f',
+    color: 'var(--lv-primary, #0e276f)',
   },
   instruction: {
     fontSize: '15px',
@@ -273,7 +273,7 @@ const styles = {
   },
   wordBankCount: {
     fontSize: '12px',
-    color: '#7c3aed',
+    color: 'var(--lv-accent, #7c3aed)',
   },
   questionsContainer: {
     display: 'flex',
@@ -298,7 +298,7 @@ const styles = {
     justifyContent: 'center',
     width: '32px',
     height: '32px',
-    backgroundColor: '#7c3aed',
+    backgroundColor: 'var(--lv-accent, #7c3aed)',
     color: '#fff',
     borderRadius: '50%',
     fontWeight: 600,

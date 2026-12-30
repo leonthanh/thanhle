@@ -1,4 +1,5 @@
 import React from "react";
+import { ItemFlag } from '../../flags/QuestionFlags';
 import { hostPath } from "../../../utils/api";
 import { resolveOneDriveImageUrl } from "../../../utils/oneDriveImageUrls";
 
@@ -56,6 +57,7 @@ const PictureVocabularyFillDisplay = ({
 
           return (
             <article key={index} id={`question-${number}`} style={styles.card}>
+              <ItemFlag questionNumber={number} />
               {isPrepare ? (
                 <span className="prepare-question-number-badge">{number}</span>
               ) : (

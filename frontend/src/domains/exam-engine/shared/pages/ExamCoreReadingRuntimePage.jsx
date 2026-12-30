@@ -14,6 +14,13 @@ import StudentAnnotations from "../../../../shared/components/StudentAnnotations
 import TestStartModal from "../../../../shared/components/TestStartModal";
 import ConfirmModal from "../../../../shared/components/ConfirmModal";
 import InlineIcon from "../../../../shared/components/InlineIcon.jsx";
+import {
+  FlagCountBadge,
+  ItemFlagContext,
+  NavFlagIcon,
+  SubmitReview,
+  useStoredFlags,
+} from "../../../../shared/components/flags/QuestionFlags";
 import { TEST_CONFIGS } from "../../../../shared/config/questionTypes";
 import QuestionDisplayFactory from "../../../../shared/components/questions/displays/QuestionDisplayFactory";
 import PeopleMatchingDisplay from "../../../../shared/components/questions/displays/PeopleMatchingDisplay";
@@ -50,6 +57,7 @@ import {
 import { resolveShareImageUrl, resolveOneDriveImageUrl } from "../../../../shared/utils/oneDriveImageUrls";
 import { getRuntimeSyncRateLimitMessage } from "../../../../shared/utils/runtimeRateLimit";
 import { formatStudentDisplayName } from "../../../../shared/utils/personName";
+import { joinContractions } from "../../../../shared/utils/questionAnswerMatching";
 import {
   getServerCooldownMs,
   recordRuntimeSyncRequestMetric,
@@ -193,6 +201,34 @@ const PartIllustrationCard = ({ imageUrl, alt = 'Part illustration' }) => {
 /**
  * Shared reading test runtime for Cambridge, Gateway, and compatible exams.
  */
+// These displays draw a number next to every item, so the card needs no number of its own.
+// Cards of these types list several numbered items, each with its own flag.
+const ITEM_FLAG_TYPES = [
+  'definition-completion',
+  'word-bank-completion',
+  'word-bank-adjective-formation',
+  'past-simple-passive-transformation',
+  'conditional-sentence-completion',
+  'reported-command-completion',
+  'reported-speech-transformation',
+  'reported-speech-verb-choice',
+  'picture-vocabulary-fill',
+  'reading-open-questions',
+  'true-false-not-given',
+];
+
+const PREPARE_SELF_NUMBERED_TYPES = [
+  'definition-completion',
+  'word-bank-completion',
+  'word-bank-adjective-formation',
+  'past-simple-passive-transformation',
+  'conditional-sentence-completion',
+  'reported-command-completion',
+  'reported-speech-transformation',
+  'reported-speech-verb-choice',
+  'picture-vocabulary-fill',
+];
+
 const ExamCoreReadingRuntimePage = ({
   defaultTestType = null,
   fetchBasePath = 'cambridge/reading-tests',
@@ -287,7 +323,7 @@ const ExamCoreReadingRuntimePage = ({
   const [activeQuestion, setActiveQuestion] = useState(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0); // Current question number
   const [gatewayFocusedQuestionNumber, setGatewayFocusedQuestionNumber] = useState(null);
-  const [flaggedQuestions, setFlaggedQuestions] = useState(new Set()); // Flagged questions
+  const [flaggedQuestions, setFlaggedQuestions] = useStoredFlags(`${camReadAnsKey}:flags`);
   const [hasSavedProgress, setHasSavedProgress] = useState(false);
   const gatewaySectionTabsRef = useRef(null);
   const gatewaySectionTabRefs = useRef(new Map());
@@ -622,6 +658,7 @@ const ExamCoreReadingRuntimePage = ({
           localStorage.removeItem(camReadTimeKey);
           localStorage.removeItem(camReadAnsKey);
           localStorage.removeItem(camReadSubmissionKey);
+          setFlaggedQuestions(new Set());
           // If there's no saved progress, force start modal again
           localStorage.removeItem(camReadStartKey);
           setStarted(false);
@@ -648,6 +685,7 @@ const ExamCoreReadingRuntimePage = ({
     syncTimingState,
     testConfig.duration,
     startedKey,
+    setFlaggedQuestions,
   ]);
 
   // Timer countdown
@@ -994,6 +1032,7 @@ const ExamCoreReadingRuntimePage = ({
       localStorage.removeItem(camReadAnsKey);
       localStorage.removeItem(camReadStartKey);
       localStorage.removeItem(camReadSubmissionKey);
+      setFlaggedQuestions(new Set());
       expiresAtRef.current = null;
       submissionIdRef.current = null;
 
@@ -1052,6 +1091,7 @@ const ExamCoreReadingRuntimePage = ({
         localStorage.removeItem(camReadAnsKey);
         localStorage.removeItem(camReadStartKey);
         localStorage.removeItem(camReadSubmissionKey);
+        setFlaggedQuestions(new Set());
         expiresAtRef.current = null;
         submissionIdRef.current = null;
       }
@@ -1151,8 +1191,8 @@ const ExamCoreReadingRuntimePage = ({
           const answer = answers[`${q.partIndex}-${q.sectionIndex}-${q.questionIndex}-${itemIndex}`];
           scorableCount++;
           const normalizeReportedAnswer = (value) => normalize(
-            String(value || '').replace(/[\u2018\u2019\u201B\u02BC]/g, "'")
-          ).replace(/[.]+$/, '').trim();
+            joinContractions(String(value || '').replace(/[\u2018\u2019\u201B\u02BC]/g, "'"))
+          ).replace(/\s+/g, ' ').replace(/[.]+$/, '').trim();
           const normalizeAnswer = questionType === 'word-bank-adjective-formation'
             ? (value) => normalizeReportedAnswer(String(value || '').replace(/\s*(\.{3}|\u2026)\s*/g, ' ... '))
             : ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation'].includes(questionType)
@@ -2082,8 +2122,15 @@ const ExamCoreReadingRuntimePage = ({
     && /\bExercise\s*[34]\b/i.test(String(
       currentQuestion?.section?.sectionTitle || currentQuestion?.section?.title || ''
     ));
+  // Prepare A/B/C questions with nothing for the left column use one centred panel.
+  const isPrepareCenteredChoiceSection = isFlexiblePrepareReadingWriting
+    && currentQuestion?.section?.questionType === 'abc'
+    && !currentQuestion.part?.passage
+    && !currentQuestion.part?.imageUrl
+    && [undefined, null, '', '<p><br></p>'].includes(currentQuestion.question?.passage);
   const isPrepareCenteredSinglePanelSection = isPrepareSentenceTransformationSection
-    || isPrepareCenteredFillSection;
+    || isPrepareCenteredFillSection
+    || isPrepareCenteredChoiceSection;
   const isGatewaySinglePanelSection = isGatewayReadingWriting
     && (isPrepareCenteredSinglePanelSection ||
       (isLegacyPrepareReadingWriting && isGatewayOpenQuestionSection) ||
@@ -2239,7 +2286,7 @@ const ExamCoreReadingRuntimePage = ({
             }
             // Visual pulse: briefly highlight the container so the user notices it
             questionElement.style.transition = 'outline 0.15s ease, box-shadow 0.15s ease';
-            questionElement.style.outline = '3px solid #7c3aed';
+            questionElement.style.outline = '3px solid var(--lv-accent, #7c3aed)';
             questionElement.style.boxShadow = '0 0 0 6px rgba(124, 58, 237, 0.25)';
             setTimeout(() => {
               questionElement.style.outline = '';
@@ -2253,7 +2300,7 @@ const ExamCoreReadingRuntimePage = ({
   };
 
   const getQuestionFlagKey = (entry, questionNumber = entry?.questionNumber) => {
-    if (!isPrepareReadingWriting || !entry?.key) return entry?.key;
+    if (!entry?.key) return entry?.key;
     const parsedQuestionNumber = Number(questionNumber);
     if (
       !Number.isFinite(parsedQuestionNumber)
@@ -2300,6 +2347,129 @@ const ExamCoreReadingRuntimePage = ({
       }
       return newSet;
     });
+  };
+
+  const footerSectionGroups = isGatewayReadingWriting
+    ? (test?.parts || []).flatMap((part, partIndex) => (
+      (part.sections || []).map((section, sectionIndex) => ({
+        partIndex,
+        sectionIndex,
+        section,
+        entries: allQuestions.filter((q) => q.partIndex === partIndex && q.sectionIndex === sectionIndex),
+      }))
+    )).filter((group) => group.entries.length > 0)
+    : [];
+
+  const getGroupQuestionButtons = (group) => {
+    const questionType = group.section.questionType;
+    const groupedType = questionType === 'reading-open-questions' || questionType === 'true-false-not-given';
+    const groupedCount = groupedType ? getQuestionCountForSection(group.section) : 0;
+    const hasIndividualGroupedItems = groupedCount > 1 && group.entries.length === 1;
+    return ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)
+      ? group.entries.flatMap((entry) => (
+        (entry.question?.items || []).map((_, itemIndex) => {
+          const questionNumber = entry.questionNumber + itemIndex;
+          const questionIndex = questionIndexByKey.get(entry.key) ?? -1;
+          const answerKey = `${entry.partIndex}-${entry.sectionIndex}-${entry.questionIndex}-${itemIndex}`;
+          return {
+            key: `${entry.key}-item-${itemIndex}`,
+            entry,
+            questionIndex,
+            questionNumber,
+            targetQuestionNumber: questionNumber,
+            isAnswered: Boolean(String(answers[answerKey] || '').trim()),
+            isActive: currentQuestionIndex === questionIndex
+              && (gatewayFocusedQuestionNumber ?? currentQuestion?.questionNumber) === questionNumber,
+          };
+        })
+      ))
+      : ['word-bank-completion', 'conditional-sentence-completion'].includes(questionType)
+      ? group.entries.flatMap((entry) => (
+        (entry.question?.items || []).map((_, itemIndex) => {
+          const questionNumber = entry.questionNumber + itemIndex;
+          const questionIndex = questionIndexByKey.get(entry.key) ?? -1;
+          const answerKey = `${entry.partIndex}-${entry.sectionIndex}-${entry.questionIndex}-${itemIndex}`;
+          return {
+            key: `${entry.key}-item-${itemIndex}`,
+            entry,
+            questionIndex,
+            questionNumber,
+            targetQuestionNumber: questionNumber,
+            isAnswered: [0, 1].every((blankIndex) => Boolean(String(
+              answers[`${answerKey}-${blankIndex}`] || ''
+            ).trim())),
+            isActive: currentQuestionIndex === questionIndex
+              && (gatewayFocusedQuestionNumber ?? currentQuestion?.questionNumber) === questionNumber,
+          };
+        })
+      ))
+      : hasIndividualGroupedItems
+      ? Array.from({ length: groupedCount }, (_, itemIndex) => {
+        const entry = group.entries[0];
+        const questionNumber = entry.questionNumber + itemIndex;
+        const questionIndex = questionIndexByKey.get(entry.key) ?? -1;
+        const answerKey = `${group.partIndex}-${group.sectionIndex}-${itemIndex}`;
+        return {
+          key: `${entry.key}-item-${itemIndex}`,
+          entry,
+          questionIndex,
+          questionNumber,
+          targetQuestionNumber: questionNumber,
+          isAnswered: isPrepareReadingWriting && group.section.questions?.[0]?.exerciseMode === 'two-blanks'
+            ? [0, 1].every((blank) => Boolean(String(answers[`${answerKey}-${blank}`] || '').trim()))
+            : Boolean(String(answers[answerKey] || '').trim()),
+          isActive: currentQuestionIndex === questionIndex
+            && (gatewayFocusedQuestionNumber ?? currentQuestion?.questionNumber) === questionNumber,
+        };
+      })
+      : group.entries.map((entry) => ({
+        key: entry.key,
+        entry,
+        questionIndex: questionIndexByKey.get(entry.key) ?? -1,
+        questionNumber: isNumberedQuestion(entry) ? entry.questionNumber : 'W',
+        targetQuestionNumber: null,
+        isAnswered: isQuestionAnswered(entry),
+        isActive: currentQuestionIndex === (questionIndexByKey.get(entry.key) ?? -1),
+      }));
+  };
+
+  const isButtonFlagged = (item) => (
+    flaggedQuestions.has(getQuestionFlagKey(item.entry, item.questionNumber))
+  );
+  const getEntryFlagCount = (entry) => [...flaggedQuestions].filter((key) => (
+    key === entry.key || String(key).startsWith(`${entry.key}-`)
+  )).length;
+
+  // One row per question number, for the reminder in the submit dialog.
+  const reviewQuestions = isGatewayReadingWriting
+    ? footerSectionGroups.flatMap(getGroupQuestionButtons).map((item) => ({
+      id: item.key,
+      label: item.questionNumber,
+      flagged: isButtonFlagged(item),
+      answered: item.isAnswered,
+      jump: () => goToQuestion(item.questionIndex, item.targetQuestionNumber),
+    }))
+    : allQuestions.map((entry, index) => ({
+      id: entry.key,
+      label: isNumberedQuestion(entry) ? entry.questionNumber : 'Writing',
+      flagged: getEntryFlagCount(entry) > 0,
+      answered: isQuestionAnswered(entry),
+      jump: () => goToQuestion(index),
+    }));
+
+  const hasItemFlags = ITEM_FLAG_TYPES.includes(currentQuestion?.section?.questionType)
+    && !(isLegacyPrepareReadingWriting && isGatewayOpenQuestionSection);
+  // Reading comprehension prints a score note after part A and part B. When every
+  // part on screen has one, the section footer note would repeat it.
+  const hasInlineReadingScoreNotes = currentQuestion?.section?.questionType === 'prepare-reading-comprehension'
+    && (currentQuestion.section.questions?.[0]?.questions || []).every((nested) => (
+      nested.answerType === 'true-false'
+        ? currentQuestion.section.questions[0].readingBScoreNote
+        : currentQuestion.section.questions[0].readingAScoreNote
+    ));
+  const itemFlags = {
+    isFlagged: (number) => flaggedQuestions.has(getQuestionFlagKey(currentQuestion, number)),
+    toggle: (number) => toggleFlag(getQuestionFlagKey(currentQuestion, number)),
   };
 
   const getGatewayGroupedQuestionRange = (question) => {
@@ -2463,7 +2633,7 @@ const ExamCoreReadingRuntimePage = ({
   return (
     <div
       ref={annotationContentRef}
-      className={`cambridge-test-container bg-slate-50${examType === 'MOVERS' ? ' cambridge-movers' : ''}${isGatewayReadingWriting ? ' cambridge-test-container--gateway' : ''}${isPrepareReadingWriting ? ' cambridge-test-container--prepare' : ''}`}
+      className={`cambridge-test-container bg-slate-50${examType === 'MOVERS' ? ' cambridge-movers' : ''}${!isPrepareReadingWriting && !routeTestType.startsWith('gateway') ? ' cambridge-test-container--orange' : ''}${isGatewayReadingWriting ? ' cambridge-test-container--gateway' : ''}${isPrepareReadingWriting ? ' cambridge-test-container--prepare' : ''}`}
       data-student-annotation-layout="true"
       onFocusCapture={handlePrepareQuestionInteraction}
       onClickCapture={handlePrepareQuestionInteraction}
@@ -2510,6 +2680,7 @@ const ExamCoreReadingRuntimePage = ({
                   localStorage.removeItem(camReadAnsKey);
                   localStorage.removeItem(camReadStartKey);
                   localStorage.removeItem(camReadSubmissionKey);
+                  setFlaggedQuestions(new Set());
                 } catch {
                   // ignore
                 }
@@ -2733,7 +2904,7 @@ const ExamCoreReadingRuntimePage = ({
                                 minWidth: '22px',
                                 height: '22px',
                                 borderRadius: '4px',
-                                backgroundColor: '#0e276f',
+                                backgroundColor: 'var(--lv-primary, #0e276f)',
                                 color: '#fff',
                                 display: 'inline-flex',
                                 alignItems: 'center',
@@ -2889,7 +3060,7 @@ const ExamCoreReadingRuntimePage = ({
                               padding: '6px 10px',
                               fontSize: '15px',
                               fontWeight: '600',
-                              border: '2px solid #0284c7',
+                              border: '2px solid var(--lv-accent, #0284c7)',
                               borderRadius: '4px',
                               backgroundColor: userAnswer ? '#f0f9ff' : 'white',
                               color: '#0e7490',
@@ -3090,8 +3261,8 @@ const ExamCoreReadingRuntimePage = ({
                       style={{
                         padding: '24px clamp(16px, 2vw, 24px)',
                         background: 'linear-gradient(180deg, #f8fcff 0%, #eef6ff 100%)',
-                        border: '1px solid #93c5fd',
-                        boxShadow: '0 12px 28px rgba(14, 39, 111, 0.08)',
+                        border: '1px solid var(--lv-line, #93c5fd)',
+                        boxShadow: '0 12px 28px rgba(var(--lv-primary-rgb, 14, 39, 111), 0.08)',
                         borderRadius: '18px',
                         fontSize: '15px',
                         lineHeight: 2.02,
@@ -3152,7 +3323,7 @@ const ExamCoreReadingRuntimePage = ({
                           marginBottom: '16px',
                           fontSize: '18px',
                           fontWeight: 600,
-                          color: '#0e276f'
+                          color: 'var(--lv-primary, #0e276f)'
                         }}
                         dangerouslySetInnerHTML={{ __html: sanitizeQuillHtml(passageTitle) }}
                       />
@@ -3222,7 +3393,7 @@ const ExamCoreReadingRuntimePage = ({
                             marginBottom: '16px',
                             fontSize: '18px',
                             fontWeight: 600,
-                            color: '#0e276f'
+                            color: 'var(--lv-primary, #0e276f)'
                           }}
                           dangerouslySetInnerHTML={{ __html: sanitizeQuillHtml(passageTitle) }}
                         />
@@ -3291,10 +3462,10 @@ const ExamCoreReadingRuntimePage = ({
                             padding: '6px 10px',
                             fontSize: '15px',
                             fontWeight: '600',
-                            border: '2px solid #0e276f',
+                            border: '2px solid var(--lv-primary, #0e276f)',
                             borderRadius: '4px',
-                            backgroundColor: userAnswer ? '#dbeafe' : 'white',
-                            color: '#0e276f',
+                            backgroundColor: userAnswer ? 'var(--lv-soft2, #dbeafe)' : 'white',
+                            color: 'var(--lv-primary, #0e276f)',
                             cursor: 'pointer',
                             minWidth: '140px',
                             scrollMarginTop: '100px'
@@ -3357,7 +3528,7 @@ const ExamCoreReadingRuntimePage = ({
                           marginBottom: '16px',
                           fontSize: '18px',
                           fontWeight: 600,
-                          color: '#0e276f'
+                          color: 'var(--lv-primary, #0e276f)'
                         }}
                         dangerouslySetInnerHTML={{ __html: sanitizeQuillHtml(passageTitle) }}
                       />
@@ -3574,7 +3745,7 @@ const ExamCoreReadingRuntimePage = ({
                             padding: '16px',
                             fontSize: '15px',
                             lineHeight: '1.6',
-                            border: '2px solid #0284c7',
+                            border: '2px solid var(--lv-accent, #0284c7)',
                             borderRadius: '6px',
                             fontFamily: 'inherit',
                             resize: 'vertical',
@@ -4045,7 +4216,7 @@ const ExamCoreReadingRuntimePage = ({
         <>
           {isGatewaySinglePanelSection
             && (currentQuestion?.section?.sectionTitle || currentQuestion?.section?.title) && (
-              <h3 className={`cambridge-section-title${isPrepareCenteredSinglePanelSection ? ' cambridge-prepare-centered-section-title' : ''}`}>
+              <h3 className="cambridge-section-title">
                 {currentQuestion.section.sectionTitle || currentQuestion.section.title}
               </h3>
           )}
@@ -4184,9 +4355,9 @@ const ExamCoreReadingRuntimePage = ({
                               const contextLines = lines.filter(l => !optionRegex.test(l.trim()));
                               const optionLines = lines.filter(l => optionRegex.test(l.trim()));
                               const OPTION_THEMES = [
-                                { grad: ['#3b82f6','#1d4ed8'], light: '#dbeafe', lightBorder: '#93c5fd' },
+                                { grad: ['var(--lv-accent, #3b82f6)','var(--lv-accent, #1d4ed8)'], light: 'var(--lv-soft2, #dbeafe)', lightBorder: 'var(--lv-line, #93c5fd)' },
                                 { grad: ['#f97316','#ea580c'], light: '#ffedd5', lightBorder: '#fdba74' },
-                                { grad: ['#a855f7','#8b5cf6'], light: '#f3e8ff', lightBorder: '#d8b4fe' },
+                                { grad: ['#a855f7','var(--lv-accent, #8b5cf6)'], light: '#f3e8ff', lightBorder: '#d8b4fe' },
                               ];
                               return (
                                 <div style={{ marginBottom: currentQuestion.section.exampleAnswer ? 12 : 0 }}>
@@ -4291,7 +4462,7 @@ const ExamCoreReadingRuntimePage = ({
 
             {/* Right Column - Questions */}
             <div
-              className={`cambridge-questions-column${isGatewaySinglePanelSection ? ' cambridge-questions-column--gateway-single-panel' : ''}${isPrepareCenteredSinglePanelSection ? ' cambridge-questions-column--prepare-centered' : ''}`}
+              className={`cambridge-questions-column${isGatewaySinglePanelSection ? ' cambridge-questions-column--gateway-single-panel' : ''}${isPrepareCenteredSinglePanelSection ? ' cambridge-questions-column--prepare-centered' : ''}${isPrepareCenteredChoiceSection ? ' cambridge-questions-column--prepare-choice' : ''}`}
               style={{ width: isGatewaySinglePanelSection ? '100%' : `${100 - leftWidth}%` }}
             >
               {currentQuestion && (
@@ -4402,7 +4573,7 @@ const ExamCoreReadingRuntimePage = ({
                                         minWidth: '22px',
                                         height: '22px',
                                         borderRadius: '4px',
-                                        backgroundColor: isGatewayReading ? '#2f7d46' : '#0e276f',
+                                        backgroundColor: isGatewayReading ? '#2f7d46' : 'var(--lv-primary, #0e276f)',
                                         color: '#fff',
                                         display: 'inline-flex',
                                         alignItems: 'center',
@@ -4746,23 +4917,24 @@ const ExamCoreReadingRuntimePage = ({
                 /* Other question types: Show single question */
                 <div className={`cambridge-question-wrapper ${answers[currentQuestion.key] ? 'answered' : ''} !w-full sm:!w-[80%] p-3 sm:p-4`}>
                   {/* Flag Button */}
-                  <button
-                    className={`cambridge-flag-button ${flaggedQuestions.has(currentQuestionFlagKey) ? 'flagged' : ''}`}
-                    onClick={() => toggleFlag(currentQuestionFlagKey)}
-                    aria-label="Flag question"
-                  >
-                    <InlineIcon name="flag" size={14} />
-                  </button>
+                  {!hasItemFlags && (
+                    <button
+                      className={`cambridge-flag-button ${flaggedQuestions.has(currentQuestionFlagKey) ? 'flagged' : ''}`}
+                      onClick={() => toggleFlag(currentQuestionFlagKey)}
+                      aria-label="Flag question"
+                    >
+                      <InlineIcon name="flag" size={14} />
+                    </button>
+                  )}
 
                   {/* Question Content */}
+                  <ItemFlagContext.Provider value={hasItemFlags ? itemFlags : null}>
                   <div className="pr-4 sm:pr-12">
                     {!isGatewayOpenQuestionSection
                       && !isPrepareSentenceTransformationSection
                       && !(
                         isFlexiblePrepareReadingWriting
-                        && ['picture-vocabulary-fill', 'word-bank-adjective-formation'].includes(
-                          currentQuestion.section.questionType
-                        )
+                        && PREPARE_SELF_NUMBERED_TYPES.includes(currentQuestion.section.questionType)
                       ) && (
                       <span className="cambridge-question-number">
                         {currentQuestion.questionNumber}
@@ -4808,6 +4980,7 @@ const ExamCoreReadingRuntimePage = ({
                       }
                     />}
                   </div>
+                  </ItemFlagContext.Provider>
                 </div>
               )}
             </div>
@@ -4818,7 +4991,7 @@ const ExamCoreReadingRuntimePage = ({
       )}
       </div>
 
-      {isFlexiblePrepareReadingWriting &&
+      {isFlexiblePrepareReadingWriting && !hasInlineReadingScoreNotes &&
         (
         <div style={{ width: "100%", maxWidth: 960, margin: "0 auto", padding: "0 16px" }}>
           <PrepareSectionScoreNoteFooter
@@ -4860,15 +5033,7 @@ const ExamCoreReadingRuntimePage = ({
           {isGatewayReadingWriting ? (
             <div className="gateway-footer-navigation">
               {(() => {
-                const sectionGroups = (test?.parts || []).flatMap((part, partIndex) => (
-                  (part.sections || []).map((section, sectionIndex) => ({
-                    partIndex,
-                    sectionIndex,
-                    section,
-                    entries: allQuestions.filter((q) => q.partIndex === partIndex && q.sectionIndex === sectionIndex),
-                  }))
-                )).filter((group) => group.entries.length > 0);
-                const activeGroup = sectionGroups.find((group) => (
+                const activeGroup = footerSectionGroups.find((group) => (
                   group.partIndex === currentQuestion?.partIndex
                   && group.sectionIndex === currentQuestion?.sectionIndex
                 ));
@@ -4907,7 +5072,7 @@ const ExamCoreReadingRuntimePage = ({
                 return (
                   <>
                     <div className="cambridge-parts-container gateway-section-tabs" ref={gatewaySectionTabsRef}>
-                      {sectionGroups.map((group, groupIndex) => {
+                      {footerSectionGroups.map((group, groupIndex) => {
                         const isActive = group === activeGroup;
                         const firstEntry = group.entries[0];
                         const firstIndex = questionIndexByKey.get(firstEntry.key) ?? -1;
@@ -4915,7 +5080,7 @@ const ExamCoreReadingRuntimePage = ({
                         const answered = getGroupAnsweredCount(group);
                         const title = group.section.sectionTitle || group.section.title || `Section ${group.sectionIndex + 1}`;
                         const compactTitle = isPrepareReadingWriting
-                          ? getPrepareFooterSectionLabel(group, groupIndex, sectionGroups)
+                          ? getPrepareFooterSectionLabel(group, groupIndex, footerSectionGroups)
                           : title
                             .replace(/^Grammar\s*-\s*/i, 'Grammar ')
                             .replace(/^Vocabulary\s*-\s*/i, 'Vocab ')
@@ -4938,6 +5103,7 @@ const ExamCoreReadingRuntimePage = ({
                             >
                               {compactTitle}
                               {total > 0 && <span className="cambridge-part-badge">{answered}/{total}</span>}
+                              <FlagCountBadge count={getGroupQuestionButtons(group).filter(isButtonFlagged).length} />
                             </button>
                           </div>
                         );
@@ -4946,76 +5112,7 @@ const ExamCoreReadingRuntimePage = ({
                     {activeGroup && (
                       <div className="cambridge-questions-inline gateway-section-questions">
                         {(() => {
-                          const questionType = activeGroup.section.questionType;
-                          const groupedType = questionType === 'reading-open-questions' || questionType === 'true-false-not-given';
-                          const groupedCount = groupedType ? getQuestionCountForSection(activeGroup.section) : 0;
-                          const hasIndividualGroupedItems = groupedCount > 1 && activeGroup.entries.length === 1;
-                          const questionButtons = ['reported-command-completion', 'reported-speech-transformation', 'past-simple-passive-transformation', 'reported-speech-verb-choice', 'definition-completion', 'word-bank-adjective-formation', 'picture-vocabulary-fill'].includes(questionType)
-                            ? activeGroup.entries.flatMap((entry) => (
-                              (entry.question?.items || []).map((_, itemIndex) => {
-                                const questionNumber = entry.questionNumber + itemIndex;
-                                const questionIndex = questionIndexByKey.get(entry.key) ?? -1;
-                                const answerKey = `${entry.partIndex}-${entry.sectionIndex}-${entry.questionIndex}-${itemIndex}`;
-                                return {
-                                  key: `${entry.key}-item-${itemIndex}`,
-                                  entry,
-                                  questionIndex,
-                                  questionNumber,
-                                  targetQuestionNumber: questionNumber,
-                                  isAnswered: Boolean(String(answers[answerKey] || '').trim()),
-                                  isActive: currentQuestionIndex === questionIndex
-                                    && (gatewayFocusedQuestionNumber ?? currentQuestion?.questionNumber) === questionNumber,
-                                };
-                              })
-                            ))
-                            : ['word-bank-completion', 'conditional-sentence-completion'].includes(questionType)
-                            ? activeGroup.entries.flatMap((entry) => (
-                              (entry.question?.items || []).map((_, itemIndex) => {
-                                const questionNumber = entry.questionNumber + itemIndex;
-                                const questionIndex = questionIndexByKey.get(entry.key) ?? -1;
-                                const answerKey = `${entry.partIndex}-${entry.sectionIndex}-${entry.questionIndex}-${itemIndex}`;
-                                return {
-                                  key: `${entry.key}-item-${itemIndex}`,
-                                  entry,
-                                  questionIndex,
-                                  questionNumber,
-                                  targetQuestionNumber: questionNumber,
-                                  isAnswered: [0, 1].every((blankIndex) => Boolean(String(
-                                    answers[`${answerKey}-${blankIndex}`] || ''
-                                  ).trim())),
-                                  isActive: currentQuestionIndex === questionIndex
-                                    && (gatewayFocusedQuestionNumber ?? currentQuestion?.questionNumber) === questionNumber,
-                                };
-                              })
-                            ))
-                            : hasIndividualGroupedItems
-                            ? Array.from({ length: groupedCount }, (_, itemIndex) => {
-                              const entry = activeGroup.entries[0];
-                              const questionNumber = entry.questionNumber + itemIndex;
-                              const questionIndex = questionIndexByKey.get(entry.key) ?? -1;
-                              const answerKey = `${activeGroup.partIndex}-${activeGroup.sectionIndex}-${itemIndex}`;
-                              return {
-                                key: `${entry.key}-item-${itemIndex}`,
-                                entry,
-                                questionIndex,
-                                questionNumber,
-                                targetQuestionNumber: questionNumber,
-                                isAnswered: isPrepareReadingWriting && activeGroup.section.questions?.[0]?.exerciseMode === 'two-blanks'
-                                  ? [0, 1].every((blank) => Boolean(String(answers[`${answerKey}-${blank}`] || '').trim()))
-                                  : Boolean(String(answers[answerKey] || '').trim()),
-                                isActive: currentQuestionIndex === questionIndex
-                                  && (gatewayFocusedQuestionNumber ?? currentQuestion?.questionNumber) === questionNumber,
-                              };
-                            })
-                            : activeGroup.entries.map((entry) => ({
-                              key: entry.key,
-                              entry,
-                              questionIndex: questionIndexByKey.get(entry.key) ?? -1,
-                              questionNumber: isNumberedQuestion(entry) ? entry.questionNumber : 'W',
-                              targetQuestionNumber: null,
-                              isAnswered: isQuestionAnswered(entry),
-                              isActive: currentQuestionIndex === (questionIndexByKey.get(entry.key) ?? -1),
-                            }));
+                          const questionButtons = getGroupQuestionButtons(activeGroup);
 
                           return questionButtons.map((item) => {
                             const questionFlagKey = getQuestionFlagKey(item.entry, item.questionNumber);
@@ -5029,7 +5126,7 @@ const ExamCoreReadingRuntimePage = ({
                               >
                                 {item.questionNumber}
                                 {flaggedQuestions.has(questionFlagKey) && (
-                                  <span className="nav-flag-icon" aria-hidden="true"><InlineIcon name="flag" size={10} /></span>
+                                  <NavFlagIcon />
                                 )}
                               </button>
                             );
@@ -5069,6 +5166,7 @@ const ExamCoreReadingRuntimePage = ({
                     {!isActive && totalInPart > 0 && (
                       <span className="cambridge-part-badge">{answeredInPart}/{totalInPart}</span>
                     )}
+                    <FlagCountBadge count={partEntries.reduce((count, entry) => count + getEntryFlagCount(entry), 0)} />
                   </button>
                 )}
 
@@ -5084,16 +5182,14 @@ const ExamCoreReadingRuntimePage = ({
                           return (
                             <button
                               key={q.key}
-                              className={`cambridge-question-num-btn ${isQuestionAnswered(q) ? 'answered' : ''} ${isActiveQuestion ? 'active' : ''} ${flaggedQuestions.has(q.key) ? 'flagged' : ''}`}
+                              className={`cambridge-question-num-btn ${isQuestionAnswered(q) ? 'answered' : ''} ${isActiveQuestion ? 'active' : ''} ${getEntryFlagCount(q) ? 'flagged' : ''}`}
                               onClick={() => goToQuestion(questionIndex)}
                               title={`Question ${q.questionNumber}${isQuestionAnswered(q) ? ' answered' : ''}`}
                             >
-                              {isQuestionAnswered(q) && !isActiveQuestion
+                              {isQuestionAnswered(q) && !isActiveQuestion && !getEntryFlagCount(q)
                                 ? <i className="fa fa-check" style={{ fontSize: 10 }}></i>
                                 : q.questionNumber}
-                              {flaggedQuestions.has(q.key) && (
-                                <span className="nav-flag-icon" aria-hidden="true"><InlineIcon name="flag" size={10} /></span>
-                              )}
+                              {getEntryFlagCount(q) > 0 && <NavFlagIcon />}
                             </button>
                           );
                         })}
@@ -5111,7 +5207,7 @@ const ExamCoreReadingRuntimePage = ({
                             >
                               {label}
                               {flaggedQuestions.has(q.key) && (
-                                <span className="nav-flag-icon" aria-hidden="true"><InlineIcon name="flag" size={10} /></span>
+                                <NavFlagIcon />
                               )}
                             </button>
                           );
@@ -5139,13 +5235,13 @@ const ExamCoreReadingRuntimePage = ({
       {submitted && results && studentResultDisplayMode !== "confirmation" && false && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
           <div style={{ background: 'white', padding: '32px', borderRadius: '16px', textAlign: 'center', maxWidth: '400px', width: '90%' }}>
-            <h2 style={{ margin: '0 0 20px', color: '#0052cc', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><InlineIcon name="overview" size={20} />Test Results</h2>
+            <h2 style={{ margin: '0 0 20px', color: 'var(--lv-primary, #0052cc)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><InlineIcon name="overview" size={20} />Test Results</h2>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '24px', padding: '24px', background: '#f0fdf4', borderRadius: '12px' }}>
-              <div style={{ fontSize: '36px', fontWeight: 700, color: '#0052cc' }}>{results.score}/{results.total}</div>
+              <div style={{ fontSize: '36px', fontWeight: 700, color: 'var(--lv-primary, #0052cc)' }}>{results.score}/{results.total}</div>
               <div style={{ fontSize: '28px', fontWeight: 600, color: '#22c55e' }}>{results.percentage}%</div>
             </div>
             <div style={{ marginTop: '20px', display: 'flex', gap: '12px', justifyContent: 'center' }}>
-              <button onClick={() => navigate(fallbackHubPath)} style={{ padding: '12px 24px', background: '#0052cc', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, fontSize: '14px' }}>
+              <button onClick={() => navigate(fallbackHubPath)} style={{ padding: '12px 24px', background: 'var(--lv-primary, #0052cc)', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, fontSize: '14px' }}>
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><InlineIcon name="document" size={14} style={{ color: 'white' }} />Select another test</span>
               </button>
               <button onClick={() => window.location.reload()} style={{ padding: '12px 24px', background: '#f1f5f9', color: '#374151', border: '1px solid #d1d5db', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, fontSize: '14px' }}>
@@ -5167,12 +5263,13 @@ const ExamCoreReadingRuntimePage = ({
         confirmText="Submit now"
         cancelText="Keep working"
         extraContent={
+          <div style={{ display: 'grid', gap: 12 }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 12, padding: '12px 14px', textAlign: 'center' }}>
-              <div style={{ fontSize: 26, fontWeight: 800, color: '#1d4ed8', lineHeight: 1 }}>
+            <div style={{ background: 'var(--lv-soft, #eff6ff)', border: '1px solid var(--lv-line, #bfdbfe)', borderRadius: 12, padding: '12px 14px', textAlign: 'center' }}>
+              <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--lv-accent, #1d4ed8)', lineHeight: 1 }}>
                 {answeredCount}
               </div>
-              <div style={{ fontSize: 11, color: '#3b82f6', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginTop: 4 }}>Answered</div>
+              <div style={{ fontSize: 11, color: 'var(--lv-accent, #3b82f6)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginTop: 4 }}>Answered</div>
             </div>
             <div style={{ background: unansweredCount > 0 ? '#fef2f2' : '#f0fdf4', border: `1px solid ${unansweredCount > 0 ? '#fecaca' : '#bbf7d0'}`, borderRadius: 12, padding: '12px 14px', textAlign: 'center' }}>
               <div style={{ fontSize: 26, fontWeight: 800, color: unansweredCount > 0 ? '#dc2626' : '#15803d', lineHeight: 1 }}>
@@ -5180,6 +5277,12 @@ const ExamCoreReadingRuntimePage = ({
               </div>
               <div style={{ fontSize: 11, color: unansweredCount > 0 ? '#ef4444' : '#16a34a', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.07em', marginTop: 4 }}>Unanswered</div>
             </div>
+          </div>
+          <SubmitReview
+            flagged={reviewQuestions.filter((item) => item.flagged)}
+            unanswered={reviewQuestions.filter((item) => !item.answered)}
+            onClose={() => setShowConfirm(false)}
+          />
           </div>
         }
       />

@@ -17,6 +17,8 @@ import { PREPARE2_ART } from "../prepare2WordArt";
 import { PREPARE3_UNITS } from "../prepare3Data";
 import { PREPARE3_ART } from "../prepare3WordArt";
 import { PREPARE4_UNITS } from "../prepare4Data";
+import { PREPARE1_GRAMMAR_UNITS } from "../prepare1GrammarData";
+import { PREPARE1_SENTENCE_ART } from "../prepare1SentenceArt";
 import { PREPARE5_UNITS } from "../prepare5Data";
 import { PREPARE5_ART } from "../prepare5WordArt";
 import { PREPARE4_ART } from "../prepare4WordArt";
@@ -184,4 +186,15 @@ test("every Prepare 5 picture belongs to a real Prepare 5 word", () => {
 test("every Prepare 5 word has a picture", () => {
   const words = PREPARE5_UNITS.flatMap((unit) => unit.words.map((entry) => entry.word));
   expect(words.filter((word) => !wordArt("pr5", word))).toEqual([]);
+});
+
+test("every Prepare 1 sentence picture belongs to a real Prepare 1 grammar sentence", () => {
+  const sentences = PREPARE1_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(Object.keys(PREPARE1_SENTENCE_ART).filter((text) => !sentences.includes(text))).toEqual([]);
+  expect(sentenceArt("pr1", "I am a student.")).toEqual([{ word: "sentence", src: PREPARE1_SENTENCE_ART["I am a student."] }]);
+});
+
+test("every Prepare 1 grammar sentence has its own picture", () => {
+  const sentences = PREPARE1_GRAMMAR_UNITS.flatMap((unit) => unit.words.map((entry) => entry.text));
+  expect(sentences.filter((text) => !PREPARE1_SENTENCE_ART[text])).toEqual([]);
 });

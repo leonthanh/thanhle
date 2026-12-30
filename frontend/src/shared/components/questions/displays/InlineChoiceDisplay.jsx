@@ -66,10 +66,6 @@ const InlineChoiceDisplay = ({
               if (submitted) return;
               setOpenKey((prev) => (prev === questionKey ? null : questionKey));
             }}
-            onFocus={() => {
-              if (submitted) return;
-              setOpenKey((prev) => (prev === questionKey ? prev : questionKey));
-            }}
             style={{
               ...styles.inlineButton,
               ...(submitted && isCorrect ? styles.inlineSelectCorrect : null),
@@ -201,7 +197,7 @@ const styles = {
     minWidth: '24px',
     height: '24px',
     borderRadius: '4px',
-    backgroundColor: '#0e276f',
+    backgroundColor: 'var(--lv-primary, #0e276f)',
     color: '#fff',
     display: 'inline-flex',
     alignItems: 'center',
@@ -215,7 +211,7 @@ const styles = {
     borderRadius: '6px',
     border: '1.5px solid #cbd5f5',
     backgroundColor: '#fff',
-    color: '#0e276f',
+    color: 'var(--lv-primary, #0e276f)',
     fontWeight: 600,
     fontSize: '13px',
     cursor: 'pointer',
@@ -255,7 +251,7 @@ const styles = {
     minWidth: '20px',
     height: '20px',
     borderRadius: '4px',
-    backgroundColor: '#0e276f',
+    backgroundColor: 'var(--lv-primary, #0e276f)',
     color: '#fff',
     display: 'inline-flex',
     alignItems: 'center',

@@ -130,7 +130,7 @@ export const OpenClozeSectionDisplay = ({
               padding: '6px 10px',
               fontSize: '15px',
               fontWeight: '600',
-              border: `2px solid ${isDarkMode ? '#4f6db6' : '#0284c7'}`,
+              border: `2px solid ${isDarkMode ? '#4f6db6' : 'var(--lv-accent, #0284c7)'}`,
               borderRadius: '4px',
               backgroundColor: isDarkMode ? (userAnswer ? '#1e3a5f' : '#1f2b47') : (userAnswer ? '#f0f9ff' : 'white'),
               color: isDarkMode ? '#e5e7eb' : '#0e7490',
@@ -182,7 +182,7 @@ export const OpenClozeSectionDisplay = ({
                 padding: '6px 10px',
                 fontSize: '15px',
                 fontWeight: '600',
-                border: `2px solid ${isDarkMode ? '#4f6db6' : '#0284c7'}`,
+                border: `2px solid ${isDarkMode ? '#4f6db6' : 'var(--lv-accent, #0284c7)'}`,
                 borderRadius: '4px',
                 backgroundColor: isDarkMode ? (userAnswer ? '#1e3a5f' : '#1f2b47') : (userAnswer ? '#f0f9ff' : 'white'),
                 color: isDarkMode ? '#e5e7eb' : '#0e7490',
@@ -288,7 +288,7 @@ export const OpenClozeSectionDisplay = ({
             lineHeight: 1.25,
             fontWeight: 800,
             letterSpacing: '-0.01em',
-            color: isDarkMode ? '#e5e7eb' : '#0e276f',
+            color: isDarkMode ? '#e5e7eb' : 'var(--lv-primary, #0e276f)',
           }}
           dangerouslySetInnerHTML={{ __html: sanitizeBasicHtml(passageTitle) }}
         />
@@ -299,7 +299,7 @@ export const OpenClozeSectionDisplay = ({
         style={{
           padding: '20px',
           backgroundColor: isDarkMode ? '#111827' : '#f0f9ff',
-          border: `2px solid ${isDarkMode ? '#2a3350' : '#0284c7'}`,
+          border: `2px solid ${isDarkMode ? '#2a3350' : 'var(--lv-accent, #0284c7)'}`,
           borderRadius: '12px',
           fontSize: '15px',
           lineHeight: 2,
@@ -392,7 +392,7 @@ export const GapMatchSectionDisplay = ({
             fontSize: 'clamp(20px, 2.2vw, 30px)',
             fontWeight: 800,
             lineHeight: 1.2,
-            color: isDarkMode ? '#c4b5fd' : '#8b5cf6',
+            color: isDarkMode ? 'var(--lv-line, #c4b5fd)' : 'var(--lv-accent, #8b5cf6)',
             letterSpacing: '-0.01em',
           }}
         >
@@ -401,7 +401,7 @@ export const GapMatchSectionDisplay = ({
       ) : null}
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', alignItems: 'stretch' }}>
         <div style={{ border: `1px solid ${isDarkMode ? '#2a3350' : '#bae6fd'}`, background: isDarkMode ? '#0f172a' : '#f0f9ff', borderRadius: '10px', padding: '12px' }}>
-          <div style={{ fontWeight: 700, color: isDarkMode ? '#e5e7eb' : '#0e276f', marginBottom: '8px' }}>{leftTitle}</div>
+          <div style={{ fontWeight: 700, color: isDarkMode ? '#e5e7eb' : 'var(--lv-primary, #0e276f)', marginBottom: '8px' }}>{leftTitle}</div>
           {hasExample ? (
             <div
               style={{
@@ -412,7 +412,7 @@ export const GapMatchSectionDisplay = ({
                 padding: '8px 10px',
                 marginBottom: '10px',
                 borderRadius: '8px',
-                border: `1px dashed ${isDarkMode ? '#4f6db6' : '#93c5fd'}`,
+                border: `1px dashed ${isDarkMode ? '#4f6db6' : 'var(--lv-line, #93c5fd)'}`,
                 background: isDarkMode ? '#111827' : '#ffffff',
               }}
             >
@@ -422,8 +422,8 @@ export const GapMatchSectionDisplay = ({
                   alignItems: 'center',
                   padding: '2px 8px',
                   borderRadius: 999,
-                  background: isDarkMode ? '#1e3a5f' : '#dbeafe',
-                  color: isDarkMode ? '#bfdbfe' : '#1d4ed8',
+                  background: isDarkMode ? '#1e3a5f' : 'var(--lv-soft2, #dbeafe)',
+                  color: isDarkMode ? 'var(--lv-line, #bfdbfe)' : 'var(--lv-accent, #1d4ed8)',
                   fontSize: '11px',
                   fontWeight: 800,
                 }}
@@ -467,7 +467,7 @@ export const GapMatchSectionDisplay = ({
                     questionRefs.current[key] = el;
                   }}
                   className={`cambridge-question-wrapper ${userAnswer ? 'answered' : ''} ${activeQuestion === key ? 'active-question' : ''}`}
-                  style={{ padding: '10px', borderRadius: '8px', border: `1px solid ${isDarkMode ? '#2a3350' : '#dbeafe'}`, background: isDarkMode ? '#111827' : '#fff' }}
+                  style={{ padding: '10px', borderRadius: '8px', border: `1px solid ${isDarkMode ? '#2a3350' : 'var(--lv-soft2, #dbeafe)'}`, background: isDarkMode ? '#111827' : '#fff' }}
                 >
                   <button
                     className={`cambridge-flag-button ${flaggedQuestions.has(key) ? 'flagged' : ''}`}
@@ -497,7 +497,7 @@ export const GapMatchSectionDisplay = ({
                         }}
                         style={{
                           minHeight: 36,
-                          border: '2px dashed #93c5fd',
+                          border: '2px dashed var(--lv-line, #93c5fd)',
                           borderRadius: 8,
                           display: 'flex',
                           alignItems: 'center',
@@ -548,7 +548,7 @@ export const GapMatchSectionDisplay = ({
               boxSizing: 'border-box',
             }}
           >
-            <div style={{ fontWeight: 700, color: isDarkMode ? '#e5e7eb' : '#0e276f', marginBottom: '8px', textAlign: 'center' }}>{rightTitle}</div>
+            <div style={{ fontWeight: 700, color: isDarkMode ? '#e5e7eb' : 'var(--lv-primary, #0e276f)', marginBottom: '8px', textAlign: 'center' }}>{rightTitle}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {options.map((opt, optIdx) => {
                 const usedBy = usedMap[opt];
@@ -585,8 +585,8 @@ export const GapMatchSectionDisplay = ({
                         width: '32px',
                         height: '32px',
                         borderRadius: '10px',
-                        background: isDarkMode ? '#1e3a5f' : '#dbeafe',
-                        color: isDarkMode ? '#bfdbfe' : '#1d4ed8',
+                        background: isDarkMode ? '#1e3a5f' : 'var(--lv-soft2, #dbeafe)',
+                        color: isDarkMode ? 'var(--lv-line, #bfdbfe)' : 'var(--lv-accent, #1d4ed8)',
                         fontSize: '13px',
                         fontWeight: 800,
                         flexShrink: 0,
