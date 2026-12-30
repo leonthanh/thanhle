@@ -241,7 +241,7 @@ export default function WordDragClozeDisplay({
     let border = "2px dashed #9ca3af";
     let color = "#374151";
 
-    if (isFocused || isOver) { bg = "#eff6ff"; border = "2px solid #3b82f6"; }
+    if (isFocused || isOver) { bg = "var(--lv-soft, #eff6ff)"; border = "2px solid var(--lv-accent, #3b82f6)"; }
     if (answer && !submitted)  { bg = "#e0f2fe"; border = "2px solid #0ea5e9"; }
     if (status === "correct")  { bg = "#dcfce7"; border = "2px solid #22c55e"; color = "#15803d"; }
     if (status === "wrong")    { bg = "#fee2e2"; border = "2px solid #ef4444"; color = "#b91c1c"; }
@@ -336,10 +336,10 @@ export default function WordDragClozeDisplay({
 
     let chipBg = "#fff";
     let chipColor = "#1e3a5f";
-    let chipBorder = "2px solid #bfdbfe";
+    let chipBorder = "2px solid var(--lv-line, #bfdbfe)";
     let chipShadow = "0 2px 4px rgba(0,0,0,0.07)";
 
-    if (isSelected && !submitted) { chipBg = "#0ea5e9"; chipColor = "#fff"; chipBorder = "2px solid #0284c7"; chipShadow = "0 2px 8px rgba(14,165,233,0.35)"; }
+    if (isSelected && !submitted) { chipBg = "#0ea5e9"; chipColor = "#fff"; chipBorder = "2px solid var(--lv-accent, #0284c7)"; chipShadow = "0 2px 8px rgba(14,165,233,0.35)"; }
     if (submitted && isSelected && blankStatus(blankNum) === "correct") { chipBg = "#22c55e"; chipColor = "#fff"; chipBorder = "2px solid #16a34a"; chipShadow = "0 2px 8px rgba(34,197,94,0.35)"; }
     if (submitted && isSelected && blankStatus(blankNum) === "wrong")   { chipBg = "#ef4444"; chipColor = "#fff"; chipBorder = "2px solid #dc2626"; chipShadow = "0 2px 8px rgba(239,68,68,0.35)"; }
 
@@ -407,14 +407,14 @@ export default function WordDragClozeDisplay({
         </h3>
       )}
       {!submitted && focusedBlank !== null && (
-        <div style={{ marginBottom: 10, padding: "5px 10px", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: 6, fontSize: "0.78em", color: "#1d4ed8" }}>
+        <div style={{ marginBottom: 10, padding: "5px 10px", background: "var(--lv-soft, #eff6ff)", border: "1px solid var(--lv-line, #bfdbfe)", borderRadius: 6, fontSize: "0.78em", color: "var(--lv-accent, #1d4ed8)" }}>
           Đang chọn ô <strong>{focusedBlank}</strong> — click hoặc kéo thả từ bên phải vào
         </div>
       )}
       <div style={{ lineHeight: 2.1, fontSize: "inherit", color: "#1f2937" }}>
         {exampleRow && (
           <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 4 }}>
-            <span style={{ minWidth: 64, fontWeight: 700, color: "#0052cc", fontSize: "0.9em", flexShrink: 0 }}>Example</span>
+            <span style={{ minWidth: 64, fontWeight: 700, color: "var(--lv-primary, #0052cc)", fontSize: "0.9em", flexShrink: 0 }}>Example</span>
             <span>
               {exampleRow.segs.map((seg, si) =>
                 seg.type === "blank"
@@ -426,7 +426,7 @@ export default function WordDragClozeDisplay({
         )}
         {mainRows.map((row) => (
           <div key={row.blankNum} style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-            <span style={{ minWidth: 64, fontWeight: 700, color: "#0052cc", fontSize: "0.9em", flexShrink: 0 }}>{row.blankNum}</span>
+            <span style={{ minWidth: 64, fontWeight: 700, color: "var(--lv-primary, #0052cc)", fontSize: "0.9em", flexShrink: 0 }}>{row.blankNum}</span>
             <span>
               {row.segs.map((seg, si) => {
                 if (seg.type === "text") return <React.Fragment key={si}>{seg.value}</React.Fragment>;
@@ -488,10 +488,10 @@ export default function WordDragClozeDisplay({
         {/* Big question number badge */}
         <div style={{
           width: 58, height: 58, borderRadius: '50%', margin: '0 auto 18px',
-          background: 'linear-gradient(135deg, #3b82f6 0%, #6366f1 100%)',
+          background: 'linear-gradient(135deg, var(--lv-accent, #3b82f6) 0%, var(--lv-accent, #6366f1) 100%)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           fontSize: 24, fontWeight: 900, color: '#fff',
-          boxShadow: '0 5px 16px rgba(99,102,241,0.45)',
+          boxShadow: '0 5px 16px rgba(var(--lv-accent-rgb, 99, 102, 241), 0.45)',
           animation: 'wdcPopIn 0.38s ease-out',
           flexShrink: 0,
         }}>
@@ -566,7 +566,7 @@ export default function WordDragClozeDisplay({
 
       {/* Example row */}
       <div style={{ display: "grid", gridTemplateColumns: "44px 1fr 1fr 1fr", gap: 8, alignItems: "center", marginBottom: 8, paddingBottom: 8, borderBottom: "1px dashed #e5e7eb" }}>
-        <span style={{ fontWeight: 800, color: "#0052cc", fontSize: "0.85em", textAlign: "center" }}>Ex</span>
+        <span style={{ fontWeight: 800, color: "var(--lv-primary, #0052cc)", fontSize: "0.85em", textAlign: "center" }}>Ex</span>
         {[0, 1, 2].map((wi) => {
           const word = exampleOptions[wi];
           return (
@@ -594,12 +594,12 @@ export default function WordDragClozeDisplay({
               marginBottom: 8,
               padding: "6px 8px",
               borderRadius: 10,
-              background: isFocusedRow ? "#eff6ff" : (rowIdx % 2 === 0 ? "#fafafa" : "#fff"),
-              border: isFocusedRow ? "1.5px solid #93c5fd" : "1.5px solid transparent",
+              background: isFocusedRow ? "var(--lv-soft, #eff6ff)" : (rowIdx % 2 === 0 ? "#fafafa" : "#fff"),
+              border: isFocusedRow ? "1.5px solid var(--lv-line, #93c5fd)" : "1.5px solid transparent",
               transition: "background 0.15s, border 0.15s",
             }}
           >
-            <span style={{ fontWeight: 800, color: isFocusedRow ? "#1d4ed8" : "#0052cc", fontSize: "1em", textAlign: "center" }}>
+            <span style={{ fontWeight: 800, color: isFocusedRow ? "var(--lv-accent, #1d4ed8)" : "var(--lv-primary, #0052cc)", fontSize: "1em", textAlign: "center" }}>
               {blank.number}
             </span>
             {[0, 1, 2].map((wi) => (

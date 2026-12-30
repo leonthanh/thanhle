@@ -174,7 +174,7 @@ export default function StoryCompletionDisplay({
       {/* Examples – điền sẵn */}
       {examples.filter((ex) => ex.sentence || ex.answer).length > 0 && (
         <div style={{ marginTop: 8 }}>
-          <div style={{ fontWeight: 700, color: "#0052cc", fontSize: "0.85em", marginBottom: 6 }}>Examples</div>
+          <div style={{ fontWeight: 700, color: "var(--lv-primary, #0052cc)", fontSize: "0.85em", marginBottom: 6 }}>Examples</div>
           {examples.map((ex, i) =>
             ex.sentence ? (
               <div key={i} style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 6, fontSize: "0.9em" }}>
@@ -218,8 +218,8 @@ export default function StoryCompletionDisplay({
                 : "#f0f6ff",
               border: submitted
                 ? correct ? "2px solid #22c55e" : "2px solid #ef4444"
-                : "2px solid #bfdbfe",
-              boxShadow: submitted ? "none" : "0 2px 8px rgba(0,82,204,0.07)",
+                : "2px solid var(--lv-line, #bfdbfe)",
+              boxShadow: submitted ? "none" : "0 2px 8px rgba(var(--lv-primary-rgb, 0, 82, 204), 0.07)",
               transition: "background 0.15s",
             }}
           >
@@ -228,7 +228,7 @@ export default function StoryCompletionDisplay({
               <span style={{
                 display: "inline-flex", alignItems: "center", justifyContent: "center",
                 width: 36, height: 36, borderRadius: "50%",
-                background: submitted ? (correct ? "#22c55e" : "#ef4444") : "#0052cc",
+                background: submitted ? (correct ? "#22c55e" : "#ef4444") : "var(--lv-primary, #0052cc)",
                 color: "#fff", fontWeight: 900, fontSize: "1.05em", flexShrink: 0,
               }}>
                 {qNum}
@@ -331,7 +331,7 @@ function InlineInputSentence({ sentence, typedValue, submitted, correct, onAnswe
                   padding: "7px 14px",
                   border: submitted
                     ? correct ? "2.5px solid #22c55e" : "2.5px solid #ef4444"
-                    : "2.5px solid #93c5fd",
+                    : "2.5px solid var(--lv-line, #93c5fd)",
                   borderRadius: 10,
                   fontSize: "1.05em",
                   fontWeight: 700,
@@ -339,10 +339,10 @@ function InlineInputSentence({ sentence, typedValue, submitted, correct, onAnswe
                   color: submitted ? (correct ? "#166534" : "#b91c1c") : "#1e293b",
                   outline: "none",
                   verticalAlign: "middle",
-                  boxShadow: submitted ? "none" : "0 2px 6px rgba(59,130,246,0.13)",
+                  boxShadow: submitted ? "none" : "0 2px 6px rgba(var(--lv-accent-rgb, 59, 130, 246), 0.13)",
                 }}
-                onFocusCapture={(e) => { e.target.select(); if (!submitted) e.target.style.border = "2.5px solid #3b82f6"; }}
-                onBlur={(e) => { if (!submitted) e.target.style.border = "2.5px solid #93c5fd"; }}
+                onFocusCapture={(e) => { e.target.select(); if (!submitted) e.target.style.border = "2.5px solid var(--lv-accent, #3b82f6)"; }}
+                onBlur={(e) => { if (!submitted) e.target.style.border = "2.5px solid var(--lv-line, #93c5fd)"; }}
               />
               {!submitted && typedValue && (
                 <button

@@ -35,7 +35,7 @@ const SummaryCompletionDisplay = ({ section, startingNumber, onAnswerChange, ans
           {typeof onInsertBlank === 'function' && (
             <button onClick={() => handleInsertBlank(qIdx)} style={{ background: '#fcd34d', border: 'none', padding: '6px 10px', borderRadius: 6, cursor: 'pointer', fontWeight: 700 }} aria-label="Insert [BLANK]">Insert [BLANK]</button>
           )}
-          <button onClick={handleCopyBlank} style={{ background: '#eef2ff', border: 'none', padding: '6px 10px', borderRadius: 6, cursor: 'pointer' }} aria-label="Copy [BLANK]">{copied ? 'Copied!' : 'Copy [BLANK]'}</button>
+          <button onClick={handleCopyBlank} style={{ background: 'var(--lv-soft, #eef2ff)', border: 'none', padding: '6px 10px', borderRadius: 6, cursor: 'pointer' }} aria-label="Copy [BLANK]">{copied ? 'Copied!' : 'Copy [BLANK]'}</button>
         </div>
 
         <div style={{ padding: 20, backgroundColor: '#fffbeb', borderRadius: 12, border: '2px solid #fcd34d', marginBottom: 16 }} dangerouslySetInnerHTML={{ __html: passage.replace(/\[BLANK\]/g, '<span style="display:inline-block;padding:2px 16px;background:#fff3cd;border:2px dashed #ffc107;border-radius:4px;">______</span>') }} />
@@ -50,7 +50,7 @@ const SummaryCompletionDisplay = ({ section, startingNumber, onAnswerChange, ans
 
                 return (
                   <div key={bi} style={{ display: 'grid', gridTemplateColumns: '40px 1fr auto', gap: 12, alignItems: 'center', padding: 12, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 8 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: 16, background: '#0e276f', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>{questionNumber}</div>
+                    <div style={{ width: 32, height: 32, borderRadius: 16, background: 'var(--lv-primary, #0e276f)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>{questionNumber}</div>
 
                     {opts.length > 0 ? (
                       <select value={userAnswer} onChange={(e) => onAnswerChange(questionKey, e.target.value)} disabled={submitted} style={{ padding: '10px 14px', border: '2px solid #d1d5db', borderRadius: 6, height: 40 }}>

@@ -10,14 +10,14 @@ function PictureBankItem({ choice, selected, isUsed, isExample, submitted, start
   const scale = selected ? 1.08 : (hovered && active && !isUsed) ? 1.05 : 1;
   const translateY = selected ? -3 : (hovered && active && !isUsed) ? -2 : 0;
   const shadow = selected
-    ? '0 8px 22px rgba(37,99,235,0.38), 0 0 0 3px rgba(37,99,235,0.2)'
+    ? '0 8px 22px rgba(var(--lv-accent-rgb, 37, 99, 235), 0.38), 0 0 0 3px rgba(var(--lv-accent-rgb, 37, 99, 235), 0.2)'
     : hovered && active && !isUsed
       ? '0 4px 14px rgba(0,0,0,0.14)'
       : 'none';
-  const border = isExample ? '2.5px solid #93c5fd'
-    : selected ? '2.5px solid #2563eb'
+  const border = isExample ? '2.5px solid var(--lv-line, #93c5fd)'
+    : selected ? '2.5px solid var(--lv-accent, #2563eb)'
     : isUsed ? '2.5px solid #22c55e'
-    : hovered && active ? '2.5px solid #93c5fd'
+    : hovered && active ? '2.5px solid var(--lv-line, #93c5fd)'
     : '2.5px solid #e5e7eb';
   return (
     <button
@@ -30,7 +30,7 @@ function PictureBankItem({ choice, selected, isUsed, isExample, submitted, start
       style={{
         display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px',
         padding: '10px 8px 12px', borderRadius: '12px', border,
-        background: isExample ? '#eff6ff' : selected ? '#eff6ff' : isUsed ? '#f0fdf4' : hovered && active ? '#f0f9ff' : '#fff',
+        background: isExample ? 'var(--lv-soft, #eff6ff)' : selected ? 'var(--lv-soft, #eff6ff)' : isUsed ? '#f0fdf4' : hovered && active ? '#f0f9ff' : '#fff',
         cursor: isExample ? 'not-allowed' : submitted ? 'default' : 'grab',
         position: 'relative', opacity: isExample ? 0.75 : 1,
         transition: 'transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s ease, border-color 0.15s ease, background 0.15s ease',
@@ -116,16 +116,16 @@ const MatchingPicturesDisplay = ({
       )}
 
       {examplePrompt && (
-        <div style={{ marginBottom: '18px', padding: '14px', background: '#eff6ff', border: '2px solid #bfdbfe', borderRadius: '12px' }}>
+        <div style={{ marginBottom: '18px', padding: '14px', background: 'var(--lv-soft, #eff6ff)', border: '2px solid var(--lv-line, #bfdbfe)', borderRadius: '12px' }}>
           {/* Header */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
             <span style={{
-              background: '#1d4ed8', color: '#fff',
+              background: 'var(--lv-accent, #1d4ed8)', color: '#fff',
               fontWeight: 800, fontSize: '13px',
               padding: '3px 12px', borderRadius: '999px',
               letterSpacing: '0.5px',
             }}>EXAMPLE</span>
-            <span style={{ fontSize: '12px', color: '#3b82f6', fontStyle: 'italic' }}>(câu mẫu — không cần trả lời)</span>
+            <span style={{ fontSize: '12px', color: 'var(--lv-accent, #3b82f6)', fontStyle: 'italic' }}>(câu mẫu — không cần trả lời)</span>
           </div>
           {/* Prompt text */}
           <div style={{ fontSize: '15px', lineHeight: 1.7, color: '#1f2937', marginBottom: '12px' }}>{examplePrompt}</div>
@@ -134,26 +134,26 @@ const MatchingPicturesDisplay = ({
             <div style={{
               display: 'flex', alignItems: 'center', gap: '14px',
               padding: '12px 14px', borderRadius: '12px',
-              background: '#fff', border: '2px solid #93c5fd',
+              background: '#fff', border: '2px solid var(--lv-line, #93c5fd)',
             }}>
               {choiceMap[exampleAnswer].imageUrl && (
                 <img
                   src={resolveImgSrc(choiceMap[exampleAnswer].imageUrl)}
                   alt={choiceMap[exampleAnswer].label || exampleAnswer}
-                  style={{ width: '120px', height: '90px', objectFit: 'cover', borderRadius: '10px', border: '2px solid #bfdbfe', flexShrink: 0 }}
+                  style={{ width: '120px', height: '90px', objectFit: 'cover', borderRadius: '10px', border: '2px solid var(--lv-line, #bfdbfe)', flexShrink: 0 }}
                 />
               )}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   width: '38px', height: '38px', borderRadius: '8px',
-                  background: '#1d4ed8', color: '#fff',
+                  background: 'var(--lv-accent, #1d4ed8)', color: '#fff',
                   fontWeight: 900, fontSize: '22px',
                   boxShadow: '0 2px 6px rgba(0,0,0,0.18)',
                 }}>
                   {choiceMap[exampleAnswer].id || exampleAnswer}
                 </span>
-                <strong style={{ color: '#1e40af', fontSize: '14px' }}>{choiceMap[exampleAnswer].label || exampleAnswer}</strong>
+                <strong style={{ color: 'var(--lv-primary, #1e40af)', fontSize: '14px' }}>{choiceMap[exampleAnswer].label || exampleAnswer}</strong>
               </div>
             </div>
           )}
@@ -172,7 +172,7 @@ const MatchingPicturesDisplay = ({
             <div key={getAnswerKey(prompt, idx)} style={{ padding: '12px', borderRadius: '10px', border: '1px solid #e5e7eb', background: '#fafafa' }}>
               <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
                 {/* Question number badge */}
-                <div style={{ width: '32px', height: '32px', borderRadius: '999px', background: '#0e276f', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', flexShrink: 0 }}>
+                <div style={{ width: '32px', height: '32px', borderRadius: '999px', background: 'var(--lv-primary, #0e276f)', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '14px', flexShrink: 0 }}>
                   {startingNumber + idx}
                 </div>
 
@@ -206,13 +206,13 @@ const MatchingPicturesDisplay = ({
                       minHeight: '110px',
                       borderRadius: '12px',
                       border: `2px dashed ${
-                        activePromptIndex === idx ? '#2563eb'
+                        activePromptIndex === idx ? 'var(--lv-accent, #2563eb)'
                         : isWrong ? '#ef4444'
                         : isCorrect ? '#22c55e'
-                        : answerId ? '#93c5fd'
+                        : answerId ? 'var(--lv-line, #93c5fd)'
                         : '#f59e0b'
                       }`,
-                      background: activePromptIndex === idx ? '#eff6ff' : answerId ? '#fff' : '#fffbeb',
+                      background: activePromptIndex === idx ? 'var(--lv-soft, #eff6ff)' : answerId ? '#fff' : '#fffbeb',
                       padding: '10px 14px',
                       display: 'flex',
                       alignItems: 'center',
@@ -229,7 +229,7 @@ const MatchingPicturesDisplay = ({
                           <span style={{
                             display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                             width: '38px', height: '38px', borderRadius: '8px',
-                            background: '#0e276f', color: '#fff',
+                            background: 'var(--lv-primary, #0e276f)', color: '#fff',
                             fontWeight: 900, fontSize: '22px', flexShrink: 0,
                             boxShadow: '0 2px 6px rgba(0,0,0,0.18)',
                           }}>
@@ -284,7 +284,7 @@ const MatchingPicturesDisplay = ({
     <div style={{ background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: '12px', padding: '16px', height: '100%', overflowY: 'auto', minWidth: 0, boxSizing: 'border-box' }}>
       {/* Header */}
       <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', marginBottom: '6px' }}>
-        <div style={{ fontWeight: 800, fontSize: '16px', color: '#0e276f' }}>Picture Bank</div>
+        <div style={{ fontWeight: 800, fontSize: '16px', color: 'var(--lv-primary, #0e276f)' }}>Picture Bank</div>
         <div style={{ fontSize: '11px', color: '#64748b' }}>({choices.length} ảnh)</div>
       </div>
       <div style={{ fontSize: '12px', color: '#64748b', marginBottom: '14px', lineHeight: 1.4 }}>
@@ -322,7 +322,7 @@ const MatchingPicturesDisplay = ({
               {isExample && (
                 <span style={{
                   position: 'absolute', top: '6px', right: '6px',
-                  background: '#1d4ed8', color: '#fff',
+                  background: 'var(--lv-accent, #1d4ed8)', color: '#fff',
                   borderRadius: '999px', fontSize: '11px', fontWeight: 700,
                   padding: '1px 8px', lineHeight: '18px',
                 }}>Example</span>
@@ -346,7 +346,7 @@ const MatchingPicturesDisplay = ({
                     width: '200px', height: '160px',
                     objectFit: 'cover',
                     borderRadius: '8px',
-                    border: `2px solid ${selected ? '#93c5fd' : '#e5e7eb'}`,
+                    border: `2px solid ${selected ? 'var(--lv-line, #93c5fd)' : '#e5e7eb'}`,
                     display: 'block',
                   }}
                 />
@@ -366,7 +366,7 @@ const MatchingPicturesDisplay = ({
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   width: '38px', height: '38px', borderRadius: '8px',
-                  background: selected ? '#2563eb' : isUsed ? '#16a34a' : '#0e276f',
+                  background: selected ? 'var(--lv-accent, #2563eb)' : isUsed ? '#16a34a' : 'var(--lv-primary, #0e276f)',
                   color: '#fff',
                   fontWeight: 900, fontSize: '22px', flexShrink: 0,
                   letterSpacing: '-0.5px',

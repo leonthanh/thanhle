@@ -1040,12 +1040,12 @@ export function LetterMatchingStudentSection({
                     width: '56px',
                     height: '56px',
                     borderRadius: '9px',
-                    border: `3px solid ${isDarkMode ? '#4f6db6' : '#93c5fd'}`,
+                    border: `3px solid ${isDarkMode ? '#4f6db6' : 'var(--lv-line, #93c5fd)'}`,
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    background: isDarkMode ? '#1e3a5f' : '#eff6ff',
+                    background: isDarkMode ? '#1e3a5f' : 'var(--lv-soft, #eff6ff)',
                     overflow: 'hidden',
                     flexShrink: 0,
                   }}
@@ -1053,7 +1053,7 @@ export function LetterMatchingStudentSection({
                   {exampleOption?.imageUrl ? (
                     <img src={resolveImgSrc(exampleOption.imageUrl)} alt="" draggable={false} style={{ width: '100%', height: '40px', objectFit: 'contain' }} />
                   ) : null}
-                  <span style={{ fontWeight: 900, fontSize: '13px', color: isDarkMode ? '#93c5fd' : '#1d4ed8' }}>{examplePerson.correctAnswer}</span>
+                  <span style={{ fontWeight: 900, fontSize: '13px', color: isDarkMode ? 'var(--lv-line, #93c5fd)' : 'var(--lv-accent, #1d4ed8)' }}>{examplePerson.correctAnswer}</span>
                 </div>
                 <span style={{ fontSize: '10px', color: isDarkMode ? '#475569' : '#94a3b8', flexShrink: 0 }}>(ex)</span>
               </div>
@@ -1069,10 +1069,10 @@ export function LetterMatchingStudentSection({
             const placedOption = userAnswer ? options.find((option) => option.letter === userAnswer) : null;
             const rowBorder = submitted
               ? (isCorrect ? '#22c55e' : '#ef4444')
-              : isActive ? '#7c3aed' : userAnswer ? '#8b5cf6' : isDarkMode ? '#4f46e5' : '#c4b5fd';
+              : isActive ? 'var(--lv-accent, #7c3aed)' : userAnswer ? 'var(--lv-accent, #8b5cf6)' : isDarkMode ? 'var(--lv-accent, #4f46e5)' : 'var(--lv-line, #c4b5fd)';
             const dropzoneBorder = submitted
               ? (isCorrect ? '#22c55e' : '#ef4444')
-              : userAnswer ? '#8b5cf6' : isDarkMode ? '#6d28d9' : '#a78bfa';
+              : userAnswer ? 'var(--lv-accent, #8b5cf6)' : isDarkMode ? '#6d28d9' : '#a78bfa';
 
             return (
               <div
@@ -1106,7 +1106,7 @@ export function LetterMatchingStudentSection({
                     minWidth: '36px',
                     height: '36px',
                     borderRadius: '50%',
-                    background: submitted ? (isCorrect ? '#22c55e' : '#ef4444') : '#7c3aed',
+                    background: submitted ? (isCorrect ? '#22c55e' : '#ef4444') : 'var(--lv-accent, #7c3aed)',
                     color: '#fff',
                     fontWeight: 900,
                     fontSize: '16px',
@@ -1164,7 +1164,7 @@ export function LetterMatchingStudentSection({
                     onDragOver={(event) => {
                       event.preventDefault();
                       if (!submitted) {
-                        event.currentTarget.style.borderColor = '#7c3aed';
+                        event.currentTarget.style.borderColor = 'var(--lv-accent, #7c3aed)';
                         event.currentTarget.style.background = isDarkMode ? '#2d1b69' : '#ede9fe';
                         event.currentTarget.style.transform = 'scale(1.08)';
                       }
@@ -1200,12 +1200,12 @@ export function LetterMatchingStudentSection({
                         {placedOption?.imageUrl ? (
                           <img src={resolveImgSrc(placedOption.imageUrl)} alt="" draggable={false} style={{ width: '100%', height: '64px', objectFit: 'contain', pointerEvents: 'none' }} />
                         ) : null}
-                        <span style={{ fontWeight: 900, fontSize: '17px', color: submitted ? (isCorrect ? '#16a34a' : '#dc2626') : '#7c3aed', lineHeight: 1 }}>
+                        <span style={{ fontWeight: 900, fontSize: '17px', color: submitted ? (isCorrect ? '#16a34a' : '#dc2626') : 'var(--lv-accent, #7c3aed)', lineHeight: 1 }}>
                           {userAnswer}
                         </span>
                       </>
                     ) : (
-                      <span style={{ fontSize: '28px', color: isDarkMode ? '#6d28d9' : '#c4b5fd', pointerEvents: 'none', lineHeight: 1 }}>?</span>
+                      <span style={{ fontSize: '28px', color: isDarkMode ? '#6d28d9' : 'var(--lv-line, #c4b5fd)', pointerEvents: 'none', lineHeight: 1 }}>?</span>
                     )}
                   </div>
                 </div>
@@ -1216,7 +1216,7 @@ export function LetterMatchingStudentSection({
         </div>
 
         <div style={{ flexShrink: 0, width: '260px' }}>
-          <div style={{ textAlign: 'center', marginBottom: '10px', fontSize: '14px', fontWeight: 800, color: isDarkMode ? '#a5b4fc' : '#7c3aed' }}>
+          <div style={{ textAlign: 'center', marginBottom: '10px', fontSize: '14px', fontWeight: 800, color: isDarkMode ? 'var(--lv-line, #a5b4fc)' : 'var(--lv-accent, #7c3aed)' }}>
             Keo hinh vao o ben trai
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
@@ -1235,15 +1235,15 @@ export function LetterMatchingStudentSection({
                     alignItems: 'center',
                     gap: '8px',
                     padding: '8px 10px',
-                    border: `3px solid ${isPlaced ? (isDarkMode ? '#312e81' : '#bfdbfe') : isDarkMode ? '#4f46e5' : '#a5b4fc'}`,
+                    border: `3px solid ${isPlaced ? (isDarkMode ? '#312e81' : 'var(--lv-line, #bfdbfe)') : isDarkMode ? 'var(--lv-accent, #4f46e5)' : 'var(--lv-line, #a5b4fc)'}`,
                     borderRadius: '14px',
-                    background: isPlaced ? (isDarkMode ? '#0f172a' : '#eff6ff') : (isDarkMode ? '#1e1b4b' : '#f5f3ff'),
+                    background: isPlaced ? (isDarkMode ? '#0f172a' : 'var(--lv-soft, #eff6ff)') : (isDarkMode ? '#1e1b4b' : '#f5f3ff'),
                     opacity: isPlaced ? 0.38 : 1,
                     cursor: submitted ? 'default' : 'grab',
                     transition: 'opacity 0.25s, border-color 0.2s, transform 0.15s, box-shadow 0.2s',
                     userSelect: 'none',
                     WebkitUserSelect: 'none',
-                    boxShadow: isPlaced ? 'none' : `0 3px 10px ${isDarkMode ? 'rgba(99,102,241,0.22)' : 'rgba(139,92,246,0.2)'}`,
+                    boxShadow: isPlaced ? 'none' : `0 3px 10px ${isDarkMode ? 'rgba(var(--lv-accent-rgb, 99, 102, 241), 0.22)' : 'rgba(139,92,246,0.2)'}`,
                   }}
                 >
                   <div
@@ -1255,11 +1255,11 @@ export function LetterMatchingStudentSection({
                       height: '34px',
                       borderRadius: '8px',
                       flexShrink: 0,
-                      background: isPlaced ? '#64748b' : '#4f46e5',
+                      background: isPlaced ? '#64748b' : 'var(--lv-accent, #4f46e5)',
                       color: '#fff',
                       fontWeight: 900,
                       fontSize: '18px',
-                      boxShadow: isPlaced ? 'none' : '0 2px 5px rgba(79,70,229,0.4)',
+                      boxShadow: isPlaced ? 'none' : '0 2px 5px rgba(var(--lv-accent-rgb, 79, 70, 229), 0.4)',
                     }}
                   >
                     {option.letter}
@@ -1285,7 +1285,7 @@ export function LetterMatchingStudentSection({
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
-                          color: isDarkMode ? '#a5b4fc' : '#7c3aed',
+                          color: isDarkMode ? 'var(--lv-line, #a5b4fc)' : 'var(--lv-accent, #7c3aed)',
                           fontSize: '13px',
                           fontWeight: 700,
                         }}
@@ -1506,7 +1506,7 @@ export function ColourWriteStudentSection({
                       fontWeight: 800,
                       fontSize: '14px',
                       outline: 'none',
-                      border: submitted ? (isQuestionCorrect ? '2.5px solid #22c55e' : '2.5px solid #ef4444') : isQuestionActive ? '2.5px solid #7c3aed' : '2px solid #1e293b',
+                      border: submitted ? (isQuestionCorrect ? '2.5px solid #22c55e' : '2.5px solid #ef4444') : isQuestionActive ? '2.5px solid var(--lv-accent, #7c3aed)' : '2px solid #1e293b',
                       background: submitted ? (isQuestionCorrect ? 'rgba(240,253,244,0.95)' : 'rgba(254,242,242,0.95)') : 'rgba(255,255,255,0.93)',
                       color: '#1e293b',
                       boxShadow: '0 2px 10px rgba(0,0,0,0.22)',
@@ -1583,7 +1583,7 @@ export function ColourWriteStudentSection({
                     borderRadius: '50%',
                     opacity: blobOpacity,
                     background: decoyColour ? decoyColour.hex : isDecoyActive ? 'rgba(124,58,237,0.15)' : 'rgba(255,255,255,0.12)',
-                    border: isDecoyActive ? '2.5px solid #7c3aed' : decoyColour ? '3px solid rgba(255,255,255,0.65)' : '2px dashed rgba(15,23,42,0.45)',
+                    border: isDecoyActive ? '2.5px solid var(--lv-accent, #7c3aed)' : decoyColour ? '3px solid rgba(255,255,255,0.65)' : '2px dashed rgba(15,23,42,0.45)',
                     boxShadow: isDecoyActive ? '0 0 0 5px rgba(124,58,237,0.25), 0 3px 14px rgba(0,0,0,0.28)' : decoyColour ? `0 2px 14px ${decoyColour.hex}88` : 'none',
                     cursor: submitted ? 'default' : 'pointer',
                     transition: 'all 0.18s cubic-bezier(0.34,1.56,0.64,1)',
@@ -1621,7 +1621,7 @@ export function ColourWriteStudentSection({
                     borderRadius: '50%',
                     opacity: blobOpacity,
                     background: submitted ? (isCorrect ? '#22c55e' : '#ef4444') : colour ? colour.hex : isActive ? 'rgba(124,58,237,0.15)' : 'rgba(255,255,255,0.12)',
-                    border: submitted ? '3px solid rgba(255,255,255,0.9)' : isActive ? '2.5px solid #7c3aed' : colour ? '3px solid rgba(255,255,255,0.65)' : '2px dashed rgba(15,23,42,0.45)',
+                    border: submitted ? '3px solid rgba(255,255,255,0.9)' : isActive ? '2.5px solid var(--lv-accent, #7c3aed)' : colour ? '3px solid rgba(255,255,255,0.65)' : '2px dashed rgba(15,23,42,0.45)',
                     boxShadow: isActive ? '0 0 0 5px rgba(124,58,237,0.25), 0 3px 14px rgba(0,0,0,0.28)' : colour ? `0 2px 14px ${colour.hex}88` : 'none',
                     cursor: submitted ? 'default' : 'pointer',
                     transition: 'all 0.18s cubic-bezier(0.34,1.56,0.64,1)',
@@ -1699,7 +1699,7 @@ export function ColourWriteStudentSection({
                   type="button"
                   title={colour.label}
                   onClick={() => pickColour(colour)}
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 7px', borderRadius: '10px', outline: isSelected ? `2.5px solid ${isDarkMode ? '#a78bfa' : '#7c3aed'}` : 'none', outlineOffset: '1px' }}
+                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '5px', background: 'none', border: 'none', cursor: 'pointer', padding: '4px 7px', borderRadius: '10px', outline: isSelected ? `2.5px solid ${isDarkMode ? '#a78bfa' : 'var(--lv-accent, #7c3aed)'}` : 'none', outlineOffset: '1px' }}
                 >
                   <div
                     style={{

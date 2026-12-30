@@ -12,6 +12,12 @@ import TestStartModal from "../../../../shared/components/TestStartModal";
 import ConfirmModal from "../../../../shared/components/ConfirmModal";
 import ExamCoreResultsModal from "../components/ExamCoreResultsModal";
 import LineIcon from "../../../../shared/components/LineIcon.jsx";
+import {
+  FlagCountBadge,
+  NavFlagIcon,
+  SubmitReview,
+  useStoredFlags,
+} from "../../../../shared/components/flags/QuestionFlags";
 import { useTheme } from "../../../../shared/contexts/ThemeContext";
 import {
   replaceGeneralDisplayName,
@@ -157,7 +163,6 @@ const ExamCoreListeningRuntimePage = ({
   const [prepareAudioPlayCountsByKey, setPrepareAudioPlayCountsByKey] = useState({});
   const [audioEndedByKey, setAudioEndedByKey] = useState({});
   const [showAudioTip, setShowAudioTip] = useState(false);
-  const [flaggedQuestions, setFlaggedQuestions] = useState(() => new Set());
   const [audioError, setAudioError] = useState(null);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [hasResumeAudio, setHasResumeAudio] = useState(false);
@@ -221,6 +226,7 @@ const ExamCoreListeningRuntimePage = ({
   }, [id, placementContext.placementAttemptItemToken, routeTestType, storageNamespace]);
 
   const annotationStorageKey = useMemo(() => `${storageKey}:annotations`, [storageKey]);
+  const [flaggedQuestions, setFlaggedQuestions] = useStoredFlags(`${storageKey}:flags`);
 
   const currentStudentName = useMemo(() => {
     const user = getStoredUser();
@@ -1821,11 +1827,11 @@ const ExamCoreListeningRuntimePage = ({
             style={{
               width: '100%', boxSizing: 'border-box',
               padding: '12px 16px 12px 44px',
-              border: `2.5px solid ${isDarkMode ? '#4f6db6' : '#93c5fd'}`,
+              border: `2.5px solid ${isDarkMode ? '#4f6db6' : 'var(--lv-line, #93c5fd)'}`,
               borderRadius: '12px',
               fontSize: '20px', fontWeight: 700,
-              background: isDarkMode ? '#1e3a5f' : '#eff6ff',
-              color: isDarkMode ? '#e5e7eb' : '#1d4ed8',
+              background: isDarkMode ? '#1e3a5f' : 'var(--lv-soft, #eff6ff)',
+              color: isDarkMode ? '#e5e7eb' : 'var(--lv-accent, #1d4ed8)',
               outline: 'none',
             }}
           />
@@ -1900,7 +1906,7 @@ const ExamCoreListeningRuntimePage = ({
         <div style={{
           textAlign: 'center', paddingBottom: '16px',
           fontSize: '15px', fontWeight: 800,
-          color: isDarkMode ? '#a5b4fc' : '#7c3aed',
+          color: isDarkMode ? 'var(--lv-line, #a5b4fc)' : 'var(--lv-accent, #7c3aed)',
           letterSpacing: '0.04em',
         }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><InlineIcon name="matching" size={16} />Kéo hình → ô bên trái</span>
@@ -1925,29 +1931,29 @@ const ExamCoreListeningRuntimePage = ({
                     border: `3px solid ${isExample
                       ? (isDarkMode ? '#475569' : '#94a3b8')
                       : isPlaced
-                        ? (isDarkMode ? '#312e81' : '#bfdbfe')
-                        : (isDarkMode ? '#4f46e5' : '#a5b4fc')}`,
+                        ? (isDarkMode ? '#312e81' : 'var(--lv-line, #bfdbfe)')
+                        : (isDarkMode ? 'var(--lv-accent, #4f46e5)' : 'var(--lv-line, #a5b4fc)')}`,
                     borderRadius: '16px',
                     background: isExample
                       ? (isDarkMode ? '#0f172a' : '#f8fafc')
                       : isPlaced
-                        ? (isDarkMode ? '#0f172a' : '#eff6ff')
+                        ? (isDarkMode ? '#0f172a' : 'var(--lv-soft, #eff6ff)')
                         : (isDarkMode ? '#1e1b4b' : '#f5f3ff'),
                     opacity: (isPlaced || isExample) ? 0.45 : 1,
                     cursor: (submitted || isExample) ? 'default' : 'grab',
                     position: 'relative',
                     transition: 'opacity 0.25s, border-color 0.2s, transform 0.15s, box-shadow 0.2s',
                     userSelect: 'none', WebkitUserSelect: 'none',
-                    boxShadow: isPlaced ? 'none' : `0 3px 12px ${isDarkMode ? 'rgba(99,102,241,0.25)' : 'rgba(139,92,246,0.22)'}`,
+                    boxShadow: isPlaced ? 'none' : `0 3px 12px ${isDarkMode ? 'rgba(var(--lv-accent-rgb, 99, 102, 241), 0.25)' : 'rgba(139,92,246,0.22)'}`,
                   }}
                 >
                   {/* Letter badge – left side */}
                   <div style={{
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     width: '38px', height: '38px', borderRadius: '10px', flexShrink: 0,
-                    background: isExample ? '#94a3b8' : isPlaced ? '#64748b' : '#4f46e5',
+                    background: isExample ? '#94a3b8' : isPlaced ? '#64748b' : 'var(--lv-accent, #4f46e5)',
                     color: '#fff', fontWeight: 900, fontSize: '20px',
-                    boxShadow: (isPlaced || isExample) ? 'none' : '0 2px 6px rgba(79,70,229,0.45)',
+                    boxShadow: (isPlaced || isExample) ? 'none' : '0 2px 6px rgba(var(--lv-accent-rgb, 79, 70, 229), 0.45)',
                   }}>
                     {opt.letter}
                   </div>
@@ -1966,7 +1972,7 @@ const ExamCoreListeningRuntimePage = ({
                         height: '150px', width: '100%', borderRadius: '10px',
                         background: isDarkMode ? '#1e1b4b' : '#ede9fe',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        color: isDarkMode ? '#a5b4fc' : '#7c3aed', fontSize: '14px', fontWeight: 700,
+                        color: isDarkMode ? 'var(--lv-line, #a5b4fc)' : 'var(--lv-accent, #7c3aed)', fontSize: '14px', fontWeight: 700,
                       }}>
                         {opt.description || opt.letter}
                       </div>
@@ -2087,7 +2093,7 @@ const ExamCoreListeningRuntimePage = ({
 
       return next;
     });
-  }, [questionIndex]);
+  }, [questionIndex, setFlaggedQuestions]);
 
   // Divider resize handlers (match Reading UI)
   const handleMouseDown = (e) => {
@@ -2235,6 +2241,13 @@ const ExamCoreListeningRuntimePage = ({
     [questionIndex]
   );
 
+  // One row per question number, for the reminder in the submit dialog.
+  const reviewQuestions = (questionIndex?.orderedKeys || []).map((item, idx) => ({
+    id: item.key,
+    label: item.number,
+    jump: () => goToKeyIndex(idx),
+  }));
+
   // Confirm and submit
   const confirmSubmit = async () => {
     try {
@@ -2268,6 +2281,7 @@ const ExamCoreListeningRuntimePage = ({
       submissionIdRef.current = null;
       try {
         localStorage.removeItem(storageKey);
+        setFlaggedQuestions(new Set());
       } catch {
         // ignore
       }
@@ -2319,6 +2333,7 @@ const ExamCoreListeningRuntimePage = ({
         submissionIdRef.current = null;
         try {
           localStorage.removeItem(storageKey);
+          setFlaggedQuestions(new Set());
         } catch {
           // ignore
         }
@@ -2473,7 +2488,7 @@ const ExamCoreListeningRuntimePage = ({
   return (
     <div
       ref={annotationContentRef}
-      className={`cambridge-test-container${isGatewayListening ? ' cambridge-test-container--gateway-listening' : ''}${isPrepareListening ? ' cambridge-test-container--prepare-listening' : ''}${isPrepareListening && currentPartIndex === 1 ? ' cambridge-test-container--prepare-listening-part-2' : ''}`}
+      className={`cambridge-test-container${!isGatewayListening && !isPrepareListening ? ' cambridge-test-container--orange' : ''}${isGatewayListening ? ' cambridge-test-container--gateway-listening' : ''}${isPrepareListening ? ' cambridge-test-container--prepare-listening' : ''}${isPrepareListening && currentPartIndex === 1 ? ' cambridge-test-container--prepare-listening-part-2' : ''}`}
       data-student-annotation-layout="true"
     >
       <ExtensionToast message={extensionToast} />
@@ -2636,7 +2651,7 @@ const ExamCoreListeningRuntimePage = ({
             <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 10, padding: '10px 14px', marginBottom: 14, fontSize: 13, color: '#991b1b' }}>
               <div style={{ fontWeight: 700, marginBottom: 4 }}>Audio error</div>
               <div style={{ marginBottom: 6 }}>{audioError}</div>
-              <a href={resolvedAudioSrc} target="_blank" rel="noreferrer" style={{ color: '#1d4ed8', fontWeight: 600 }}>
+              <a href={resolvedAudioSrc} target="_blank" rel="noreferrer" style={{ color: 'var(--lv-accent, #1d4ed8)', fontWeight: 600 }}>
                 Open audio in a new tab
               </a>
             </div>
@@ -3015,7 +3030,7 @@ const ExamCoreListeningRuntimePage = ({
                                 <div style={{
                                   fontSize: '20px',
                                   fontWeight: 800,
-                                  color: isDarkMode ? '#c7d2fe' : '#4338ca',
+                                  color: isDarkMode ? 'var(--lv-line, #c7d2fe)' : 'var(--lv-accent, #4338ca)',
                                   marginBottom: '10px',
                                   lineHeight: 1.4,
                                   display: 'flex',
@@ -3027,9 +3042,9 @@ const ExamCoreListeningRuntimePage = ({
                                   <span style={{
                                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                                     width: '30px', height: '30px', borderRadius: '50%',
-                                    background: isDarkMode ? '#312e81' : '#e0e7ff',
+                                    background: isDarkMode ? '#312e81' : 'var(--lv-soft2, #e0e7ff)',
                                     flexShrink: 0,
-                                  }}><InlineIcon name="writing" size={15} style={{ color: isDarkMode ? '#c7d2fe' : '#4338ca' }} /></span>
+                                  }}><InlineIcon name="writing" size={15} style={{ color: isDarkMode ? 'var(--lv-line, #c7d2fe)' : 'var(--lv-accent, #4338ca)' }} /></span>
                                   {title}
                                 </div>
                               );
@@ -3071,12 +3086,12 @@ const ExamCoreListeningRuntimePage = ({
                         {/* Context text */}
                         {q.questionText && (
                           <div style={{
-                            fontSize: '15px', color: isDarkMode ? '#a5b4fc' : '#4f46e5',
+                            fontSize: '15px', color: isDarkMode ? 'var(--lv-line, #a5b4fc)' : 'var(--lv-accent, #4f46e5)',
                             fontStyle: 'italic', marginBottom: '12px', lineHeight: 1.5,
                             padding: '10px 14px',
                             background: isDarkMode ? '#1e1b4b' : '#f5f3ff',
                             borderRadius: '12px',
-                            border: `2px solid ${isDarkMode ? '#4f46e5' : '#c4b5fd'}`,
+                            border: `2px solid ${isDarkMode ? 'var(--lv-accent, #4f46e5)' : 'var(--lv-line, #c4b5fd)'}`,
                             fontWeight: 600,
                           }}>
                             {q.questionText}
@@ -3110,15 +3125,15 @@ const ExamCoreListeningRuntimePage = ({
                               </span>
                               <div style={{
                                 width: '76px', height: '76px', borderRadius: '12px',
-                                border: `3px solid ${isDarkMode ? '#4f6db6' : '#93c5fd'}`,
+                                border: `3px solid ${isDarkMode ? '#4f6db6' : 'var(--lv-line, #93c5fd)'}`,
                                 display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                                background: isDarkMode ? '#1e3a5f' : '#eff6ff', overflow: 'hidden', flexShrink: 0,
+                                background: isDarkMode ? '#1e3a5f' : 'var(--lv-soft, #eff6ff)', overflow: 'hidden', flexShrink: 0,
                               }}>
                                 {exOpt?.imageUrl
                                   ? <img src={resolveImgSrc(exOpt.imageUrl)} alt="" draggable={false}
                                       style={{ width: '100%', height: '56px', objectFit: 'contain' }} />
                                   : null}
-                                <span style={{ fontWeight: 900, fontSize: '16px', color: isDarkMode ? '#93c5fd' : '#1d4ed8' }}>
+                                <span style={{ fontWeight: 900, fontSize: '16px', color: isDarkMode ? 'var(--lv-line, #93c5fd)' : 'var(--lv-accent, #1d4ed8)' }}>
                                   {examplePerson.correctAnswer}
                                 </span>
                               </div>
@@ -3137,11 +3152,11 @@ const ExamCoreListeningRuntimePage = ({
                           const placedOpt = userAnswer ? options.find((o) => o.letter === userAnswer) : null;
                           const rowBorder = submitted
                             ? (isCorrect ? '#22c55e' : '#ef4444')
-                            : isActive ? '#7c3aed' : userAnswer ? '#8b5cf6'
-                            : isDarkMode ? '#4f46e5' : '#c4b5fd';
+                            : isActive ? 'var(--lv-accent, #7c3aed)' : userAnswer ? 'var(--lv-accent, #8b5cf6)'
+                            : isDarkMode ? 'var(--lv-accent, #4f46e5)' : 'var(--lv-line, #c4b5fd)';
                           const dzBorder = submitted
                             ? (isCorrect ? '#22c55e' : '#ef4444')
-                            : userAnswer ? '#8b5cf6' : (isDarkMode ? '#6d28d9' : '#a78bfa');
+                            : userAnswer ? 'var(--lv-accent, #8b5cf6)' : (isDarkMode ? '#6d28d9' : '#a78bfa');
                           return (
                             <div
                               key={personIdx}
@@ -3167,7 +3182,7 @@ const ExamCoreListeningRuntimePage = ({
                               <span style={{
                                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                                 minWidth: '36px', height: '36px', borderRadius: '50%',
-                                background: submitted ? (isCorrect ? '#22c55e' : '#ef4444') : '#7c3aed',
+                                background: submitted ? (isCorrect ? '#22c55e' : '#ef4444') : 'var(--lv-accent, #7c3aed)',
                                 color: '#fff', fontWeight: 900, fontSize: '16px', flexShrink: 0,
                                 boxShadow: submitted ? 'none' : '0 2px 8px rgba(124,58,237,0.4)',
                               }}>
@@ -3208,7 +3223,7 @@ const ExamCoreListeningRuntimePage = ({
                                   onDragOver={(e) => {
                                     e.preventDefault();
                                     if (!submitted) {
-                                      e.currentTarget.style.borderColor = '#7c3aed';
+                                      e.currentTarget.style.borderColor = 'var(--lv-accent, #7c3aed)';
                                       e.currentTarget.style.background = isDarkMode ? '#2d1b69' : '#ede9fe';
                                       e.currentTarget.style.transform = 'scale(1.08)';
                                     }
@@ -3239,12 +3254,12 @@ const ExamCoreListeningRuntimePage = ({
                                         <img src={resolveImgSrc(placedOpt.imageUrl)} alt="" draggable={false}
                                           style={{ width: '100%', height: '64px', objectFit: 'contain', pointerEvents: 'none' }} />
                                       )}
-                                      <span style={{ fontWeight: 900, fontSize: '17px', color: submitted ? (isCorrect ? '#16a34a' : '#dc2626') : '#7c3aed', lineHeight: 1 }}>
+                                      <span style={{ fontWeight: 900, fontSize: '17px', color: submitted ? (isCorrect ? '#16a34a' : '#dc2626') : 'var(--lv-accent, #7c3aed)', lineHeight: 1 }}>
                                         {userAnswer}
                                       </span>
                                     </>
                                   ) : (
-                                    <span style={{ fontSize: '28px', color: isDarkMode ? '#6d28d9' : '#c4b5fd', pointerEvents: 'none', lineHeight: 1 }}>?</span>
+                                    <span style={{ fontSize: '28px', color: isDarkMode ? '#6d28d9' : 'var(--lv-line, #c4b5fd)', pointerEvents: 'none', lineHeight: 1 }}>?</span>
                                   )}
                                 </div>
                               </div>
@@ -3625,7 +3640,7 @@ const ExamCoreListeningRuntimePage = ({
                               <div >
                                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                                   <div style={{ border: `1px solid ${isDarkMode ? '#2a3350' : '#bae6fd'}`, background: isDarkMode ? '#0f172a' : '#f0f9ff', borderRadius: '10px', padding: '12px' }}>
-                                    <div style={{ fontWeight: 700, color: isDarkMode ? '#e5e7eb' : '#0e276f', marginBottom: '8px' }}>People</div>
+                                    <div style={{ fontWeight: 700, color: isDarkMode ? '#e5e7eb' : 'var(--lv-primary, #0e276f)', marginBottom: '8px' }}>People</div>
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                       {people.map((p, idx) => {
                                         const pid = p?.id || String.fromCharCode(65 + idx);
@@ -3639,7 +3654,7 @@ const ExamCoreListeningRuntimePage = ({
                                   </div>
 
                                   <div style={{ border: `1px solid ${isDarkMode ? '#2a3350' : '#e5e7eb'}`, background: isDarkMode ? '#0f172a' : '#fff', borderRadius: '10px', padding: '12px' }}>
-                                    <div style={{ fontWeight: 700, color: isDarkMode ? '#e5e7eb' : '#0e276f', marginBottom: '8px' }}>Texts</div>
+                                    <div style={{ fontWeight: 700, color: isDarkMode ? '#e5e7eb' : 'var(--lv-primary, #0e276f)', marginBottom: '8px' }}>Texts</div>
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                                       {texts.map((t) => (
                                         <div key={t?.id || t?.title || Math.random()} style={{ padding: '10px', background: isDarkMode ? '#111827' : '#fafafa', border: `1px solid ${isDarkMode ? '#2a3350' : '#e5e7eb'}`, borderRadius: '8px', color: isDarkMode ? '#e5e7eb' : undefined }}>
@@ -3889,6 +3904,7 @@ const ExamCoreListeningRuntimePage = ({
                 >
                   <span className="cambridge-part-label">Part</span>
                   <span className="cambridge-part-number">{partLabel}</span>
+                  <FlagCountBadge count={p.keys.filter((item) => flaggedQuestions.has(item.key)).length} />
                 </button>
 
                 {isActive && (
@@ -3904,9 +3920,7 @@ const ExamCoreListeningRuntimePage = ({
                       >
                         {item.hiddenLabel ? '●' : item.number}
                         {flaggedQuestions.has(item.key) && (
-                          <span className="nav-flag-icon" aria-hidden="true">
-                            <InlineIcon name="flag" size={14} />
-                          </span>
+                          <NavFlagIcon />
                         )}
                       </button>
                     ))}
@@ -3971,9 +3985,14 @@ const ExamCoreListeningRuntimePage = ({
             <div style={{ fontWeight: 700, marginBottom: 6 }}>
               Progress summary
             </div>
-            <div>
+            <div style={{ marginBottom: 10 }}>
               Answered {answeredCount} of {totalQuestions} questions.
             </div>
+            <SubmitReview
+              flagged={reviewQuestions.filter((item) => flaggedQuestions.has(item.id))}
+              unanswered={reviewQuestions.filter((item) => !answers[item.id])}
+              onClose={() => setShowConfirm(false)}
+            />
           </div>
         }
       />

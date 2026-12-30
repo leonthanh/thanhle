@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 import { getPrimaryAnswer, isAnswerAccepted } from '../../../utils/questionAnswerMatching';
 
 const renderSentence = (text, renderBlank) => String(text || '').split(/(\{[12]\})/g).map((part, index) => {
@@ -30,6 +31,7 @@ const ConditionalSentenceCompletionDisplay = ({
               tabIndex={-1}
               style={styles.item}
             >
+              <ItemFlag questionNumber={questionNumber} />
               {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <span style={styles.number}>{questionNumber}.</span>}
               <span style={styles.sentence}>
                 {renderSentence(item.questionText, (blankIndex, key) => {

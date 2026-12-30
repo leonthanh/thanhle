@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 import { getPrimaryAnswer, isAnswerAccepted } from '../../../utils/questionAnswerMatching';
 
 const ReportedSpeechTransformationDisplay = ({
@@ -32,6 +33,7 @@ const ReportedSpeechTransformationDisplay = ({
               style={styles.item}
             >
               <div style={styles.source}>
+                <ItemFlag questionNumber={questionNumber} />
                 {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <strong>{questionNumber}.</strong>} {item.sourceText}
               </div>
               <div style={styles.target}>

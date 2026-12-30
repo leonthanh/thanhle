@@ -147,13 +147,13 @@ const styles = {
   header: {
     marginBottom: '16px',
     paddingBottom: '12px',
-    borderBottom: '2px solid #0e276f',
+    borderBottom: '2px solid var(--lv-primary, #0e276f)',
   },
   questionTitle: {
     margin: 0,
     fontSize: '16px',
     fontWeight: 600,
-    color: '#0e276f',
+    color: 'var(--lv-primary, #0e276f)',
   },
   content: {
     display: 'grid',
@@ -205,8 +205,8 @@ const styles = {
     fontSize: '15px',
   },
   optionSelected: {
-    backgroundColor: '#dbeafe',
-    borderColor: '#3b82f6',
+    backgroundColor: 'var(--lv-soft2, #dbeafe)',
+    borderColor: 'var(--lv-accent, #3b82f6)',
   },
   optionCorrect: {
     backgroundColor: '#dcfce7',
@@ -227,7 +227,7 @@ const styles = {
     justifyContent: 'center',
     width: '28px',
     height: '28px',
-    backgroundColor: '#0e276f',
+    backgroundColor: 'var(--lv-primary, #0e276f)',
     color: '#fff',
     borderRadius: '50%',
     fontWeight: 600,

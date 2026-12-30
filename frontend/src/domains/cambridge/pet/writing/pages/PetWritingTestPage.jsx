@@ -3,6 +3,14 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { apiPath, hostPath, redirectInApp } from '../../../../../shared/utils/api';
 import TestHeader from '../../../../../shared/components/TestHeader';
 import TestStartModal from '../../../../../shared/components/TestStartModal';
+import ConfirmModal from '../../../../../shared/components/ConfirmModal';
+import {
+  FlagButton,
+  FlagCountBadge,
+  SubmitReview,
+  toggleInSet,
+  useStoredFlags,
+} from '../../../../../shared/components/flags/QuestionFlags';
 import { getOrangeSelectTestPathForTestType } from '../../../config/navigation';
 import {
 	buildPetPart1Html,
@@ -94,6 +102,8 @@ const PetWritingTestPage = () => {
 	const endAtStorageKey = `pet_writing_endAt:${storageScope}`;
 	const startedStorageKey = `pet_writing_started:${storageScope}`;
 	const questionPickStorageKey = `pet_writing_question_pick:${storageScope}`;
+	const [showConfirm, setShowConfirm] = useState(false);
+	const [flags, setFlags] = useStoredFlags(`pet_writing_flags:${storageScope}`);
 	const legacyTask1StorageKey = `pet_writing_task1${legacyStorageSuffix}`;
 	const legacyTask2Q2StorageKey = `pet_writing_task2_q2${legacyStorageSuffix}`;
 	const legacyTask2Q3StorageKey = `pet_writing_task2_q3${legacyStorageSuffix}`;
@@ -349,6 +359,7 @@ const PetWritingTestPage = () => {
 			setMessage(data.message || 'Submission complete.');
 
 			localStorage.removeItem(task1StorageKey);
+			setFlags(new Set());
 			localStorage.removeItem(task2Q2StorageKey);
 			localStorage.removeItem(task2Q3StorageKey);
 			localStorage.removeItem(selectedQuestionStorageKey);
@@ -399,6 +410,7 @@ const PetWritingTestPage = () => {
 		timeLeft,
 		timeLeftStorageKey,
 		user,
+		setFlags,
 		legacyTask1StorageKey,
 		legacyTask2Q2StorageKey,
 		legacyTask2Q3StorageKey,
@@ -447,6 +459,16 @@ const PetWritingTestPage = () => {
 	const part1Answered = task1Answer.trim().length > 0;
 	const totalWords = countWords(task1Answer) + countWords(resolvePart2Submission().answer);
 	const totalWordTarget = 200;
+	const panelLabels = { part1: 'Part 1', q2: 'Question 2', q3: 'Question 3' };
+	const flaggedItems = steps.filter((panel) => flags.has(panel)).map((panel) => ({
+		id: panel,
+		label: panelLabels[panel],
+		jump: () => goToStep(steps.indexOf(panel)),
+	}));
+	const emptyItems = [
+		!part1Answered && { id: 'part1', label: 'Part 1', jump: () => goToStep(0) },
+		!resolvePart2Submission().answer.trim() && { id: 'part2', label: 'Part 2', jump: () => goToStep(1) },
+	].filter(Boolean);
 
 	if (testData && !started && !submitted) {
 		const petWritingMinutes =
@@ -677,7 +699,7 @@ const PetWritingTestPage = () => {
 	};
 
 	return (
-		<div className="pet-writing-page cambridge-test-container">
+		<div className="pet-writing-page cambridge-test-container cambridge-test-container--orange">
 			<TestHeader
 				title="PET Writing"
 				classCode={testData?.classCode}
@@ -685,7 +707,7 @@ const PetWritingTestPage = () => {
 				timeRemaining={timeLeft}
 				answeredCount={totalWords}
 				totalQuestions={totalWordTarget}
-				onSubmit={handleSubmit}
+				onSubmit={() => setShowConfirm(true)}
 				submitted={submitted}
 				examType="PET"
 				timerWarning={timeLeft > 0 && timeLeft <= 300}
@@ -698,6 +720,11 @@ const PetWritingTestPage = () => {
 					style={{ width: isMobile ? '100%' : `${leftWidth}%` }}
 				>
 					<div className="pet-writing-left-content">
+						<FlagButton
+							flagged={flags.has(activePanel)}
+							onToggle={() => setFlags((previous) => toggleInSet(previous, activePanel))}
+							label={`Flag ${panelLabels[activePanel] || 'this part'}`}
+						/>
 						{renderPrompt()}
 					</div>
 				</section>
@@ -744,6 +771,7 @@ const PetWritingTestPage = () => {
 								<span className="attemptedCount" aria-hidden="true">
 									{part1Answered ? 1 : 0} of 1
 								</span>
+								<FlagCountBadge count={flags.has('part1') ? 1 : 0} />
 							</span>
 						</button>
 					</div>
@@ -763,6 +791,7 @@ const PetWritingTestPage = () => {
 							<span>
 								<span aria-hidden="true" className="section-prefix">Part </span>
 								<span className="sectionNr" aria-hidden="true">2</span>
+								<FlagCountBadge count={['q2', 'q3'].filter((panel) => flags.has(panel)).length} />
 							</span>
 						</button>
 						<div className="footer__subquestionWrapper___9GgoP">
@@ -807,6 +836,23 @@ const PetWritingTestPage = () => {
 				</div>
 			</footer>
 
+			<ConfirmModal
+				isOpen={showConfirm}
+				onClose={() => setShowConfirm(false)}
+				onConfirm={() => {
+					setShowConfirm(false);
+					handleSubmit();
+				}}
+				title="Submit PET Writing?"
+				message="Are you sure you want to submit your answers? After submission, you will not be able to edit them."
+				type="info"
+				iconName="writing"
+				confirmText="Submit now"
+				cancelText="Keep working"
+				extraContent={
+					<SubmitReview flagged={flaggedItems} unanswered={emptyItems} onClose={() => setShowConfirm(false)} />
+				}
+			/>
 			{message && <div className="pet-writing-toast">{message}</div>}
 		</div>
 	);

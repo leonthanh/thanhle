@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ItemFlag } from './flags/QuestionFlags';
 import { hostPath } from '../utils/api';
 import { uploadCambridgeImageFile } from '../utils/cambridgeImageUpload';
 
@@ -802,26 +803,29 @@ const DiagramLabelingQuestion = ({
       }
 
       return (
-        <input
-          ref={(element) => registerQuestionRef?.(absoluteQuestionNumber, element)}
-          type="text"
-          aria-label={`Ô trả lời câu ${absoluteQuestionNumber}`}
-          value={answerValue}
-          onChange={(event) => onAnswerChange?.(answerKey, event.target.value)}
-          onFocus={() => onFocusQuestion?.(absoluteQuestionNumber)}
-          style={{
-            width: useCompactAnswerLayout ? '72px' : '92px',
-            padding: useCompactAnswerLayout ? '3px 5px' : '4px 6px',
-            margin: useCompactAnswerLayout ? '0 2px' : '0 4px',
-            borderRadius: useCompactAnswerLayout ? '5px' : '6px',
-            border: answerValue ? '2px solid #0e276f' : '2px solid #cbd5e1',
-            backgroundColor: '#ffffff',
-            fontWeight: 700,
-            fontSize: '1em',
-            fontFamily: 'inherit',
-            lineHeight: 'inherit',
-          }}
-        />
+        <>
+          <input
+            ref={(element) => registerQuestionRef?.(absoluteQuestionNumber, element)}
+            type="text"
+            aria-label={`Ô trả lời câu ${absoluteQuestionNumber}`}
+            value={answerValue}
+            onChange={(event) => onAnswerChange?.(answerKey, event.target.value)}
+            onFocus={() => onFocusQuestion?.(absoluteQuestionNumber)}
+            style={{
+              width: useCompactAnswerLayout ? '72px' : '92px',
+              padding: useCompactAnswerLayout ? '3px 5px' : '4px 6px',
+              margin: useCompactAnswerLayout ? '0 2px' : '0 4px',
+              borderRadius: useCompactAnswerLayout ? '5px' : '6px',
+              border: answerValue ? '2px solid #0e276f' : '2px solid #cbd5e1',
+              backgroundColor: '#ffffff',
+              fontWeight: 700,
+              fontSize: '1em',
+              fontFamily: 'inherit',
+              lineHeight: 'inherit',
+            }}
+          />
+          <ItemFlag questionNumber={absoluteQuestionNumber} />
+        </>
       );
     })();
 

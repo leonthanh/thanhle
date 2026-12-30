@@ -303,7 +303,7 @@ const QuestionDisplayFactory = ({
                     padding: '9px 10px',
                     borderRadius: 8,
                     border: showCorrect ? '1px solid #22c55e' : '1px solid #e5e7eb',
-                    backgroundColor: selected ? '#eff6ff' : showCorrect ? '#f0fdf4' : '#fff',
+                    backgroundColor: selected ? 'var(--lv-soft, #eff6ff)' : showCorrect ? '#f0fdf4' : '#fff',
                     cursor: submitted ? 'default' : 'pointer',
                   }}
                 >

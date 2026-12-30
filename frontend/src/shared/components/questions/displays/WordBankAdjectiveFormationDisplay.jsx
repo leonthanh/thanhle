@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 
 // One sentence can have two blanks; both are stored as one answer: "Will ... live".
 const BLANK_SEPARATOR = ' ... ';
@@ -79,6 +80,7 @@ const WordBankAdjectiveFormationDisplay = ({
               tabIndex={-1}
               style={styles.item}
             >
+              <ItemFlag questionNumber={questionNumber} />
               {isPrepare ? (
                 <span className="prepare-question-number-badge">{questionNumber}</span>
               ) : (

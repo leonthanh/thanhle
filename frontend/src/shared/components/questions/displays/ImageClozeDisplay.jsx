@@ -11,12 +11,12 @@ function ImageBankItem({ img, isPlaced, isSelected, isExample, submitted, onDrag
   let cursor = submitted ? "default" : "grab";
   if (isExample) { border = "2px solid #fde047"; opacity = 0.7; cursor = "not-allowed"; }
   else if (isPlaced) { border = "2px solid #86efac"; opacity = 0.55; }
-  else if (isSelected) { border = "2px solid #3b82f6"; }
-  else if (hovered && !submitted) { border = "2px solid #93c5fd"; }
+  else if (isSelected) { border = "2px solid var(--lv-accent, #3b82f6)"; }
+  else if (hovered && !submitted) { border = "2px solid var(--lv-line, #93c5fd)"; }
   const scale = isSelected ? 1.08 : (hovered && !submitted && !isPlaced && !isExample) ? 1.05 : 1;
   const translateY = isSelected ? -3 : (hovered && !submitted && !isPlaced && !isExample) ? -2 : 0;
   const shadow = isSelected
-    ? "0 8px 20px rgba(59,130,246,0.4)"
+    ? "0 8px 20px rgba(var(--lv-accent-rgb, 59, 130, 246), 0.4)"
     : hovered && !submitted && !isPlaced && !isExample
       ? "0 4px 12px rgba(0,0,0,0.15)"
       : isPlaced ? "none" : "0 1px 4px rgba(0,0,0,0.08)";
@@ -30,7 +30,7 @@ function ImageBankItem({ img, isPlaced, isSelected, isExample, submitted, onDrag
       style={{
         display: "flex", flexDirection: "column", alignItems: "center", gap: "5px",
         padding: "8px 6px", borderRadius: "8px", border,
-        background: isSelected ? "#eff6ff" : hovered && !submitted && !isPlaced && !isExample ? "#f0f9ff" : "#fff",
+        background: isSelected ? "var(--lv-soft, #eff6ff)" : hovered && !submitted && !isPlaced && !isExample ? "#f0f9ff" : "#fff",
         opacity, cursor,
         userSelect: "none",
         transition: "transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s ease, border 0.15s ease, background 0.15s ease",
@@ -284,7 +284,7 @@ export default function ImageClozeDisplay({
           </span>
         )}
         {isSelected && (
-          <span style={{ position: "absolute", top: "2px", right: "2px", fontSize: "9px", background: "#3b82f6", color: "#fff", borderRadius: "3px", padding: "1px 4px", fontWeight: 700 }}>
+          <span style={{ position: "absolute", top: "2px", right: "2px", fontSize: "9px", background: "var(--lv-accent, #3b82f6)", color: "#fff", borderRadius: "3px", padding: "1px 4px", fontWeight: 700 }}>
             Selected
           </span>
         )}
@@ -296,14 +296,14 @@ export default function ImageClozeDisplay({
   if (renderMode === "picturebank") {
     return (
       <div style={{ background: "#f0f9ff", border: "1px solid #bae6fd", borderRadius: "12px", padding: "14px", height: "100%", boxSizing: "border-box" }}>
-        <div style={{ fontWeight: 700, fontSize: "12px", color: "#0369a1", marginBottom: "12px", textAlign: "center", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+        <div style={{ fontWeight: 700, fontSize: "12px", color: "var(--lv-accent, #0369a1)", marginBottom: "12px", textAlign: "center", textTransform: "uppercase", letterSpacing: "0.05em" }}>
           Picture Bank
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
           {imageBankGrid}
         </div>
         {effectiveSelectedImgId && !submitted && (
-          <div style={{ marginTop: "10px", fontSize: "11px", color: "#1d4ed8", fontWeight: 600, textAlign: "center", background: "#dbeafe", borderRadius: "6px", padding: "4px 6px" }}>
+          <div style={{ marginTop: "10px", fontSize: "11px", color: "var(--lv-accent, #1d4ed8)", fontWeight: 600, textAlign: "center", background: "var(--lv-soft2, #dbeafe)", borderRadius: "6px", padding: "4px 6px" }}>
             Click vào ô trống trong đoạn văn để đặt ảnh
           </div>
         )}
@@ -387,7 +387,7 @@ export default function ImageClozeDisplay({
                   alt={exampleImg.word}
                   style={{ width: "36px", height: "28px", objectFit: "contain" }}
                 />
-                <span style={{ color: "#1e40af" }}>{exampleImg.word}</span>
+                <span style={{ color: "var(--lv-primary, #1e40af)" }}>{exampleImg.word}</span>
               </div>
             )}
 
@@ -409,10 +409,10 @@ export default function ImageClozeDisplay({
 
               let borderColor = "#d1d5db";
               let bg = "#fff";
-              if (isOver) { borderColor = "#3b82f6"; bg = "#eff6ff"; }
+              if (isOver) { borderColor = "var(--lv-accent, #3b82f6)"; bg = "var(--lv-soft, #eff6ff)"; }
               else if (submitted && correct === true) { borderColor = "#22c55e"; bg = "#f0fdf4"; }
               else if (submitted && correct === false) { borderColor = "#ef4444"; bg = "#fef2f2"; }
-              else if (placed) { borderColor = "#0e276f"; bg = "#eff6ff"; }
+              else if (placed) { borderColor = "var(--lv-primary, #0e276f)"; bg = "var(--lv-soft, #eff6ff)"; }
               else if (!answers[blankKey(n)]) { borderColor = "#f59e0b"; bg = "#fffbeb"; }
 
               return (
@@ -465,7 +465,7 @@ export default function ImageClozeDisplay({
                         }}
                       />
                       <span
-                        style={{ fontSize: "11px", fontWeight: 600, color: "#1e40af", marginTop: "2px" }}
+                        style={{ fontSize: "11px", fontWeight: 600, color: "var(--lv-primary, #1e40af)", marginTop: "2px" }}
                       >
                         {placed.word}
                       </span>
@@ -522,14 +522,14 @@ export default function ImageClozeDisplay({
               boxSizing: "border-box",
             }}
           >
-            <div style={{ fontWeight: 700, fontSize: "12px", color: "#0369a1", marginBottom: "10px", textAlign: "center", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+            <div style={{ fontWeight: 700, fontSize: "12px", color: "var(--lv-accent, #0369a1)", marginBottom: "10px", textAlign: "center", textTransform: "uppercase", letterSpacing: "0.05em" }}>
               Picture Bank
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
               {imageBankGrid}
             </div>
             {effectiveSelectedImgId && !submitted && (
-              <div style={{ marginTop: "10px", fontSize: "11px", color: "#1d4ed8", fontWeight: 600, textAlign: "center", background: "#dbeafe", borderRadius: "6px", padding: "4px 6px" }}>
+              <div style={{ marginTop: "10px", fontSize: "11px", color: "var(--lv-accent, #1d4ed8)", fontWeight: 600, textAlign: "center", background: "var(--lv-soft2, #dbeafe)", borderRadius: "6px", padding: "4px 6px" }}>
                 Click vào ô trống trong đoạn văn để đặt ảnh
               </div>
             )}
@@ -580,7 +580,7 @@ export default function ImageClozeDisplay({
                       : showWrong
                       ? "2px solid #ef4444"
                       : selected
-                      ? "2px solid #7c3aed"
+                      ? "2px solid var(--lv-accent, #7c3aed)"
                       : "1px solid #e5e7eb",
                     background: showCorrect
                       ? "#f0fdf4"
@@ -611,7 +611,7 @@ export default function ImageClozeDisplay({
                       width: "24px",
                       height: "24px",
                       borderRadius: "50%",
-                      background: showCorrect ? "#22c55e" : selected ? "#7c3aed" : "#e5e7eb",
+                      background: showCorrect ? "#22c55e" : selected ? "var(--lv-accent, #7c3aed)" : "#e5e7eb",
                       color: (showCorrect || selected) ? "#fff" : "#374151",
                       fontWeight: 700,
                       fontSize: "12px",

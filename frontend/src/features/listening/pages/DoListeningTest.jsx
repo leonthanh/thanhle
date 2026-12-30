@@ -12,6 +12,15 @@ import InlineIcon from "../../../shared/components/InlineIcon.jsx";
 import LineIcon from "../../../shared/components/LineIcon.jsx";
 import TestStartModal from "../../../shared/components/TestStartModal";
 import ConfirmModal from "../../../shared/components/ConfirmModal";
+import {
+  FlagCountBadge,
+  ItemFlag,
+  ItemFlagContext,
+  NavFlagIcon,
+  SubmitReview,
+  toggleInSet,
+  useStoredFlags,
+} from "../../../shared/components/flags/QuestionFlags";
 import { useTheme } from "../../../shared/contexts/ThemeContext";
 import {
   formatClock,
@@ -230,6 +239,7 @@ const DoListeningTest = () => {
   // Keys include userId so each student's timer and answers are isolated on shared devices.
   const expiresKey = `listening:${id}:expiresAt:${storageUserId}`;
   const stateKey = `listening:${id}:state:${storageUserId}`;
+  const [flags, setFlags] = useStoredFlags(`${stateKey}:flags`);
 
   const expiresAtRef = useRef(null);
   const saveTimeoutRef = useRef(null);
@@ -262,11 +272,12 @@ const DoListeningTest = () => {
       try {
         localStorage.removeItem(expiresKey);
         localStorage.removeItem(stateKey);
+        setFlags(new Set());
       } catch (_err) {
         // ignore storage errors
       }
     },
-    [expiresKey, stateKey]
+    [expiresKey, stateKey, setFlags]
   );
 
   const getReusableStoredExpiry = useCallback(() => {
@@ -702,6 +713,7 @@ const DoListeningTest = () => {
         try {
           localStorage.removeItem(expiresKey);
           localStorage.removeItem(stateKey);
+          setFlags(new Set());
         } catch (e) {}
         if (isPlacementRuntime && placementContext.placementAttemptToken) {
           navigate(buildPlacementAttemptPath(placementContext.placementAttemptToken), {
@@ -846,6 +858,7 @@ const DoListeningTest = () => {
       try {
         localStorage.removeItem(expiresKey);
         localStorage.removeItem(stateKey);
+        setFlags(new Set());
       } catch (e) {
         // ignore
       }
@@ -869,7 +882,7 @@ const DoListeningTest = () => {
       console.error("Error submitting:", err);
       alert(`Something went wrong while submitting.${err?.message ? `\n${err.message}` : ""}`);
     }
-  }, [answers, expiresKey, id, isPlacementRuntime, navigate, placementContext.placementAttemptItemToken, placementContext.placementAttemptToken, submitted, stateKey, test, test?.showResultModal]);
+  }, [answers, expiresKey, id, isPlacementRuntime, navigate, placementContext.placementAttemptItemToken, placementContext.placementAttemptToken, submitted, stateKey, test, test?.showResultModal, setFlags]);
 
   // Keep ref up-to-date with the latest confirmSubmit implementation
   useEffect(() => {
@@ -1922,6 +1935,18 @@ const DoListeningTest = () => {
   );
 
   // Handle part click
+  const itemFlags = {
+    isFlagged: (number) => flags.has(number),
+    toggle: (number) => setFlags((previous) => toggleInSet(previous, number)),
+  };
+  // Flags are kept per question number; a footer box may cover two of them.
+  const isNavItemFlagged = (item) => {
+    for (let number = item.startNum; number <= item.endNum; number += 1) {
+      if (flags.has(number)) return true;
+    }
+    return false;
+  };
+
   const handlePartClick = useCallback(
     (partIndex) => {
       // Match KET-reading behavior: clicking a Part jumps to the first question of that part
@@ -2027,6 +2052,7 @@ const DoListeningTest = () => {
       >
         <div style={styles.questionHeader}>
           <div style={styles.questionNumber}>{globalNumber}</div>
+          <ItemFlag questionNumber={globalNumber} />
           <div style={styles.questionText}>{question.questionText}</div>
         </div>
         <ul style={styles.optionsList}>
@@ -2085,6 +2111,7 @@ const DoListeningTest = () => {
       >
         {/* Question number badge */}
         <div style={styles.multiSelectHeader}>
+          <ItemFlag questionNumber={startNumber} />
           <span style={styles.multiSelectBadge}>{startNumber}-{endNumber}</span>
           <span style={styles.multiSelectQuestionText}>{question.questionText}</span>
         </div>
@@ -2144,6 +2171,7 @@ const DoListeningTest = () => {
             : styles.fillQuestionSurface,
         }}
       >
+        <ItemFlag questionNumber={globalNumber} />
         <span style={styles.fillQuestionNumber}>{globalNumber}</span>
         <input
           type="text"
@@ -2198,6 +2226,7 @@ const DoListeningTest = () => {
                   }}
                 >
                   <span style={styles.matchingQuestionNum}>{qNum}</span>
+                  <ItemFlag questionNumber={qNum} />
                   <span style={styles.matchingItemText}>{itemText}</span>
                   <div style={styles.matchingDropdownWrapper}>
                     <select
@@ -2391,6 +2420,7 @@ const DoListeningTest = () => {
                     {questionNumber != null && (
                       <span style={flowchartBadgeStyle}>{questionNumber}</span>
                     )}
+                    {questionNumber != null && <ItemFlag questionNumber={questionNumber} />}
                     {questionNumber != null && (
                       <span
                         ref={(el) => {
@@ -2563,6 +2593,7 @@ const DoListeningTest = () => {
                 boxShadow: activeQuestion === qNum ? "0 0 0 2px rgba(59, 130, 246, 0.2)" : "none",
               }}
             />
+            <ItemFlag questionNumber={qNum} />
           </span>
         );
       };
@@ -2637,17 +2668,20 @@ const DoListeningTest = () => {
     });
 
     const renderInlineQuestionBadge = (qNum) => (
-      <span
-        style={{
-          ...styles.inlineQuestionBadge,
-          boxShadow:
-            activeQuestion === qNum
-              ? '0 0 0 2px rgba(59, 130, 246, 0.18), 0 10px 20px rgba(37, 99, 235, 0.18)'
-              : styles.inlineQuestionBadge.boxShadow,
-        }}
-      >
-        {qNum}
-      </span>
+      <>
+        <ItemFlag questionNumber={qNum} />
+        <span
+          style={{
+            ...styles.inlineQuestionBadge,
+            boxShadow:
+              activeQuestion === qNum
+                ? '0 0 0 2px rgba(59, 130, 246, 0.18), 0 10px 20px rgba(37, 99, 235, 0.18)'
+                : styles.inlineQuestionBadge.boxShadow,
+          }}
+        >
+          {qNum}
+        </span>
+      </>
     );
 
     return (
@@ -2892,6 +2926,7 @@ const DoListeningTest = () => {
                   boxShadow: activeQuestion === qNum ? "0 0 0 4px rgba(59, 130, 246, 0.14)" : styles.notesGapInput.boxShadow,
                 }}
               />
+              <ItemFlag questionNumber={qNum} />
             </span>
           );
         }
@@ -2972,6 +3007,14 @@ const DoListeningTest = () => {
   const currentRange = getPartQuestionRange(currentPartIndex);
   const displayRange = getPartDisplayRange(currentPartIndex);
   const startDurationMinutes = Math.max(1, Math.round(timeRemaining / 60));
+  // One row per footer box, for the reminder in the submit dialog.
+  const reviewItems = parts.flatMap((_, partIndex) => getNavigatorItems(partIndex).map((item) => ({
+    id: item.questionKey,
+    label: item.label,
+    flagged: isNavItemFlagged(item),
+    answered: isNavItemAnswered(item),
+    jump: () => goToNavItem({ ...item, partIndex }),
+  })));
 
   return (
     <div style={styles.pageWrapper} data-student-annotation-layout="true">
@@ -3172,6 +3215,7 @@ const DoListeningTest = () => {
 
         {/* Questions List */}
         <div ref={listQuestionRef} style={styles.questionsList}>
+          <ItemFlagContext.Provider value={itemFlags}>
           {currentPart?.sections?.map((section, idx) => renderSection(section, idx))}
 
           {/* Fallback if no sections */}
@@ -3185,6 +3229,7 @@ const DoListeningTest = () => {
                   : renderFillQuestion(q, q.globalNumber)}
               </React.Fragment>
             ))}
+          </ItemFlagContext.Provider>
 
           <div style={{ height: "100px" }}></div>
         </div>
@@ -3303,6 +3348,7 @@ const DoListeningTest = () => {
                   <span style={styles.partLabelText}>
                     {part.title || `Part ${idx + 1}`}
                   </span>
+                  <FlagCountBadge count={navItems.filter(isNavItemFlagged).length} />
                   {!isExpanded && (
                     <span style={styles.partProgress}>
                       {answered} of {total}
@@ -3316,10 +3362,12 @@ const DoListeningTest = () => {
                     {navItems.map((item, itemIdx) => {
                       const isAnswered = isNavItemAnswered(item);
                       const isActive = isNavItemActive(item);
+                      const isFlagged = isNavItemFlagged(item);
 
                       return (
                         <div
                           key={itemIdx}
+                          className={`ix-nav-box ${isFlagged ? "flagged" : ""}`}
                           style={{
                             ...styles.questionNumBox,
                             ...(item.type === "multi-select" ? styles.questionNumBoxWide : {}),
@@ -3338,6 +3386,7 @@ const DoListeningTest = () => {
                           }}
                         >
                           {item.label}
+                          {isFlagged && <NavFlagIcon />}
                         </div>
                       );
                     })}
@@ -3394,6 +3443,13 @@ const DoListeningTest = () => {
                   </div>
                 );
               })}
+            </div>
+            <div style={{ marginTop: 10 }}>
+              <SubmitReview
+                flagged={reviewItems.filter((item) => item.flagged)}
+                unanswered={reviewItems.filter((item) => !item.answered)}
+                onClose={() => setShowConfirm(false)}
+              />
             </div>
           </div>
         }

@@ -11,8 +11,9 @@ describe("ExamCoreListeningRuntime exam colors", () => {
   test("keeps the Cambridge color palette for KET", () => {
     const styles = createStyles(false, "KET");
 
-    expect(styles.questionNum.backgroundColor).toBe("#0e276f");
-    expect(styles.optionBadge.backgroundColor).toBe("#0e276f");
+    // Orange pages override the variable; elsewhere the navy fallback shows.
+    expect(styles.questionNum.backgroundColor).toBe("var(--lv-primary, #0e276f)");
+    expect(styles.optionBadge.backgroundColor).toBe("var(--lv-primary, #0e276f)");
   });
 
   test("uses the Prepare orange accent for question and option badges in both themes", () => {
@@ -23,7 +24,7 @@ describe("ExamCoreListeningRuntime exam colors", () => {
     expect(styles.optionBadge.backgroundColor).toBe("#c2410c");
     expect(darkStyles.questionNum.backgroundColor).toBe("#c2410c");
     expect(darkStyles.optionBadge.backgroundColor).toBe("#c2410c");
-    expect(styles.playGateButton.background).toBe("#0e276f");
+    expect(styles.playGateButton.background).toBe("var(--lv-primary, #0e276f)");
     expect(darkStyles.playGateButton.background).toBe("#4a90d9");
   });
 });

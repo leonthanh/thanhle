@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 
 const normalize = (value) => String(value || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.]+$/, '');
 const acceptedAnswers = (value) => (
@@ -57,6 +58,7 @@ const ReportedCommandCompletionDisplay = ({
               style={styles.item}
             >
               <div style={styles.source}>
+                <ItemFlag questionNumber={questionNumber} />
                 {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <strong>{questionNumber}.</strong>} {item.sourceText}
               </div>
               <div style={styles.response}>

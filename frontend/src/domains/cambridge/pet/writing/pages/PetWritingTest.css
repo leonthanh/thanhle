@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;700&display=swap");
 
 :root {
-  --pet-ink: #0e276f;
+  --pet-ink: var(--lv-primary, #0e276f);
   --pet-ink-dark: #081a4a;
   --pet-accent: #e03;
   --pet-muted: #5c6b8a;
@@ -83,14 +83,14 @@
 }
 
 .pet-writing-divider:hover {
-  background: rgba(14, 39, 111, 0.08);
+  background: rgba(var(--lv-primary-rgb, 14, 39, 111), 0.08);
 }
 
 .pet-writing-divider-handle {
   width: 4px;
   height: 72px;
   border-radius: 999px;
-  background: rgba(14, 39, 111, 0.24);
+  background: rgba(var(--lv-primary-rgb, 14, 39, 111), 0.24);
 }
 
 .pet-writing-prompt {
@@ -239,11 +239,11 @@
   line-height: 1.6;
   resize: vertical;
   background: #fbfcff;
-  box-shadow: inset 0 2px 8px rgba(14, 39, 111, 0.06);
+  box-shadow: inset 0 2px 8px rgba(var(--lv-primary-rgb, 14, 39, 111), 0.06);
 }
 
 .pet-writing-textarea:focus {
-  outline: 2px solid rgba(14, 39, 111, 0.2);
+  outline: 2px solid rgba(var(--lv-primary-rgb, 14, 39, 111), 0.2);
   border-color: var(--pet-ink);
 }
 
@@ -393,12 +393,12 @@ body.dark-mode .pet-writing-mobile-divider {
   min-height: 360px;
   box-sizing: border-box;
   background: #fff;
-  box-shadow: inset 0 2px 10px rgba(14, 39, 111, 0.05);
+  box-shadow: inset 0 2px 10px rgba(var(--lv-primary-rgb, 14, 39, 111), 0.05);
 }
 
 .pet-writing-textarea:focus {
-  outline: 2px solid rgba(0, 82, 204, 0.2);
-  border-color: #0052cc;
+  outline: 2px solid rgba(var(--lv-primary-rgb, 0, 82, 204), 0.2);
+  border-color: var(--lv-primary, #0052cc);
 }
 
 .WordCountText__wordCountText___3QyIr {
@@ -472,9 +472,9 @@ body.dark-mode .pet-writing-mobile-divider {
 }
 
 .footer__questionWrapper___1tZ46.selected .footer__questionNo___3WNct {
-  background: #0e276f;
+  background: var(--lv-primary, #0e276f);
   color: #fff;
-  border-color: #0e276f;
+  border-color: var(--lv-primary, #0e276f);
 }
 
 .footer__subquestionWrapper___9GgoP {
@@ -493,9 +493,9 @@ body.dark-mode .pet-writing-mobile-divider {
 }
 
 .footer__subquestionWrapper___9GgoP .subQuestion.active {
-  background: #0e276f;
+  background: var(--lv-primary, #0e276f);
   color: #fff;
-  border-color: #0e276f;
+  border-color: var(--lv-primary, #0e276f);
 }
 
 @media (max-width: 1024px) {

@@ -692,21 +692,6 @@
   z-index: 5;
 }
 
-/* Flag icon rendered as a real DOM element for reliable emoji + animation */
-.nav-flag-icon {
-  position: absolute;
-  top: -13px;
-  right: -13px;
-  font-size: 20px;
-  line-height: 1;
-  pointer-events: none;
-  z-index: 24;
-  filter: drop-shadow(0 3px 5px rgba(0,0,0,0.28));
-  animation: flagWave 0.78s ease-in-out infinite alternate;
-  transform-origin: 30% 90%;
-  display: block;
-}
-
 @keyframes flagWave {
   0%   { transform: rotate(-16deg) translateY(0) scale(1.02); }
   50%  { transform: rotate(10deg) translateY(-2px) scale(1.18); }

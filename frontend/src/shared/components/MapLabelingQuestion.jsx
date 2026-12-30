@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import { ItemFlag } from './flags/QuestionFlags';
 import { hostPath } from '../utils/api';
 import { resolveOneDriveImageUrl } from '../utils/oneDriveImageUrls';
 
@@ -331,6 +332,7 @@ const MapLabelingQuestion = ({
               }}>
                 {qNum}.
               </span>
+              <ItemFlag questionNumber={qNum} />
               
               <span style={{ flex: 1 }}>{item.label}</span>
 

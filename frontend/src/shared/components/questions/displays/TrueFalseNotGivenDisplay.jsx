@@ -1,4 +1,5 @@
 import React from 'react';
+import { ItemFlag } from '../../flags/QuestionFlags';
 
 const OPTIONS = [
   { key: 'TRUE', label: 'True' },
@@ -53,6 +54,7 @@ const TrueFalseNotGivenDisplay = ({
           return (
             <div key={stmt.id || idx} style={styles.statementCard}>
               <div style={styles.statementHeader}>
+                <ItemFlag questionNumber={questionNumber} />
                 <div style={styles.questionNumber}>{questionNumber}</div>
                 <div style={styles.statementText}>{stmt.text}</div>
               </div>
