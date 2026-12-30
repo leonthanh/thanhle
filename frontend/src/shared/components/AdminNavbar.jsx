@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 import { createPortal, flushSync } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiPath, authFetch, hostPath, logoutAuthSession, getStoredUser } from "../utils/api";
+import { apiPath, authFetch, logoutAuthSession, getStoredUser } from "../utils/api";
 import { preloadAdminItems, preloadAdminRoute } from "../utils/adminRoutePreloaders";
 import { hasResolvedSubmissionFeedback } from "../utils/cambridgeFeedback";
 import { canManageCategory } from "../utils/permissions";
@@ -2699,7 +2699,7 @@ const AdminNavbar = () => {
               <div className="adminNavbar__drawerHeader">
                 <div className="adminNavbar__drawerBrand">
                   <img
-                    src={hostPath("uploads/staredu.jpg")}
+                    src="/staredu.jpg"
                     alt="Logo"
                     className="adminNavbar__drawerLogo"
                   />
@@ -2850,7 +2850,7 @@ const AdminNavbar = () => {
         <div className="adminNavbar__mobileBar">
           <Link to="/select-test" className="adminNavbar__logoLink" title="Tests">
             <img
-              src={hostPath("uploads/staredu.jpg")}
+              src="/staredu.jpg"
               alt="Logo"
               className="adminNavbar__logo"
             />
@@ -2893,7 +2893,7 @@ const AdminNavbar = () => {
       <div className="adminNavbar__left">
         <Link to="/select-test" className="adminNavbar__logoLink" title="Tests">
           <img
-            src={hostPath("uploads/staredu.jpg")}
+            src="/staredu.jpg"
             alt="Logo"
             className="adminNavbar__logo"
           />

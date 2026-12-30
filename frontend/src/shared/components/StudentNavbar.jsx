@@ -1,7 +1,7 @@
 import React, { useEffect, useLayoutEffect, useState, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { apiPath, authFetch, hostPath, logoutAuthSession } from "../utils/api";
+import { apiPath, authFetch, logoutAuthSession } from "../utils/api";
 import { hasAnyVisibleCambridgeFeedback } from "../utils/cambridgeFeedback";
 import {
   IX_HUB_PATH,
@@ -1146,7 +1146,7 @@ const StudentNavbar = () => {
               <div className="studentNavbar__drawerHeader">
                 <div className="studentNavbar__drawerBrand">
                   <img
-                    src={hostPath("uploads/staredu.jpg")}
+                    src="/staredu.jpg"
                     alt="Logo"
                     className="studentNavbar__drawerLogo"
                   />
@@ -1188,7 +1188,7 @@ const StudentNavbar = () => {
         <div className="studentNavbar__mobileBar">
           <Link to={ixHubPath} className="studentNavbar__logoLink" title="Test list">
             <img
-              src={hostPath("uploads/staredu.jpg")}
+              src="/staredu.jpg"
               alt="Logo"
               className="studentNavbar__logo"
             />
@@ -1251,7 +1251,7 @@ const StudentNavbar = () => {
       <div className="studentNavbar__left">
         <Link to={ixHubPath} className="studentNavbar__logoLink" title="Tests">
           <img
-            src={hostPath("uploads/staredu.jpg")}
+            src="/staredu.jpg"
             alt="Logo"
             className="studentNavbar__logo"
           />
