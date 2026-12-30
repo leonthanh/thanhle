@@ -2365,13 +2365,12 @@ body.dark-mode .cambridge-question-wrapper > div > div > div[style*="background"
 .cambridge-test-container--prepare .cambridge-questions-column--prepare-centered {
   display: flex;
   flex-direction: column;
-  justify-content: center;
 }
 
 .cambridge-test-container--prepare .cambridge-questions-column--prepare-centered .cambridge-content-wrapper {
   width: 100%;
   max-width: 1000px;
-  margin: auto;
+  margin: 0 auto; /* centred left to right, aligned to the top */
 }
 
 .cambridge-test-container--prepare .cambridge-questions-column--prepare-centered .cambridge-question-wrapper {

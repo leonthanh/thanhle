@@ -593,6 +593,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          isPrepare={isPrepare}
         />
       );
 
@@ -604,6 +605,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          isPrepare={isPrepare}
         />
       );
 
@@ -615,6 +617,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          isPrepare={isPrepare}
         />
       );
 
@@ -626,6 +629,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          isPrepare={isPrepare}
         />
       );
 
@@ -637,6 +641,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          isPrepare={isPrepare}
         />
       );
 
@@ -648,6 +653,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          isPrepare={isPrepare}
         />
       );
 
@@ -659,6 +665,7 @@ const QuestionDisplayFactory = ({
           onAnswerChange={onAnswerChange}
           answers={answers}
           submitted={submitted}
+          isPrepare={isPrepare}
         />
       );
 

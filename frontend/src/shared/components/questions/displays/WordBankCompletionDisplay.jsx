@@ -21,6 +21,7 @@ const WordBankCompletionDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const banks = Array.isArray(question.wordBanks) ? question.wordBanks : [];
@@ -70,7 +71,7 @@ const WordBankCompletionDisplay = ({
             tabIndex={-1}
             style={styles.item}
           >
-            <span style={styles.number}>{startingNumber + itemIndex}.</span>
+            {isPrepare ? <span className="prepare-question-number-badge">{startingNumber + itemIndex}</span> : <span style={styles.number}>{startingNumber + itemIndex}.</span>}
             <span style={styles.sentence}>
               {renderSentence(item.questionText, (blankIndex, key) => {
                 const answerKey = `${section?.id || 'section'}-${itemIndex}-${blankIndex}`;

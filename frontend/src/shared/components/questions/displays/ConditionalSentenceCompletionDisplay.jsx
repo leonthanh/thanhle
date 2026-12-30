@@ -12,6 +12,7 @@ const ConditionalSentenceCompletionDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const items = Array.isArray(question.items) ? question.items : [];
@@ -29,7 +30,7 @@ const ConditionalSentenceCompletionDisplay = ({
               tabIndex={-1}
               style={styles.item}
             >
-              <span style={styles.number}>{questionNumber}.</span>
+              {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <span style={styles.number}>{questionNumber}.</span>}
               <span style={styles.sentence}>
                 {renderSentence(item.questionText, (blankIndex, key) => {
                   const answerKey = `${section?.id || 'section'}-${itemIndex}-${blankIndex}`;

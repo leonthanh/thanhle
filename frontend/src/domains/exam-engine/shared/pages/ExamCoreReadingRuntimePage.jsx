@@ -193,6 +193,19 @@ const PartIllustrationCard = ({ imageUrl, alt = 'Part illustration' }) => {
 /**
  * Shared reading test runtime for Cambridge, Gateway, and compatible exams.
  */
+// These displays draw a number next to every item, so the card needs no number of its own.
+const PREPARE_SELF_NUMBERED_TYPES = [
+  'definition-completion',
+  'word-bank-completion',
+  'word-bank-adjective-formation',
+  'past-simple-passive-transformation',
+  'conditional-sentence-completion',
+  'reported-command-completion',
+  'reported-speech-transformation',
+  'reported-speech-verb-choice',
+  'picture-vocabulary-fill',
+];
+
 const ExamCoreReadingRuntimePage = ({
   defaultTestType = null,
   fetchBasePath = 'cambridge/reading-tests',
@@ -4767,9 +4780,7 @@ const ExamCoreReadingRuntimePage = ({
                       && !isPrepareSentenceTransformationSection
                       && !(
                         isFlexiblePrepareReadingWriting
-                        && ['picture-vocabulary-fill', 'word-bank-adjective-formation'].includes(
-                          currentQuestion.section.questionType
-                        )
+                        && PREPARE_SELF_NUMBERED_TYPES.includes(currentQuestion.section.questionType)
                       ) && (
                       <span className="cambridge-question-number">
                         {currentQuestion.questionNumber}

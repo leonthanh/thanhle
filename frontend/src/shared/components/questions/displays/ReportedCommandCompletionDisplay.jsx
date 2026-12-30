@@ -14,6 +14,7 @@ const ReportedCommandCompletionDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const example = question.example || {};
@@ -56,7 +57,7 @@ const ReportedCommandCompletionDisplay = ({
               style={styles.item}
             >
               <div style={styles.source}>
-                <strong>{questionNumber}.</strong> {item.sourceText}
+                {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <strong>{questionNumber}.</strong>} {item.sourceText}
               </div>
               <div style={styles.response}>
                 <span style={styles.arrow}>↳</span>

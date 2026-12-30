@@ -14,6 +14,7 @@ const DefinitionCompletionDisplay = ({
   onAnswerChange,
   answers = {},
   submitted = false,
+  isPrepare = false,
 }) => {
   const question = section?.questions?.[0] || {};
   const items = Array.isArray(question.items) ? question.items : [];
@@ -43,7 +44,7 @@ const DefinitionCompletionDisplay = ({
               style={styles.item}
             >
               <div style={styles.prompt}>
-                <strong>{questionNumber}.</strong>{' '}
+                {isPrepare ? <span className="prepare-question-number-badge">{questionNumber}</span> : <strong>{questionNumber}.</strong>}{' '}
                 {item.questionText || ''}
               </div>
               <div style={styles.answerRow}>
