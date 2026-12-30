@@ -1867,7 +1867,7 @@ const SelectTest = () => {
                           return (
                             <div
                               key={`prepare-${activePrepareTab}-${test.id}`}
-                              className={`select-test-card select-test-card--${activePrepareTab}`}
+                              className={`select-test-card select-test-card--${activePrepareTab} select-test-card--prepare`}
                             >
                               <button
                                 type="button"
@@ -1949,7 +1949,7 @@ const SelectTest = () => {
                           return (
                             <div
                               key={`gateway-${test.id}`}
-                              className={`select-test-card select-test-card--${activeGatewayTab}`}
+                              className={`select-test-card select-test-card--${activeGatewayTab} select-test-card--gateway`}
                             >
                               <button
                                 type="button"
@@ -2046,7 +2046,7 @@ const SelectTest = () => {
                           return (
                             <div
                               key={`${activeIxTab}-${test.id}`}
-                              className={`select-test-card select-test-card--${activeIxTab}${isAttemptComplete ? " select-test-card--disabled" : ""}`}
+                              className={`select-test-card select-test-card--${activeIxTab} select-test-card--ix${isAttemptComplete ? " select-test-card--disabled" : ""}`}
                             >
                               <button
                                 type="button"
