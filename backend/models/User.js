@@ -71,6 +71,12 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: false,
     },
+    canManageStudentAttempts: {
+      // When true, this teacher can change a student's max attempts per test.
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     maxAttemptsPerTest: {
       // Per-student limit for how many times they can submit the same test.
       type: DataTypes.INTEGER,

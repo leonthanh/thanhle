@@ -162,11 +162,11 @@ export const buildAdminWorkspaceLinks = (
       : includeTeacherActivityLink
       ? [
           buildTestActivityWorkspaceLink(navigate, currentKey),
-          ...(currentUser?.canResetStudentPasswords
+          ...(currentUser?.canResetStudentPasswords || currentUser?.canManageStudentAttempts
             ? [{
                 key: "student-passwords",
-                label: "Student passwords",
-                hint: "Reset student login",
+                label: "Student tools",
+                hint: "Passwords and retakes",
                 tone: "violet",
                 to: "/admin/student-passwords",
                 active: currentKey === "student-passwords",

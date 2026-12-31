@@ -1976,11 +1976,11 @@ const AdminNavbar = () => {
           active: isTestActivityCurrent,
         }]
       : []),
-    ...(user?.role === "teacher" && user?.canResetStudentPasswords
+    ...(user?.role === "teacher" && (user?.canResetStudentPasswords || user?.canManageStudentAttempts)
       ? [{
           key: "student-passwords",
           to: "/admin/student-passwords",
-          label: "Student passwords",
+          label: "Student tools",
           iconName: "users",
           active: pathname.startsWith("/admin/student-passwords"),
         }]

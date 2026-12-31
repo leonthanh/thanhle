@@ -22,6 +22,9 @@ const StudentPasswordResetPage = () => {
   const [password, setPassword] = useState('');
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
+  const [permissions, setPermissions] = useState({ canResetPasswords: false, canManageAttempts: false });
+  const [attemptsTarget, setAttemptsTarget] = useState(null);
+  const [attemptsValue, setAttemptsValue] = useState('1');
 
   const colors = {
     text: isDarkMode ? '#f8fafc' : '#0f172a',
@@ -54,7 +57,8 @@ const StudentPasswordResetPage = () => {
       const res = await authFetch(apiPath(`admin/students?search=${encodeURIComponent(query)}`));
       const payload = await res.json().catch(() => null);
       if (!res.ok) throw new Error(payload?.message || 'Could not load students.');
-      setStudents(Array.isArray(payload) ? payload : []);
+      setStudents(Array.isArray(payload?.students) ? payload.students : []);
+      if (payload?.permissions) setPermissions(payload.permissions);
     } catch (err) {
       setStudents([]);
       setError(err?.message || 'Could not load students.');
@@ -70,9 +74,46 @@ const StudentPasswordResetPage = () => {
 
   const openReset = (student) => {
     setTarget(student);
+    setAttemptsTarget(null);
     setPassword('');
     setNotice('');
     setError('');
+  };
+
+  const openAttempts = (student) => {
+    setAttemptsTarget(student);
+    setAttemptsValue(String(student.maxAttemptsPerTest || 1));
+    setTarget(null);
+    setNotice('');
+    setError('');
+  };
+
+  const saveAttempts = async () => {
+    const value = Number.parseInt(attemptsValue, 10);
+    if (!Number.isFinite(value) || value < 1) {
+      setError('Enter a whole number of 1 or more.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    try {
+      const res = await authFetch(apiPath(`admin/students/${attemptsTarget.id}/max-attempts`), {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ maxAttemptsPerTest: value }),
+      });
+      const payload = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(payload?.message || 'Could not update attempts.');
+      setStudents((rows) => rows.map((row) => (
+        row.id === attemptsTarget.id ? { ...row, maxAttemptsPerTest: payload.maxAttemptsPerTest } : row
+      )));
+      setNotice(payload?.message || 'Attempts updated.');
+      setAttemptsTarget(null);
+    } catch (err) {
+      setError(err?.message || 'Could not update attempts.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const savePassword = async () => {
@@ -115,9 +156,9 @@ const StudentPasswordResetPage = () => {
         >
           <div style={{ display: 'grid', gap: 14, color: colors.text }}>
             <div>
-              <h1 style={{ margin: 0, fontSize: 24 }}>Student password reset</h1>
+              <h1 style={{ margin: 0, fontSize: 24 }}>Student tools</h1>
               <p style={{ margin: '6px 0 0', color: colors.muted, fontSize: 14 }}>
-                Search a student by name, phone or email and set a new password. Only student accounts can be reset here.
+                Search a student by name, phone or email. Depending on the access granted by the admin, you can reset their password or change how many times they may take each test. Only student accounts are listed.
               </p>
             </div>
 
@@ -136,7 +177,7 @@ const StudentPasswordResetPage = () => {
               <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 14 }}>
                 <thead>
                   <tr style={{ color: colors.muted }}>
-                    {['Name', 'Phone', 'Email', ''].map((heading) => (
+                    {['Name', 'Phone', 'Email', 'Max attempts', ''].map((heading) => (
                       <th key={heading} style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}` }}>{heading}</th>
                     ))}
                   </tr>
@@ -144,7 +185,7 @@ const StudentPasswordResetPage = () => {
                 <tbody>
                   {students.length === 0 ? (
                     <tr>
-                      <td colSpan={4} style={{ padding: 14, color: colors.muted }}>
+                      <td colSpan={5} style={{ padding: 14, color: colors.muted }}>
                         {loading ? 'Loading…' : 'No students found.'}
                       </td>
                     </tr>
@@ -153,14 +194,39 @@ const StudentPasswordResetPage = () => {
                       <td style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}` }}>{student.name}</td>
                       <td style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}` }}>{student.phone || '—'}</td>
                       <td style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}` }}>{student.email || '—'}</td>
-                      <td style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}`, textAlign: 'right' }}>
-                        <button type="button" style={buttonStyle} onClick={() => openReset(student)}>Reset password</button>
+                      <td style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}` }}>{student.maxAttemptsPerTest || 1}</td>
+                      <td style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}`, textAlign: 'right', whiteSpace: 'nowrap' }}>
+                        {permissions.canManageAttempts ? (
+                          <button type="button" style={{ ...buttonStyle, marginRight: 6 }} onClick={() => openAttempts(student)}>Set attempts</button>
+                        ) : null}
+                        {permissions.canResetPasswords ? (
+                          <button type="button" style={buttonStyle} onClick={() => openReset(student)}>Reset password</button>
+                        ) : null}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+
+            {attemptsTarget ? (
+              <div style={{ border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, background: colors.surface, display: 'grid', gap: 10, maxWidth: 420 }}>
+                <strong>Max attempts per test for {attemptsTarget.name}</strong>
+                <input
+                  type="number"
+                  min="1"
+                  autoFocus
+                  value={attemptsValue}
+                  onChange={(event) => setAttemptsValue(event.target.value)}
+                  onKeyDown={(event) => event.key === 'Enter' && saveAttempts()}
+                  style={inputStyle}
+                />
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button type="button" style={{ ...buttonStyle, background: '#64748b' }} onClick={() => setAttemptsTarget(null)} disabled={saving}>Cancel</button>
+                  <button type="button" style={buttonStyle} onClick={saveAttempts} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                </div>
+              </div>
+            ) : null}
 
             {target ? (
               <div style={{ border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, background: colors.surface, display: 'grid', gap: 10, maxWidth: 420 }}>

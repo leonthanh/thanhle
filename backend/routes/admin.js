@@ -591,26 +591,36 @@ router.patch('/users/:id/password', requireAuth, requireRole('admin'), async (re
   }
 });
 
-// Giáo viên chỉ được reset mật khẩu học sinh khi admin đã bật quyền (kiểm tra trực tiếp trong DB).
-const requireStudentPasswordAccess = async (req, res, next) => {
+// Giáo viên chỉ được dùng công cụ học sinh khi admin đã bật quyền (kiểm tra trực tiếp trong DB).
+// key: 'canResetPasswords' | 'canManageAttempts' | null (chỉ cần một trong hai quyền).
+const requireStudentTool = (key = null) => async (req, res, next) => {
   try {
-    if (req.user.role === 'admin') return next();
+    if (req.user.role === 'admin') {
+      req.studentTools = { canResetPasswords: true, canManageAttempts: true };
+      return next();
+    }
     const teacher = await User.findOne({
       where: { id: req.user.id, role: 'teacher' },
-      attributes: ['id', 'canResetStudentPasswords'],
+      attributes: ['id', 'canResetStudentPasswords', 'canManageStudentAttempts'],
     });
-    if (!teacher?.canResetStudentPasswords) {
-      return res.status(403).json({ message: 'Bạn chưa được cấp quyền đặt lại mật khẩu học sinh.' });
+    const tools = {
+      canResetPasswords: Boolean(teacher?.canResetStudentPasswords),
+      canManageAttempts: Boolean(teacher?.canManageStudentAttempts),
+    };
+    const allowed = key ? tools[key] : tools.canResetPasswords || tools.canManageAttempts;
+    if (!allowed) {
+      return res.status(403).json({ message: 'Bạn chưa được cấp quyền thực hiện thao tác này.' });
     }
+    req.studentTools = tools;
     return next();
   } catch (err) {
-    logError('Lỗi kiểm tra quyền reset mật khẩu học sinh', err);
+    logError('Lỗi kiểm tra quyền công cụ học sinh', err);
     return res.status(500).json({ message: 'Lỗi server.' });
   }
 };
 
-// GET /api/admin/students?search= — tìm học sinh để reset mật khẩu (admin hoặc giáo viên được cấp quyền)
-router.get('/students', requireAuth, requireRole('admin', 'teacher'), requireStudentPasswordAccess, async (req, res) => {
+// GET /api/admin/students?search= — tìm học sinh (admin hoặc giáo viên được cấp ít nhất một quyền)
+router.get('/students', requireAuth, requireRole('admin', 'teacher'), requireStudentTool(), async (req, res) => {
   try {
     const search = String(req.query.search || '').trim();
     const where = { role: 'student' };
@@ -623,19 +633,41 @@ router.get('/students', requireAuth, requireRole('admin', 'teacher'), requireStu
     }
     const students = await User.findAll({
       where,
-      attributes: ['id', 'name', 'phone', 'email', 'createdAt'],
+      attributes: ['id', 'name', 'phone', 'email', 'maxAttemptsPerTest', 'createdAt'],
       order: [['name', 'ASC']],
       limit: 50,
     });
-    res.json(students);
+    res.json({ students, permissions: req.studentTools });
   } catch (err) {
     logError('Lỗi tìm học sinh', err);
     res.status(500).json({ message: 'Lỗi server.' });
   }
 });
 
+// PATCH /api/admin/students/:id/max-attempts — đổi số lần làm bài tối đa của học sinh
+router.patch('/students/:id/max-attempts', requireAuth, requireRole('admin', 'teacher'), requireStudentTool('canManageAttempts'), async (req, res) => {
+  try {
+    const parsedLimit = Number.parseInt(String(req.body?.maxAttemptsPerTest), 10);
+    if (!Number.isFinite(parsedLimit) || parsedLimit < 1) {
+      return res.status(400).json({ message: 'Số lần làm bài tối đa phải là số nguyên >= 1.' });
+    }
+    const user = await User.findOne({ where: { id: req.params.id, role: 'student' } });
+    if (!user) return res.status(404).json({ message: 'Không tìm thấy học sinh.' });
+
+    await user.update({ maxAttemptsPerTest: normalizeAttemptLimit(parsedLimit) });
+    res.json({
+      message: `Đã cập nhật số lần làm bài cho "${user.name}".`,
+      id: user.id,
+      maxAttemptsPerTest: user.maxAttemptsPerTest,
+    });
+  } catch (err) {
+    logError('Lỗi cập nhật số lần làm bài của học sinh', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
 // PATCH /api/admin/students/:id/password — reset mật khẩu học sinh (chỉ role student)
-router.patch('/students/:id/password', requireAuth, requireRole('admin', 'teacher'), requireStudentPasswordAccess, async (req, res) => {
+router.patch('/students/:id/password', requireAuth, requireRole('admin', 'teacher'), requireStudentTool('canResetPasswords'), async (req, res) => {
   try {
     const { newPassword } = req.body;
     if (typeof newPassword !== 'string' || newPassword.length < 6) {

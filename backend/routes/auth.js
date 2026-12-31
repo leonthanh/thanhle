@@ -1468,7 +1468,7 @@ router.get('/teachers', requireAuth, requireRole('admin'), async (req, res) => {
   try {
     const teachers = await User.findAll({
       where: { role: 'teacher' },
-      attributes: ['id', 'name', 'phone', 'email', 'canManageTests', 'canResetStudentPasswords', 'createdAt'],
+      attributes: ['id', 'name', 'phone', 'email', 'canManageTests', 'canResetStudentPasswords', 'canManageStudentAttempts', 'createdAt'],
       order: [['name', 'ASC']],
     });
     res.json(teachers);
@@ -1485,7 +1485,7 @@ router.patch('/teachers/:id/permissions', requireAuth, requireRole('admin'), asy
     if (!teacher) return res.status(404).json({ message: 'Không tìm thấy giáo viên.' });
 
     const updates = {};
-    for (const field of ['canManageTests', 'canResetStudentPasswords']) {
+    for (const field of ['canManageTests', 'canResetStudentPasswords', 'canManageStudentAttempts']) {
       if (req.body[field] === undefined) continue;
       if (typeof req.body[field] !== 'boolean') {
         return res.status(400).json({ message: `${field} phải là true hoặc false.` });
@@ -1502,6 +1502,7 @@ router.patch('/teachers/:id/permissions', requireAuth, requireRole('admin'), asy
       id: teacher.id,
       canManageTests: teacher.canManageTests,
       canResetStudentPasswords: teacher.canResetStudentPasswords,
+      canManageStudentAttempts: teacher.canManageStudentAttempts,
     });
   } catch (err) {
     logError('Lỗi khi cập nhật quyền giáo viên', err);
