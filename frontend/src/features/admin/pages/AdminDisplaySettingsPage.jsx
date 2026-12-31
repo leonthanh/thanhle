@@ -25,6 +25,50 @@ const AdminDisplaySettingsPage = () => {
   const [usageLoading, setUsageLoading] = useState(true);
   const [usageError, setUsageError] = useState("");
   const [period, setPeriod] = useState("today");
+  const [liveFilter, setLiveFilter] = useState("learners");
+  const [campuses, setCampuses] = useState([]);
+  const [campusMessage, setCampusMessage] = useState("");
+  const [campusSaving, setCampusSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await authFetch(apiPath("settings/campus-ips"));
+        const payload = await response.json();
+        if (!cancelled && Array.isArray(payload?.campuses)) setCampuses(payload.campuses);
+      } catch {
+        // Campus list is optional; the editor stays empty on failure.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const updateCampus = (index, field, value) =>
+    setCampuses((rows) => rows.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
+
+  const saveCampuses = async () => {
+    try {
+      setCampusSaving(true);
+      setCampusMessage("");
+      const response = await authFetch(apiPath("settings/campus-ips"), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ campuses }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload?.message || "Could not save campus IPs.");
+      setCampuses(payload.campuses || []);
+      setCampusMessage("Saved.");
+      fetchUsageOverview();
+    } catch (error) {
+      setCampusMessage(error?.message || "Could not save campus IPs.");
+    } finally {
+      setCampusSaving(false);
+    }
+  };
 
   const styles = useMemo(() => getStyles(isDarkMode), [isDarkMode]);
   const workspaceLinks = useMemo(
@@ -146,6 +190,7 @@ const AdminDisplaySettingsPage = () => {
       available: liveAvailable,
       tone: "blue",
       tag: "LIVE",
+      filter: "learners",
     },
     {
       label: "Attempts in progress",
@@ -154,6 +199,7 @@ const AdminDisplaySettingsPage = () => {
       available: liveAvailable,
       tone: "teal",
       tag: "LIVE",
+      filter: "attempts",
     },
     {
       label: "Playing games now",
@@ -162,8 +208,23 @@ const AdminDisplaySettingsPage = () => {
       available: gamesAvailable,
       tone: "violet",
       tag: "LIVE",
+      filter: "games",
     },
   ];
+
+  const liveLearners = Array.isArray(live.learners) ? live.learners : [];
+  const liveRows = liveLearners.filter((learner) =>
+    liveFilter === "games" ? learner.inGame : learner.inTest
+  );
+  const liveFilterLabel = {
+    learners: "Active learners now",
+    attempts: "Attempts in progress",
+    games: "Playing games now",
+  }[liveFilter];
+  const formatLastSeen = (value) => {
+    const date = value ? new Date(value) : null;
+    return date && !Number.isNaN(date.getTime()) ? date.toLocaleTimeString() : "-";
+  };
 
   const periodMetrics = [
     {
@@ -366,16 +427,29 @@ const AdminDisplaySettingsPage = () => {
                   <div style={styles.metricGrid}>
                     {group.metrics.map((metric) => {
                       const metricTone = styles.tones[metric.tone];
+                      const selectable = Boolean(metric.filter);
+                      const selected = selectable && liveFilter === metric.filter;
 
                       return (
                         <article
                           key={metric.label}
                           aria-label={metric.label}
+                          tabIndex={selectable ? 0 : undefined}
+                          aria-current={selected ? "true" : undefined}
+                          onClick={selectable ? () => setLiveFilter(metric.filter) : undefined}
+                          onKeyDown={selectable ? (event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              setLiveFilter(metric.filter);
+                            }
+                          } : undefined}
                           style={{
                             ...styles.metricCard,
                             borderColor: metricTone.border,
                             borderLeft: `4px solid ${metricTone.accent}`,
                             background: metricTone.surface,
+                            ...(selectable ? { cursor: "pointer" } : null),
+                            ...(selected ? { boxShadow: `0 0 0 2px ${metricTone.accent}` } : null),
                           }}
                         >
                           <div style={styles.metricCardTop}>
@@ -401,6 +475,118 @@ const AdminDisplaySettingsPage = () => {
                 </section>
               );
             })}
+          </div>
+
+          <div style={styles.breakdownPanel}>
+            <div style={styles.breakdownHeader}>
+              <div>
+                <p style={styles.sectionEyebrow}>LIVE DETAILS</p>
+                <h3 style={styles.sectionTitle}>{liveFilterLabel} · {liveRows.length}</h3>
+                <p style={styles.sectionHint}>
+                  Select a live card above to switch the list. IP and location come from the latest activity in the last {liveWindowMinutes} minutes.
+                </p>
+              </div>
+            </div>
+            <div style={styles.tableScroller}>
+              <table style={{ ...styles.table, tableLayout: "auto", minWidth: 760 }} aria-label="Live learner details">
+                <thead>
+                  <tr>
+                    {["Learner", "Phone", liveFilter === "games" ? "Game" : "Test", "Location", "IP address", "Last seen"].map((heading) => (
+                      <th key={heading} scope="col" style={styles.tableHeading}>{heading}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {liveRows.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ ...styles.tableCell, color: styles.liveMuted }}>
+                        {usageLoading ? "Loading…" : "Nobody right now."}
+                      </td>
+                    </tr>
+                  ) : liveRows.map((learner) => (
+                    <tr key={learner.key}>
+                      <td style={styles.tableCell}>{learner.name}</td>
+                      <td style={styles.tableCell}>{learner.phone || "-"}</td>
+                      <td style={styles.tableCell}>
+                        {liveFilter === "games"
+                          ? learner.games.join(", ")
+                          : learner.tests.map((test) => `${test.label}${test.count > 1 ? ` ×${test.count}` : ""}`).join(", ")}
+                      </td>
+                      <td style={{
+                        ...styles.tableCell,
+                        fontWeight: 700,
+                        color: learner.locationType === "campus"
+                          ? styles.tones.emerald.text
+                          : learner.locationType === "remote"
+                            ? styles.tones.orange.text
+                            : styles.liveMuted,
+                      }}>
+                        {learner.location}
+                      </td>
+                      <td style={styles.tableCell}>{learner.ip || "-"}</td>
+                      <td style={styles.tableCell}>{formatLastSeen(learner.lastSeen)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style={styles.breakdownPanel}>
+            <div style={styles.breakdownHeader}>
+              <div>
+                <p style={styles.sectionEyebrow}>CAMPUS NETWORKS</p>
+                <h3 style={styles.sectionTitle}>Campus IP addresses</h3>
+                <p style={styles.sectionHint}>
+                  Learners connecting from these public IPs are shown as on campus. Update an IP here whenever it changes.
+                </p>
+              </div>
+            </div>
+            <div style={{ display: "grid", gap: 8 }}>
+              {campuses.map((campus, index) => (
+                <div key={index} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                  <input
+                    aria-label="Campus name"
+                    placeholder="Campus name"
+                    value={campus.name}
+                    onChange={(event) => updateCampus(index, "name", event.target.value)}
+                    style={styles.campusInput}
+                  />
+                  <input
+                    aria-label="Campus IP"
+                    placeholder="IP address"
+                    value={campus.ip}
+                    onChange={(event) => updateCampus(index, "ip", event.target.value)}
+                    style={styles.campusInput}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setCampuses((rows) => rows.filter((_, i) => i !== index))}
+                    style={{ ...styles.button, ...styles.errorButton }}
+                  >
+                    Remove
+                  </button>
+                </div>
+              ))}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                <button
+                  type="button"
+                  onClick={() => setCampuses((rows) => [...rows, { name: "", ip: "" }])}
+                  style={{ ...styles.button, ...styles.refreshButton }}
+                >
+                  Add campus IP
+                </button>
+                <button
+                  type="button"
+                  onClick={saveCampuses}
+                  disabled={campusSaving}
+                  style={{ ...styles.button, ...styles.refreshButton, ...(campusSaving ? styles.disabledButton : null) }}
+                >
+                  {campusSaving ? "Saving…" : "Save"}
+                </button>
+                {campusMessage ? <span style={styles.sectionHint}>{campusMessage}</span> : null}
+              </div>
+            </div>
           </div>
 
           <div style={styles.breakdownPanel}>
@@ -1028,6 +1214,17 @@ const getStyles = (isDarkMode) => {
       justifyContent: "space-between",
       flexWrap: "wrap",
       gap: 8,
+    },
+    liveMuted: colors.muted,
+    campusInput: {
+      flex: "1 1 180px",
+      minWidth: 0,
+      padding: "8px 10px",
+      border: `1px solid ${colors.border}`,
+      borderRadius: 8,
+      background: colors.surface,
+      color: colors.text,
+      fontSize: 13,
     },
     updatedAt: {
       display: "inline-flex",

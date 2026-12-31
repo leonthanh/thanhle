@@ -2,6 +2,7 @@ const express = require("express");
 
 const AppSetting = require("../models/AppSetting");
 const { requireAuth, requireRole } = require("../middlewares/auth");
+const { sanitizeCampusIps, loadCampusIpEntries, CAMPUS_IPS_KEY } = require("../utils/campusIps");
 
 const router = express.Router();
 
@@ -124,6 +125,43 @@ router.put("/display-labels", requireAuth, requireRole("admin"), async (req, res
   } catch (error) {
     console.error("Failed to update display labels:", error);
     return res.status(500).json({ message: "Could not update display labels." });
+  }
+});
+
+router.get("/campus-ips", requireAuth, requireRole("admin", "teacher"), async (_req, res) => {
+  try {
+    const { entries } = await loadCampusIpEntries();
+    return res.json({ campuses: entries });
+  } catch (error) {
+    console.error("Failed to load campus IPs:", error);
+    return res.status(500).json({ message: "Could not load campus IPs." });
+  }
+});
+
+router.put("/campus-ips", requireAuth, requireRole("admin"), async (req, res) => {
+  try {
+    if (!Array.isArray(req.body?.campuses)) {
+      return res.status(400).json({ message: "campuses must be an array." });
+    }
+
+    const campuses = sanitizeCampusIps(req.body.campuses);
+    const { record } = await loadCampusIpEntries();
+    const settingValue = JSON.stringify(campuses);
+
+    if (record) {
+      await record.update({ settingValue, updatedByUserId: req.user?.id || null });
+    } else {
+      await AppSetting.create({
+        settingKey: CAMPUS_IPS_KEY,
+        settingValue,
+        updatedByUserId: req.user?.id || null,
+      });
+    }
+
+    return res.json({ message: "Campus IPs updated.", campuses });
+  } catch (error) {
+    console.error("Failed to update campus IPs:", error);
+    return res.status(500).json({ message: "Could not update campus IPs." });
   }
 });
 

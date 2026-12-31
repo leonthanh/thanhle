@@ -65,6 +65,12 @@ const User = sequelize.define(
       type: DataTypes.BOOLEAN,
       defaultValue: false,
     },
+    canResetStudentPasswords: {
+      // When true, this teacher can reset passwords of student accounts only.
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     maxAttemptsPerTest: {
       // Per-student limit for how many times they can submit the same test.
       type: DataTypes.INTEGER,

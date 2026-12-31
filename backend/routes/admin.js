@@ -28,6 +28,8 @@ const { requireAuth, requireRole } = require('../middlewares/auth');
 const { logError } = require('../logger');
 const { normalizeAttemptLimit } = require('../utils/attemptLimit');
 const { summarizeGameActivity } = require('../utils/gameActivity');
+const { buildLiveLearners } = require('../utils/liveLearners');
+const { loadCampusIpMap } = require('../utils/campusIps');
 
 const VIETNAM_TIMEZONE = 'Asia/Ho_Chi_Minh';
 const VIETNAM_OFFSET_MINUTES = 7 * 60;
@@ -589,6 +591,70 @@ router.patch('/users/:id/password', requireAuth, requireRole('admin'), async (re
   }
 });
 
+// Giáo viên chỉ được reset mật khẩu học sinh khi admin đã bật quyền (kiểm tra trực tiếp trong DB).
+const requireStudentPasswordAccess = async (req, res, next) => {
+  try {
+    if (req.user.role === 'admin') return next();
+    const teacher = await User.findOne({
+      where: { id: req.user.id, role: 'teacher' },
+      attributes: ['id', 'canResetStudentPasswords'],
+    });
+    if (!teacher?.canResetStudentPasswords) {
+      return res.status(403).json({ message: 'Bạn chưa được cấp quyền đặt lại mật khẩu học sinh.' });
+    }
+    return next();
+  } catch (err) {
+    logError('Lỗi kiểm tra quyền reset mật khẩu học sinh', err);
+    return res.status(500).json({ message: 'Lỗi server.' });
+  }
+};
+
+// GET /api/admin/students?search= — tìm học sinh để reset mật khẩu (admin hoặc giáo viên được cấp quyền)
+router.get('/students', requireAuth, requireRole('admin', 'teacher'), requireStudentPasswordAccess, async (req, res) => {
+  try {
+    const search = String(req.query.search || '').trim();
+    const where = { role: 'student' };
+    if (search) {
+      where[Op.or] = [
+        { name: { [Op.like]: `%${search}%` } },
+        { phone: { [Op.like]: `%${search}%` } },
+        { email: { [Op.like]: `%${search}%` } },
+      ];
+    }
+    const students = await User.findAll({
+      where,
+      attributes: ['id', 'name', 'phone', 'email', 'createdAt'],
+      order: [['name', 'ASC']],
+      limit: 50,
+    });
+    res.json(students);
+  } catch (err) {
+    logError('Lỗi tìm học sinh', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
+// PATCH /api/admin/students/:id/password — reset mật khẩu học sinh (chỉ role student)
+router.patch('/students/:id/password', requireAuth, requireRole('admin', 'teacher'), requireStudentPasswordAccess, async (req, res) => {
+  try {
+    const { newPassword } = req.body;
+    if (typeof newPassword !== 'string' || newPassword.length < 6) {
+      return res.status(400).json({ message: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+    }
+    const user = await User.findOne({ where: { id: req.params.id, role: 'student' } });
+    if (!user) return res.status(404).json({ message: 'Không tìm thấy học sinh.' });
+
+    user.password = newPassword;
+    await user.save();
+    await RefreshToken.destroy({ where: { userId: user.id } });
+
+    res.json({ message: `Đã đặt lại mật khẩu cho "${user.name}".` });
+  } catch (err) {
+    logError('Lỗi reset mật khẩu học sinh', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
 // DELETE /api/admin/users/bulk — xóa nhiều user cùng lúc
 router.delete('/users/bulk', requireAuth, requireRole('admin'), async (req, res) => {
   try {
@@ -802,7 +868,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
           createdAt: { [Op.gte]: liveWindowStart },
           eventType: { [Op.in]: ['page_view', 'heartbeat'] },
         },
-        attributes: ['userId', 'sessionId', 'eventType', 'pagePath'],
+        attributes: ['userId', 'sessionId', 'eventType', 'pagePath', 'createdAt', 'meta'],
         raw: true,
       }),
       Submission.findAll({
@@ -912,6 +978,35 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
         raw: true,
       }),
     ]);
+
+    const liveTestGroups = [
+      { label: 'Writing', records: liveWritingDrafts },
+      { label: 'Reading', records: liveReadingSessions },
+      { label: 'Listening', records: liveListeningSessions },
+      { label: 'Cambridge', records: liveCambridgeSessions },
+      { label: 'Gateway', records: liveGatewaySessions },
+      { label: 'General', records: liveGeneralSessions },
+      { label: 'Prepare', records: livePrepareSessions },
+    ];
+    const liveUserIds = new Set();
+    [...liveTestGroups.flatMap((group) => group.records || []), ...(liveVisitorEvents || [])].forEach((row) => {
+      const id = Number(row?.userId);
+      if (Number.isFinite(id) && id > 0) liveUserIds.add(id);
+    });
+    const liveUserRows = liveUserIds.size
+      ? await User.findAll({
+          where: { id: { [Op.in]: Array.from(liveUserIds) } },
+          attributes: ['id', 'name', 'phone'],
+          raw: true,
+        })
+      : [];
+    const liveLearners = buildLiveLearners({
+      testGroups: liveTestGroups,
+      events: liveVisitorEvents,
+      users: liveUserRows,
+      campusIps: await loadCampusIpMap().catch(() => new Map()),
+      buildIdentityKey,
+    });
 
     const liveUsers = new Set();
     addRecordsToIdentitySet(liveUsers, liveWritingDrafts, 'writing-draft');
@@ -1107,6 +1202,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
         sessionsByType: liveSessionsByType,
         cambridgeSessionsByLevel: liveCambridgeSessionsByLevel,
         games: summarizeGameActivity(liveVisitorEvents, buildAnalyticsUserKey),
+        learners: liveLearners,
       },
       today: {
         date: dateLabel,
