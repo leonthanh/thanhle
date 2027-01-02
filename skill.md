@@ -322,3 +322,5 @@ Review kết quả dry-run và xác nhận backup trước khi apply thay đổi
 - 2026-12-30: Grammar Builder Prepare 1: gắn tấm 2 (câu 26–50, 50/200 câu có tranh riêng; không phải sửa ô nào).
 - 2026-12-30: Grammar Builder Prepare 1: gắn tấm 4 (câu 76–100, 100/200 câu có tranh riêng; không phải sửa ô nào, cắt bằng ac5.py).
 - 2026-12-30: Grammar Builder Prepare 1: gắn tấm 6 (câu 126–150, 150/200 câu có tranh riêng; không phải sửa ô nào).
+- 2027-01-02: Grammar Builder Prepare 2 có tranh riêng từng câu (`prepare2SentenceArt.js`, `assets/prepare2-grammar/`, `wordArt.js` thêm pr2). Gắn tấm 1 (câu 1–25, 25/200; ảnh `H:\prepare-games\PREPARE2\prepare2-grammar1.png`, cắt bằng script mới `acd.py` dò đường kẻ ngưỡng 0.6, chịu được lưới không đều). Còn 175 câu (tấm 2–8).
+- 2027-01-02: Grammar Builder Prepare 2: gắn tấm 2 (câu 26–50, 50/200 câu có tranh riêng; không phải sửa ô nào; tấm này tông tối hơn tấm 1 nhưng sạch).
