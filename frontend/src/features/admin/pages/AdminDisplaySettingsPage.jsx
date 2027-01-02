@@ -16,6 +16,24 @@ const formatCount = (value, available, loading) => {
   return Number(value || 0).toLocaleString();
 };
 
+// Một đề đang làm, trình bày giống bảng Retake. Không tra được đề thì chỉ hiện nhãn "Level - Skill".
+const LiveTest = ({ test }) => {
+  const times = test.count > 1 ? ` ×${test.count}` : "";
+  if (!test.title) return <div>{test.label}{times}</div>;
+  const details = [test.classCode && `Class: ${test.classCode}`, test.teacherName && `Teacher: ${test.teacherName}`, `ID #${test.testId}`];
+  return (
+    <div style={{ marginBottom: 4 }}>
+      <div style={{ fontWeight: 700 }}>{test.title}{times}</div>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 4 }}>
+        {[test.level, test.skill, test.subtype].filter(Boolean).map((tag) => (
+          <span key={tag} style={{ padding: "1px 8px", borderRadius: 999, background: "#e0e7ff", color: "#3730a3", fontSize: 12, fontWeight: 600 }}>{tag}</span>
+        ))}
+      </div>
+      <div style={{ opacity: 0.7, fontSize: 12, marginTop: 3 }}>{details.filter(Boolean).join(" · ")}</div>
+    </div>
+  );
+};
+
 const AdminDisplaySettingsPage = () => {
   const navigate = useNavigate();
   const { isDarkMode } = useTheme();
@@ -510,7 +528,7 @@ const AdminDisplaySettingsPage = () => {
                       <td style={styles.tableCell}>
                         {liveFilter === "games"
                           ? learner.games.join(", ")
-                          : learner.tests.map((test) => `${test.label}${test.count > 1 ? ` ×${test.count}` : ""}`).join(", ")}
+                          : learner.tests.map((test) => <LiveTest key={`${test.label}-${test.testId}`} test={test} />)}
                       </td>
                       <td style={{
                         ...styles.tableCell,
