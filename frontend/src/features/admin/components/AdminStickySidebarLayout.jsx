@@ -167,7 +167,7 @@ export const buildAdminWorkspaceLinks = (
                 key: "student-passwords",
                 label: "Student tools",
                 hint: "Passwords and retakes",
-                tone: "violet",
+                tone: "orange",
                 to: "/admin/student-passwords",
                 active: currentKey === "student-passwords",
                 onClick: () => navigate("/admin/student-passwords"),

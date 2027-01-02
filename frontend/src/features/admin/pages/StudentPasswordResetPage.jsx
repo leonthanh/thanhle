@@ -9,6 +9,7 @@ import AdminStickySidebarLayout, {
 import { useTheme } from '../../../shared/contexts/ThemeContext';
 import { useDisplaySettings } from '../../../shared/contexts/DisplaySettingsContext';
 import { apiPath, authFetch } from '../../../shared/utils/api';
+import StudentRetakeModal from '../components/StudentRetakeModal';
 
 const StudentPasswordResetPage = () => {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ const StudentPasswordResetPage = () => {
   const [permissions, setPermissions] = useState({ canResetPasswords: false, canManageAttempts: false });
   const [attemptsTarget, setAttemptsTarget] = useState(null);
   const [attemptsValue, setAttemptsValue] = useState('1');
+  const [testsTarget, setTestsTarget] = useState(null);
 
   const colors = {
     text: isDarkMode ? '#f8fafc' : '#0f172a',
@@ -50,6 +52,41 @@ const StudentPasswordResetPage = () => {
     cursor: 'pointer',
   };
 
+  const loginButtonStyle = {
+    ...buttonStyle,
+    background: 'linear-gradient(135deg, #0f3f94 0%, #2563eb 100%)',
+    boxShadow: '0 6px 14px rgba(37, 99, 235, 0.18)',
+  };
+  const orangeButtonStyle = {
+    ...buttonStyle,
+    background: 'linear-gradient(135deg, #d45512 0%, #ff8a34 100%)',
+  };
+  const closeButtonStyle = {
+    ...buttonStyle,
+    background: 'linear-gradient(135deg, #c42b1c 0%, #ef5a2b 100%)',
+  };
+
+  const overlayStyle = {
+    position: 'fixed',
+    inset: 0,
+    zIndex: 1000,
+    background: 'rgba(15, 23, 42, 0.5)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  };
+  const modalCardStyle = {
+    width: 'min(420px, 100%)',
+    display: 'grid',
+    gap: 12,
+    padding: 20,
+    borderRadius: 14,
+    border: `1px solid ${colors.border}`,
+    background: colors.surface,
+    boxSizing: 'border-box',
+  };
+
   const loadStudents = useCallback(async (query) => {
     setLoading(true);
     setError('');
@@ -72,8 +109,16 @@ const StudentPasswordResetPage = () => {
     return () => clearTimeout(timer);
   }, [search, loadStudents]);
 
+  const openTests = (student) => {
+    setTestsTarget(student);
+    setTarget(null);
+    setAttemptsTarget(null);
+    setNotice('');
+  };
+
   const openReset = (student) => {
     setTarget(student);
+    setTestsTarget(null);
     setAttemptsTarget(null);
     setPassword('');
     setNotice('');
@@ -197,10 +242,13 @@ const StudentPasswordResetPage = () => {
                       <td style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}` }}>{student.maxAttemptsPerTest || 1}</td>
                       <td style={{ padding: '10px 12px', borderBottom: `1px solid ${colors.border}`, textAlign: 'right', whiteSpace: 'nowrap' }}>
                         {permissions.canManageAttempts ? (
-                          <button type="button" style={{ ...buttonStyle, marginRight: 6 }} onClick={() => openAttempts(student)}>Set attempts</button>
+                          <button type="button" style={{ ...loginButtonStyle, marginRight: 6 }} onClick={() => openTests(student)}>Tests / Retake</button>
+                        ) : null}
+                        {permissions.isAdmin ? (
+                          <button type="button" style={{ ...orangeButtonStyle, marginRight: 6 }} onClick={() => openAttempts(student)}>Set attempts</button>
                         ) : null}
                         {permissions.canResetPasswords ? (
-                          <button type="button" style={buttonStyle} onClick={() => openReset(student)}>Reset password</button>
+                          <button type="button" style={orangeButtonStyle} onClick={() => openReset(student)}>Reset password</button>
                         ) : null}
                       </td>
                     </tr>
@@ -209,40 +257,50 @@ const StudentPasswordResetPage = () => {
               </table>
             </div>
 
+            {testsTarget ? (
+              <StudentRetakeModal student={testsTarget} onClose={() => setTestsTarget(null)} onNotice={setNotice} />
+            ) : null}
+
             {attemptsTarget ? (
-              <div style={{ border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, background: colors.surface, display: 'grid', gap: 10, maxWidth: 420 }}>
-                <strong>Max attempts per test for {attemptsTarget.name}</strong>
-                <input
-                  type="number"
-                  min="1"
-                  autoFocus
-                  value={attemptsValue}
-                  onChange={(event) => setAttemptsValue(event.target.value)}
-                  onKeyDown={(event) => event.key === 'Enter' && saveAttempts()}
-                  style={inputStyle}
-                />
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button type="button" style={{ ...buttonStyle, background: '#64748b' }} onClick={() => setAttemptsTarget(null)} disabled={saving}>Cancel</button>
-                  <button type="button" style={buttonStyle} onClick={saveAttempts} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+              <div role="dialog" aria-label="Set attempts" style={overlayStyle} onClick={(event) => event.target === event.currentTarget && setAttemptsTarget(null)}>
+                <div style={modalCardStyle}>
+                  <strong>Max attempts per test for {attemptsTarget.name}</strong>
+                  <input
+                    type="number"
+                    min="1"
+                    autoFocus
+                    value={attemptsValue}
+                    onChange={(event) => setAttemptsValue(event.target.value)}
+                    onKeyDown={(event) => event.key === 'Enter' && saveAttempts()}
+                    style={inputStyle}
+                  />
+                  {error ? <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, fontSize: 13 }}>{error}</div> : null}
+                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                    <button type="button" style={closeButtonStyle} onClick={() => setAttemptsTarget(null)} disabled={saving}>Cancel</button>
+                    <button type="button" style={loginButtonStyle} onClick={saveAttempts} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                  </div>
                 </div>
               </div>
             ) : null}
 
             {target ? (
-              <div style={{ border: `1px solid ${colors.border}`, borderRadius: 12, padding: 16, background: colors.surface, display: 'grid', gap: 10, maxWidth: 420 }}>
-                <strong>Reset password for {target.name} ({target.phone || target.email})</strong>
-                <input
-                  type="password"
-                  autoFocus
-                  placeholder="New password (min. 6 characters)"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  onKeyDown={(event) => event.key === 'Enter' && savePassword()}
-                  style={inputStyle}
-                />
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button type="button" style={{ ...buttonStyle, background: '#64748b' }} onClick={() => setTarget(null)} disabled={saving}>Cancel</button>
-                  <button type="button" style={buttonStyle} onClick={savePassword} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+              <div role="dialog" aria-label="Reset password" style={overlayStyle} onClick={(event) => event.target === event.currentTarget && setTarget(null)}>
+                <div style={modalCardStyle}>
+                  <strong>Reset password for {target.name} ({target.phone || target.email})</strong>
+                  <input
+                    type="password"
+                    autoFocus
+                    placeholder="New password (min. 6 characters)"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    onKeyDown={(event) => event.key === 'Enter' && savePassword()}
+                    style={inputStyle}
+                  />
+                  {error ? <div role="alert" style={{ color: '#b91c1c', fontWeight: 600, fontSize: 13 }}>{error}</div> : null}
+                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
+                    <button type="button" style={closeButtonStyle} onClick={() => setTarget(null)} disabled={saving}>Cancel</button>
+                    <button type="button" style={loginButtonStyle} onClick={savePassword} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+                  </div>
                 </div>
               </div>
             ) : null}

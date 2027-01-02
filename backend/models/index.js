@@ -23,6 +23,7 @@ const PlacementAttempt = require("./PlacementAttempt");
 const PlacementAttemptItem = require("./PlacementAttemptItem");
 const RefreshToken = require("./RefreshToken");
 const AppSetting = require("./AppSetting");
+const RetakeGrant = require("./RetakeGrant");
 const ExamLevel = require("./ExamLevel");
 const ExamLevelTest = require("./ExamLevelTest");
 const ExamLevelSubmission = require("./ExamLevelSubmission");
@@ -141,6 +142,7 @@ module.exports = {
   PlacementAttemptItem,
   RefreshToken,
   AppSetting,
+  RetakeGrant,
   ExamLevel,
   ExamLevelTest,
   ExamLevelSubmission,
