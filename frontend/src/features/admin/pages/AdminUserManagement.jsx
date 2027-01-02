@@ -319,6 +319,7 @@ const BTN_CYAN = 'linear-gradient(135deg, #0891b2 0%, #22d3ee 100%)';
 const BTN_GREEN = 'linear-gradient(135deg, #0f8c4b 0%, #22c55e 100%)';
 const BTN_VIOLET = 'linear-gradient(135deg, #7c3aed 0%, #9f67ff 100%)';
 const BTN_RED_ORANGE = 'linear-gradient(135deg, #c42b1c 0%, #ef5a2b 100%)';
+const BTN_SLATE = 'linear-gradient(135deg, #475569 0%, #64748b 100%)';
 const solidBtn = (background) => ({
   background,
   color: '#ffffff',
@@ -579,8 +580,8 @@ const UsersTab = ({ onViewSubmissions }) => {
         </FilterField>
 
         <div style={s.filterActions}>
-          <button style={s.btnBlue} onClick={load} disabled={loading}>Reload</button>
-          <button style={s.btnGray} onClick={resetFilters} disabled={loading}>Reset</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={load} disabled={loading}>Reload</button>
+          <button style={modalBtn(BTN_ORANGE)} onClick={resetFilters} disabled={loading}>Reset</button>
         </div>
       </div>
 
@@ -931,8 +932,8 @@ const SubmissionsTab = ({ initialUser }) => {
         </FilterField>
 
         <div style={s.filterActions}>
-          <button style={s.btnBlue} onClick={() => searchUsers()} disabled={loading}>Search</button>
-          <button style={s.btnGray} onClick={resetSearch} disabled={loading}>Reset</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={() => searchUsers()} disabled={loading}>Search</button>
+          <button style={modalBtn(BTN_ORANGE)} onClick={resetSearch} disabled={loading}>Reset</button>
         </div>
       </div>
 
@@ -1226,8 +1227,8 @@ const DuplicatesTab = () => {
         </FilterField>
 
         <div style={s.filterActions}>
-          <button style={s.btnBlue} onClick={load} disabled={loading}>Reload</button>
-          <button style={s.btnGray} onClick={resetFilters} disabled={loading}>Reset</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={load} disabled={loading}>Reload</button>
+          <button style={modalBtn(BTN_ORANGE)} onClick={resetFilters} disabled={loading}>Reset</button>
         </div>
       </div>
 
@@ -1769,8 +1770,8 @@ const TestsTab = () => {
         )}
 
         <div style={s.filterActions}>
-          <button style={s.btnBlue} onClick={load} disabled={loading}>Reload</button>
-          <button style={s.btnGray} onClick={resetFilters} disabled={loading}>Reset</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={load} disabled={loading}>Reload</button>
+          <button style={modalBtn(BTN_ORANGE)} onClick={resetFilters} disabled={loading}>Reset</button>
         </div>
       </div>
 
@@ -2046,12 +2047,12 @@ const getAdminUserManagementStyles = (isDarkMode) => ({
   label: { fontSize: 13, fontWeight: 500, color: isDarkMode ? '#cbd5e1' : '#374151', display: 'block', marginTop: 4 },
   btnBlue: { background: '#2563eb', color: '#fff', border: 'none', borderRadius: 8, padding: '7px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 12.5, lineHeight: 1.05 },
   btnRed: { background: isDarkMode ? '#b91c1c' : '#dc2626', color: '#fff', border: 'none', borderRadius: 8, padding: '7px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 12.5, lineHeight: 1.05 },
+  btnSmRed: solidBtn(BTN_RED_ORANGE),
+  btnSmBlue: solidBtn(BTN_BLUE),
+  btnSmGray: solidBtn(BTN_SLATE),
+  btnSmAmber: solidBtn(BTN_ORANGE),
+  btnSmGreen: solidBtn(BTN_GREEN),
   btnGray: { background: isDarkMode ? '#1e293b' : '#e5e7eb', color: isDarkMode ? '#e2e8f0' : '#374151', border: isDarkMode ? '1px solid #475569' : 'none', borderRadius: 8, padding: '7px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 12.5, lineHeight: 1.05 },
-  btnSmRed: { background: isDarkMode ? 'rgba(220, 38, 38, 0.16)' : '#fee2e2', color: isDarkMode ? '#fca5a5' : '#b91c1c', border: `1px solid ${isDarkMode ? 'rgba(248, 113, 113, 0.28)' : '#fecaca'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
-  btnSmBlue: { background: isDarkMode ? 'rgba(37, 99, 235, 0.16)' : '#dbeafe', color: isDarkMode ? '#bfdbfe' : '#1d4ed8', border: `1px solid ${isDarkMode ? 'rgba(191, 219, 254, 0.28)' : '#bfdbfe'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
-  btnSmGray: { background: isDarkMode ? 'rgba(71, 85, 105, 0.24)' : '#f3f4f6', color: isDarkMode ? '#cbd5e1' : '#374151', border: `1px solid ${isDarkMode ? 'rgba(148, 163, 184, 0.28)' : '#e5e7eb'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
-  btnSmAmber: { background: isDarkMode ? 'rgba(249, 115, 22, 0.16)' : '#fff7ed', color: isDarkMode ? '#fdba74' : '#c2410c', border: `1px solid ${isDarkMode ? 'rgba(253, 186, 116, 0.28)' : '#fdba74'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
-  btnSmGreen: { background: isDarkMode ? 'rgba(22, 163, 74, 0.16)' : '#dcfce7', color: isDarkMode ? '#bbf7d0' : '#166534', border: `1px solid ${isDarkMode ? 'rgba(187, 247, 208, 0.28)' : '#86efac'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
   actionGroup: { display: 'flex', gap: 6, justifyContent: 'flex-start', alignItems: 'center', flexWrap: 'wrap' },
   overlay: { position: 'fixed', inset: 0, background: isDarkMode ? 'rgba(2, 6, 23, 0.74)' : 'rgba(15, 23, 42, 0.48)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 },
   modal: { background: isDarkMode ? '#0f172a' : '#fff', borderRadius: 16, padding: 20, width: '90%', maxWidth: 420, boxShadow: isDarkMode ? '0 24px 60px rgba(2, 6, 23, 0.46)' : '0 24px 60px rgba(15,23,42,0.25)', border: `1px solid ${isDarkMode ? '#334155' : '#e5e7eb'}`, color: isDarkMode ? '#e5e7eb' : '#111827' },
