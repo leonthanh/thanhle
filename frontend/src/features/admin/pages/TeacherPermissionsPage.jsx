@@ -123,18 +123,18 @@ const TeacherPermissionsPage = () => {
     })();
   }, []);
 
-  const toggle = async (teacher) => {
+  const toggle = async (teacher, field = 'canManageTests') => {
     setSaving(teacher.id);
     try {
       const res = await authFetch(apiPath(`auth/teachers/${teacher.id}/permissions`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ canManageTests: !teacher.canManageTests }),
+        body: JSON.stringify({ [field]: !teacher[field] }),
       });
       if (!res.ok) throw new Error('Could not update teacher permissions.');
       const updated = await res.json();
       setTeachers((prev) =>
-        prev.map((t) => (t.id === teacher.id ? { ...t, canManageTests: updated.canManageTests } : t))
+        prev.map((t) => (t.id === teacher.id ? { ...t, [field]: updated[field] } : t))
       );
     } catch (err) {
       alert('Could not update teacher permissions.');
@@ -299,6 +299,28 @@ const TeacherPermissionsPage = () => {
                             </button>
                             <button
                               type="button"
+                              onClick={() => toggle(teacher, 'canManageStudentAttempts')}
+                              disabled={isSaving}
+                              style={teacher.canManageStudentAttempts ? s.btnSmSunset : s.btnSmMint}
+                              title="Allow this teacher to change how many times a student can take a test"
+                            >
+                              {teacher.canManageStudentAttempts
+                                ? 'Disable student retake control'
+                                : 'Enable student retake control'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggle(teacher, 'canResetStudentPasswords')}
+                              disabled={isSaving}
+                              style={teacher.canResetStudentPasswords ? s.btnSmSunset : s.btnSmMint}
+                              title="Allow this teacher to reset passwords of student accounts only"
+                            >
+                              {teacher.canResetStudentPasswords
+                                ? 'Disable student password reset'
+                                : 'Enable student password reset'}
+                            </button>
+                            <button
+                              type="button"
                               onClick={() => toggle(teacher)}
                               disabled={isSaving}
                               style={teacher.canManageTests ? s.btnSmSunset : s.btnSmMint}
@@ -318,6 +340,22 @@ const TeacherPermissionsPage = () => {
                           <MetaItem label="Email" value={<span style={s.emailValue}>{teacher.email || '—'}</span>} />
                           <MetaItem label="Status" value={statusBadge(teacher.canManageTests, s)} />
                           <MetaItem label="Access tools" value={accessScopePills(teacher.canManageTests, s)} />
+                          <MetaItem
+                            label="Student retake control"
+                            value={
+                              <span style={teacher.canManageStudentAttempts ? s.statusBadgeEnabled : s.statusBadgeDisabled}>
+                                {teacher.canManageStudentAttempts ? 'Allowed' : 'Not allowed'}
+                              </span>
+                            }
+                          />
+                          <MetaItem
+                            label="Student password reset"
+                            value={
+                              <span style={teacher.canResetStudentPasswords ? s.statusBadgeEnabled : s.statusBadgeDisabled}>
+                                {teacher.canResetStudentPasswords ? 'Allowed' : 'Not allowed'}
+                              </span>
+                            }
+                          />
                         </AdminMetaGrid>
                       </AdminManagementCard>
                     );

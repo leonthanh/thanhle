@@ -1468,7 +1468,7 @@ router.get('/teachers', requireAuth, requireRole('admin'), async (req, res) => {
   try {
     const teachers = await User.findAll({
       where: { role: 'teacher' },
-      attributes: ['id', 'name', 'phone', 'email', 'canManageTests', 'createdAt'],
+      attributes: ['id', 'name', 'phone', 'email', 'canManageTests', 'canResetStudentPasswords', 'canManageStudentAttempts', 'createdAt'],
       order: [['name', 'ASC']],
     });
     res.json(teachers);
@@ -1478,19 +1478,32 @@ router.get('/teachers', requireAuth, requireRole('admin'), async (req, res) => {
   }
 });
 
-// PATCH /api/auth/teachers/:id/permissions — bật/tắt quyền quản lý đề (chỉ admin)
+// PATCH /api/auth/teachers/:id/permissions — bật/tắt quyền của giáo viên (chỉ admin)
 router.patch('/teachers/:id/permissions', requireAuth, requireRole('admin'), async (req, res) => {
   try {
     const teacher = await User.findOne({ where: { id: req.params.id, role: 'teacher' } });
     if (!teacher) return res.status(404).json({ message: 'Không tìm thấy giáo viên.' });
 
-    const { canManageTests } = req.body;
-    if (typeof canManageTests !== 'boolean') {
-      return res.status(400).json({ message: 'canManageTests phải là true hoặc false.' });
+    const updates = {};
+    for (const field of ['canManageTests', 'canResetStudentPasswords', 'canManageStudentAttempts']) {
+      if (req.body[field] === undefined) continue;
+      if (typeof req.body[field] !== 'boolean') {
+        return res.status(400).json({ message: `${field} phải là true hoặc false.` });
+      }
+      updates[field] = req.body[field];
+    }
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ message: 'Thiếu quyền cần cập nhật.' });
     }
 
-    await teacher.update({ canManageTests });
-    res.json({ message: 'Cập nhật quyền thành công.', id: teacher.id, canManageTests: teacher.canManageTests });
+    await teacher.update(updates);
+    res.json({
+      message: 'Cập nhật quyền thành công.',
+      id: teacher.id,
+      canManageTests: teacher.canManageTests,
+      canResetStudentPasswords: teacher.canResetStudentPasswords,
+      canManageStudentAttempts: teacher.canManageStudentAttempts,
+    });
   } catch (err) {
     logError('Lỗi khi cập nhật quyền giáo viên', err);
     res.status(500).json({ message: 'Lỗi server.' });

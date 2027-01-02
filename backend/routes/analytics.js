@@ -57,6 +57,7 @@ router.post("/events", async (req, res) => {
       sessionId,
       meta: {
         referrer: String(req.body?.referrer || "").slice(0, 255) || null,
+        ip: String(req.ip || req.socket?.remoteAddress || "").slice(0, 64) || null,
       },
     });
 

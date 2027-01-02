@@ -70,7 +70,18 @@ async function ensureDbColumns(sequelize) {
       'INT NOT NULL DEFAULT 1'
     );
 
-    // --- dynamic exam-level placement items ---
+    await addColumnIfMissing(
+      sequelize,
+      'users',
+      'canResetStudentPasswords',
+      'BOOLEAN NOT NULL DEFAULT FALSE'
+    );
+    await addColumnIfMissing(
+      sequelize,
+      'users',
+      'canManageStudentAttempts',
+      'BOOLEAN NOT NULL DEFAULT FALSE'
+    );
     await addColumnIfMissing(sequelize, 'placement_package_items', 'levelCode', 'VARCHAR(40) NULL');
     await addColumnIfMissing(sequelize, 'placement_attempt_items', 'levelCode', 'VARCHAR(40) NULL');
 

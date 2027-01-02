@@ -160,7 +160,20 @@ export const buildAdminWorkspaceLinks = (
     ...(includeAdminLinks
       ? buildAdminOnlyWorkspaceLinks(navigate, currentKey)
       : includeTeacherActivityLink
-      ? [buildTestActivityWorkspaceLink(navigate, currentKey)]
+      ? [
+          buildTestActivityWorkspaceLink(navigate, currentKey),
+          ...(currentUser?.canResetStudentPasswords || currentUser?.canManageStudentAttempts
+            ? [{
+                key: "student-passwords",
+                label: "Student tools",
+                hint: "Passwords and retakes",
+                tone: "orange",
+                to: "/admin/student-passwords",
+                active: currentKey === "student-passwords",
+                onClick: () => navigate("/admin/student-passwords"),
+              }]
+            : []),
+        ]
       : []),
   ];
 };

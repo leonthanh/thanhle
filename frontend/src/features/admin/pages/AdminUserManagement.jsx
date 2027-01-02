@@ -19,6 +19,7 @@ import {
 import { useTheme } from '../../../shared/contexts/ThemeContext';
 import { useDisplaySettings } from '../../../shared/contexts/DisplaySettingsContext';
 import { apiPath, authFetch, getStoredUser, storeAuthSession } from '../../../shared/utils/api';
+import StudentRetakeModal from '../components/StudentRetakeModal';
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 const fmtDate = (d) => {
@@ -273,16 +274,32 @@ const getSubmissionBandSummary = (sub) => {
   return '—';
 };
 
-const getSubmissionTestSummary = (type, sub) => {
+const getSubmissionTestSummary = (type, sub, isDarkMode) => {
+  const info = sub.testInfo;
+  if (info) {
+    const tags = [info.level, info.skill, info.subtype].filter(Boolean);
+    const detail = [info.classCode && `Class: ${info.classCode}`, info.teacherName && `Teacher: ${info.teacherName}`, `ID #${sub.testId}`].filter(Boolean).join(' · ');
+    return (
+      <div>
+        <div style={{ fontWeight: 700 }}>{info.title}</div>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 3 }}>
+          {tags.map((tag) => (
+            <span key={tag} style={{ padding: '1px 8px', borderRadius: 999, background: isDarkMode ? '#1e293b' : '#e0e7ff', color: isDarkMode ? '#c7d2fe' : '#3730a3', fontSize: 11, fontWeight: 600 }}>{tag}</span>
+          ))}
+        </div>
+        <div style={{ color: isDarkMode ? '#94a3b8' : '#6b7280', fontSize: 11, marginTop: 3 }}>{detail}</div>
+      </div>
+    );
+  }
   if (['cambridge', 'gateway', 'general'].includes(type)) {
     return `Test #${sub.testId || '—'}${sub.testType ? ` · ${String(sub.testType).toUpperCase()}` : ''}`;
   }
   return `Test #${sub.testId || '—'}`;
 };
 
-const getSubmissionMetaItems = (type, sub) => {
+const getSubmissionMetaItems = (type, sub, isDarkMode) => {
   const items = [
-    { label: 'Test', value: getSubmissionTestSummary(type, sub) },
+    { label: 'Test', value: getSubmissionTestSummary(type, sub, isDarkMode) },
     { label: 'Score', value: getSubmissionScoreSummary(type, sub) },
     { label: 'Band / Result', value: getSubmissionBandSummary(sub) },
     { label: 'Created', value: fmtDate(sub.createdAt) },
@@ -296,6 +313,31 @@ const getSubmissionMetaItems = (type, sub) => {
 };
 
 // ─── Modals ───────────────────────────────────────────────────────────────────
+const BTN_BLUE = 'linear-gradient(135deg, #0f3f94 0%, #2563eb 100%)';
+const BTN_ORANGE = 'linear-gradient(135deg, #d45512 0%, #ff8a34 100%)';
+const BTN_CYAN = 'linear-gradient(135deg, #0891b2 0%, #22d3ee 100%)';
+const BTN_GREEN = 'linear-gradient(135deg, #0f8c4b 0%, #22c55e 100%)';
+const BTN_VIOLET = 'linear-gradient(135deg, #7c3aed 0%, #9f67ff 100%)';
+const BTN_RED_ORANGE = 'linear-gradient(135deg, #c42b1c 0%, #ef5a2b 100%)';
+const BTN_SLATE = 'linear-gradient(135deg, #475569 0%, #64748b 100%)';
+const solidBtn = (background) => ({
+  background,
+  color: '#ffffff',
+  border: 'none',
+  borderRadius: 7,
+  padding: '5px 10px',
+  cursor: 'pointer',
+  fontSize: 10.5,
+  fontWeight: 700,
+  whiteSpace: 'nowrap',
+  lineHeight: 1.05,
+});
+const modalBtn = (background) => ({
+  ...solidBtn(background),
+  borderRadius: 8,
+  padding: '7px 14px',
+  fontSize: 12.5,
+});
 const PasswordModal = ({ user, onClose, onSaved }) => {
   const { isDarkMode } = useTheme();
   const s = useMemo(() => getAdminUserManagementStyles(isDarkMode), [isDarkMode]);
@@ -332,8 +374,8 @@ const PasswordModal = ({ user, onClose, onSaved }) => {
         />
         {err && <p style={s.errText}>{err}</p>}
         <div style={s.modalBtns}>
-          <button style={s.btnGray} onClick={onClose} disabled={saving}>Cancel</button>
-          <button style={s.btnRed} onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+          <button style={modalBtn(BTN_RED_ORANGE)} onClick={onClose} disabled={saving}>Cancel</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
         </div>
       </div>
     </div>
@@ -410,7 +452,7 @@ const EditUserModal = ({ user, onClose, onSaved }) => {
               onChange={(e) => setForm({ ...form, maxAttemptsPerTest: e.target.value })}
             />
             <p style={{ margin: '6px 0 0', fontSize: 12, color: isDarkMode ? '#94a3b8' : '#6b7280' }}>
-              Default is 1 attempt per test. Increase this to allow retakes.
+              Default is 1 attempt per test. To let a student retake one test, use the Retake button on the Users list instead of raising this number, because this value applies to every test.
             </p>
           </>
         )}
@@ -422,8 +464,8 @@ const EditUserModal = ({ user, onClose, onSaved }) => {
         )}
         {err && <p style={s.errText}>{err}</p>}
         <div style={s.modalBtns}>
-          <button style={s.btnGray} onClick={onClose} disabled={saving}>Cancel</button>
-          <button style={{ ...s.btnRed, background: '#2563eb' }} onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
+          <button style={modalBtn(BTN_RED_ORANGE)} onClick={onClose} disabled={saving}>Cancel</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={save} disabled={saving}>{saving ? 'Saving...' : 'Save'}</button>
         </div>
       </div>
     </div>
@@ -443,6 +485,7 @@ const UsersTab = ({ onViewSubmissions }) => {
   const [pwModal, setPwModal] = useState(null);   // user object
   const [editModal, setEditModal] = useState(null); // user object
   const [delConfirm, setDelConfirm] = useState(null); // user object
+  const [retakeModal, setRetakeModal] = useState(null); // student object
 
   const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(''), 3500); };
 
@@ -537,8 +580,8 @@ const UsersTab = ({ onViewSubmissions }) => {
         </FilterField>
 
         <div style={s.filterActions}>
-          <button style={s.btnBlue} onClick={load} disabled={loading}>Reload</button>
-          <button style={s.btnGray} onClick={resetFilters} disabled={loading}>Reset</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={load} disabled={loading}>Reload</button>
+          <button style={modalBtn(BTN_ORANGE)} onClick={resetFilters} disabled={loading}>Reset</button>
         </div>
       </div>
 
@@ -568,11 +611,14 @@ const UsersTab = ({ onViewSubmissions }) => {
                     subtitle={`Created ${fmtDate(u.createdAt)}`}
                     actions={(
                       <>
-                        <button style={s.btnSmGray} onClick={() => setEditModal(u)} title="Edit user">Edit</button>
-                        <button style={s.btnSmGray} onClick={() => setPwModal(u)} title="Reset password">Password</button>
-                        <button style={s.btnSmBlue} onClick={() => navigate(`/admin/users/${u.id}/profile`)} title="Open profile">Profile</button>
-                        <button style={s.btnSmBlue} onClick={() => onViewSubmissions(u)} title="View submissions">Submissions</button>
-                        <button style={s.btnSmRed} onClick={() => setDelConfirm(u)} title="Delete user">Delete</button>
+                        <button style={solidBtn(BTN_BLUE)} onClick={() => setEditModal(u)} title="Edit user">Edit</button>
+                        <button style={solidBtn(BTN_ORANGE)} onClick={() => setPwModal(u)} title="Reset password">Password</button>
+                        {u.role === 'student' ? (
+                          <button style={solidBtn(BTN_VIOLET)} onClick={() => setRetakeModal(u)} title="Allow a retake of a completed test">Retake</button>
+                        ) : null}
+                        <button style={solidBtn(BTN_CYAN)} onClick={() => navigate(`/admin/users/${u.id}/profile`)} title="Open profile">Profile</button>
+                        <button style={solidBtn(BTN_GREEN)} onClick={() => onViewSubmissions(u)} title="View submissions">Submissions</button>
+                        <button style={solidBtn(BTN_RED_ORANGE)} onClick={() => setDelConfirm(u)} title="Delete user">Delete</button>
                       </>
                     )}
                     metaItems={[
@@ -609,6 +655,9 @@ const UsersTab = ({ onViewSubmissions }) => {
             showToast('User details updated.');
           }}
         />
+      )}
+      {retakeModal && (
+        <StudentRetakeModal student={retakeModal} onClose={() => setRetakeModal(null)} onNotice={showToast} />
       )}
       {delConfirm && (
         <div style={s.overlay}>
@@ -883,8 +932,8 @@ const SubmissionsTab = ({ initialUser }) => {
         </FilterField>
 
         <div style={s.filterActions}>
-          <button style={s.btnBlue} onClick={() => searchUsers()} disabled={loading}>Search</button>
-          <button style={s.btnGray} onClick={resetSearch} disabled={loading}>Reset</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={() => searchUsers()} disabled={loading}>Search</button>
+          <button style={modalBtn(BTN_ORANGE)} onClick={resetSearch} disabled={loading}>Reset</button>
         </div>
       </div>
 
@@ -1032,9 +1081,9 @@ const SubmissionsTab = ({ initialUser }) => {
                             {statusMeta.label}
                           </span>,
                         ]}
-                        subtitle={getSubmissionTestSummary(activeType, sub)}
+                        subtitle={sub.testInfo?.title || `Test #${sub.testId || '—'}`}
                         actions={<button style={s.btnSmRed} onClick={() => deleteSub(activeType, sub.id)} title="Delete submission">Delete</button>}
-                        metaItems={getSubmissionMetaItems(activeType, sub)}
+                        metaItems={getSubmissionMetaItems(activeType, sub, isDarkMode)}
                         style={{
                           borderColor: isSelected ? '#f59e0b' : tone.border,
                           boxShadow: isSelected ? '0 0 0 2px rgba(245, 158, 11, 0.18)' : '0 8px 24px rgba(15, 23, 42, 0.04)',
@@ -1178,8 +1227,8 @@ const DuplicatesTab = () => {
         </FilterField>
 
         <div style={s.filterActions}>
-          <button style={s.btnBlue} onClick={load} disabled={loading}>Reload</button>
-          <button style={s.btnGray} onClick={resetFilters} disabled={loading}>Reset</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={load} disabled={loading}>Reload</button>
+          <button style={modalBtn(BTN_ORANGE)} onClick={resetFilters} disabled={loading}>Reset</button>
         </div>
       </div>
 
@@ -1721,8 +1770,8 @@ const TestsTab = () => {
         )}
 
         <div style={s.filterActions}>
-          <button style={s.btnBlue} onClick={load} disabled={loading}>Reload</button>
-          <button style={s.btnGray} onClick={resetFilters} disabled={loading}>Reset</button>
+          <button style={modalBtn(BTN_BLUE)} onClick={load} disabled={loading}>Reload</button>
+          <button style={modalBtn(BTN_ORANGE)} onClick={resetFilters} disabled={loading}>Reset</button>
         </div>
       </div>
 
@@ -1998,12 +2047,12 @@ const getAdminUserManagementStyles = (isDarkMode) => ({
   label: { fontSize: 13, fontWeight: 500, color: isDarkMode ? '#cbd5e1' : '#374151', display: 'block', marginTop: 4 },
   btnBlue: { background: '#2563eb', color: '#fff', border: 'none', borderRadius: 8, padding: '7px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 12.5, lineHeight: 1.05 },
   btnRed: { background: isDarkMode ? '#b91c1c' : '#dc2626', color: '#fff', border: 'none', borderRadius: 8, padding: '7px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 12.5, lineHeight: 1.05 },
+  btnSmRed: solidBtn(BTN_RED_ORANGE),
+  btnSmBlue: solidBtn(BTN_BLUE),
+  btnSmGray: solidBtn(BTN_SLATE),
+  btnSmAmber: solidBtn(BTN_ORANGE),
+  btnSmGreen: solidBtn(BTN_GREEN),
   btnGray: { background: isDarkMode ? '#1e293b' : '#e5e7eb', color: isDarkMode ? '#e2e8f0' : '#374151', border: isDarkMode ? '1px solid #475569' : 'none', borderRadius: 8, padding: '7px 12px', cursor: 'pointer', fontWeight: 700, fontSize: 12.5, lineHeight: 1.05 },
-  btnSmRed: { background: isDarkMode ? 'rgba(220, 38, 38, 0.16)' : '#fee2e2', color: isDarkMode ? '#fca5a5' : '#b91c1c', border: `1px solid ${isDarkMode ? 'rgba(248, 113, 113, 0.28)' : '#fecaca'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
-  btnSmBlue: { background: isDarkMode ? 'rgba(37, 99, 235, 0.16)' : '#dbeafe', color: isDarkMode ? '#bfdbfe' : '#1d4ed8', border: `1px solid ${isDarkMode ? 'rgba(191, 219, 254, 0.28)' : '#bfdbfe'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
-  btnSmGray: { background: isDarkMode ? 'rgba(71, 85, 105, 0.24)' : '#f3f4f6', color: isDarkMode ? '#cbd5e1' : '#374151', border: `1px solid ${isDarkMode ? 'rgba(148, 163, 184, 0.28)' : '#e5e7eb'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
-  btnSmAmber: { background: isDarkMode ? 'rgba(249, 115, 22, 0.16)' : '#fff7ed', color: isDarkMode ? '#fdba74' : '#c2410c', border: `1px solid ${isDarkMode ? 'rgba(253, 186, 116, 0.28)' : '#fdba74'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
-  btnSmGreen: { background: isDarkMode ? 'rgba(22, 163, 74, 0.16)' : '#dcfce7', color: isDarkMode ? '#bbf7d0' : '#166534', border: `1px solid ${isDarkMode ? 'rgba(187, 247, 208, 0.28)' : '#86efac'}`, borderRadius: 7, padding: '4px 8px', cursor: 'pointer', fontSize: 10.5, fontWeight: 700, whiteSpace: 'nowrap', lineHeight: 1.05 },
   actionGroup: { display: 'flex', gap: 6, justifyContent: 'flex-start', alignItems: 'center', flexWrap: 'wrap' },
   overlay: { position: 'fixed', inset: 0, background: isDarkMode ? 'rgba(2, 6, 23, 0.74)' : 'rgba(15, 23, 42, 0.48)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 },
   modal: { background: isDarkMode ? '#0f172a' : '#fff', borderRadius: 16, padding: 20, width: '90%', maxWidth: 420, boxShadow: isDarkMode ? '0 24px 60px rgba(2, 6, 23, 0.46)' : '0 24px 60px rgba(15,23,42,0.25)', border: `1px solid ${isDarkMode ? '#334155' : '#e5e7eb'}`, color: isDarkMode ? '#e5e7eb' : '#111827' },

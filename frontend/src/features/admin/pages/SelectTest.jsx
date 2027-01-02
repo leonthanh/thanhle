@@ -410,6 +410,7 @@ const SelectTest = () => {
           setAttemptStatus({
             maxAttempts: normalizeAttemptValue(statusData.maxAttempts, fallbackMaxAttempts),
             countsByKey: statusData.countsByKey,
+            grantsByKey: statusData.grantsByKey || {},
           });
           return;
         }
@@ -433,6 +434,7 @@ const SelectTest = () => {
             setAttemptStatus({
               maxAttempts: normalizeAttemptValue(statusDataByUserId.maxAttempts, fallbackMaxAttempts),
               countsByKey: statusDataByUserId.countsByKey,
+              grantsByKey: statusDataByUserId.grantsByKey || {},
             });
             return;
           }
@@ -999,9 +1001,10 @@ const SelectTest = () => {
     }
 
     const usedAttempts = Number(attemptStatus.countsByKey[key] || 0);
+    const extraAttempts = Number(attemptStatus.grantsByKey?.[key] || 0);
     return {
       usedAttempts,
-      isComplete: usedAttempts >= attemptStatus.maxAttempts,
+      isComplete: usedAttempts >= attemptStatus.maxAttempts + extraAttempts,
     };
   };
 

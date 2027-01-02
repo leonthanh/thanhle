@@ -7,6 +7,7 @@ const ListeningSubmission = require('../models/ListeningSubmission');
 const CambridgeSubmission = require('../models/CambridgeSubmission');
 const GatewaySubmission = require('../models/GatewaySubmission');
 const GeneralSubmission = require('../models/GeneralSubmission');
+const RetakeGrant = require('../models/RetakeGrant');
 
 const DEFAULT_MAX_ATTEMPTS_PER_TEST = 1;
 
@@ -141,6 +142,21 @@ const countFinalizedAttempts = async ({ scope, userId, testId, testType } = {}) 
   }
 
   return 0;
+};
+
+const countRetakeGrants = async ({ userId, scope, testId, testType } = {}) => {
+  const normalizedScope = String(scope || '').trim().toLowerCase();
+  return RetakeGrant.count({
+    where: {
+      userId: Number(userId),
+      scope: normalizedScope,
+      testId: Number(testId),
+      testType:
+        normalizedScope === 'cambridge'
+          ? String(testType || '').trim().toLowerCase()
+          : '',
+    },
+  });
 };
 
 const normalizeAttemptStatusTestId = (value) => {
@@ -294,6 +310,22 @@ const getAttemptStatusForStudent = async ({ userId } = {}) => {
     );
   });
 
+  const grantsByKey = {};
+  const grants = await RetakeGrant.findAll({
+    where: { userId: numericUserId },
+    attributes: ['scope', 'testId', 'testType'],
+  });
+  grants.forEach((grant) => {
+    incrementAttemptStatusCount(
+      grantsByKey,
+      buildAttemptStatusKey({
+        scope: grant.scope,
+        testId: grant.testId,
+        testType: grant.testType,
+      })
+    );
+  });
+
   return {
     enforced: true,
     maxAttempts: normalizeAttemptLimit(
@@ -301,6 +333,7 @@ const getAttemptStatusForStudent = async ({ userId } = {}) => {
       DEFAULT_MAX_ATTEMPTS_PER_TEST
     ),
     countsByKey,
+    grantsByKey,
   };
 };
 
@@ -310,7 +343,7 @@ const enforceAttemptLimitForNewSubmission = async ({
   testId,
   testType,
 } = {}) => {
-  const allowedAttempts = await resolveStudentAttemptLimit({ userId });
+  let allowedAttempts = await resolveStudentAttemptLimit({ userId });
   if (!allowedAttempts) {
     return {
       enforced: false,
@@ -319,12 +352,11 @@ const enforceAttemptLimitForNewSubmission = async ({
     };
   }
 
-  const usedAttempts = await countFinalizedAttempts({
-    scope,
-    userId,
-    testId,
-    testType,
-  });
+  const [usedAttempts, extraAttempts] = await Promise.all([
+    countFinalizedAttempts({ scope, userId, testId, testType }),
+    countRetakeGrants({ userId, scope, testId, testType }),
+  ]);
+  allowedAttempts += extraAttempts;
 
   if (usedAttempts >= allowedAttempts) {
     throw createAttemptLimitError({ allowedAttempts, usedAttempts });
@@ -343,4 +375,5 @@ module.exports = {
   enforceAttemptLimitForNewSubmission,
   getAttemptStatusForStudent,
   normalizeAttemptLimit,
+  countFinalizedAttempts,
 };

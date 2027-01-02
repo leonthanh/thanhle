@@ -26,8 +26,11 @@ const ExamLevelSubmission = require('../models/ExamLevelSubmission');
 const AnalyticsEvent = require('../models/AnalyticsEvent');
 const { requireAuth, requireRole } = require('../middlewares/auth');
 const { logError } = require('../logger');
-const { normalizeAttemptLimit } = require('../utils/attemptLimit');
+const { normalizeAttemptLimit, countFinalizedAttempts } = require('../utils/attemptLimit');
+const RetakeGrant = require('../models/RetakeGrant');
 const { summarizeGameActivity } = require('../utils/gameActivity');
+const { buildLiveLearners } = require('../utils/liveLearners');
+const { loadCampusIpMap } = require('../utils/campusIps');
 
 const VIETNAM_TIMEZONE = 'Asia/Ho_Chi_Minh';
 const VIETNAM_OFFSET_MINUTES = 7 * 60;
@@ -589,6 +592,268 @@ router.patch('/users/:id/password', requireAuth, requireRole('admin'), async (re
   }
 });
 
+// Giáo viên chỉ được dùng công cụ học sinh khi admin đã bật quyền (kiểm tra trực tiếp trong DB).
+// key: 'canResetPasswords' | 'canManageAttempts' | null (chỉ cần một trong hai quyền).
+const requireStudentTool = (key = null) => async (req, res, next) => {
+  try {
+    if (req.user.role === 'admin') {
+      req.studentTools = { canResetPasswords: true, canManageAttempts: true };
+      return next();
+    }
+    const teacher = await User.findOne({
+      where: { id: req.user.id, role: 'teacher' },
+      attributes: ['id', 'canResetStudentPasswords', 'canManageStudentAttempts'],
+    });
+    const tools = {
+      canResetPasswords: Boolean(teacher?.canResetStudentPasswords),
+      canManageAttempts: Boolean(teacher?.canManageStudentAttempts),
+    };
+    const allowed = key ? tools[key] : tools.canResetPasswords || tools.canManageAttempts;
+    if (!allowed) {
+      return res.status(403).json({ message: 'Bạn chưa được cấp quyền thực hiện thao tác này.' });
+    }
+    req.studentTools = tools;
+    return next();
+  } catch (err) {
+    logError('Lỗi kiểm tra quyền công cụ học sinh', err);
+    return res.status(500).json({ message: 'Lỗi server.' });
+  }
+};
+
+// GET /api/admin/students?search= — tìm học sinh (admin hoặc giáo viên được cấp ít nhất một quyền)
+router.get('/students', requireAuth, requireRole('admin', 'teacher'), requireStudentTool(), async (req, res) => {
+  try {
+    const search = String(req.query.search || '').trim();
+    const where = { role: 'student' };
+    if (search) {
+      where[Op.or] = [
+        { name: { [Op.like]: `%${search}%` } },
+        { phone: { [Op.like]: `%${search}%` } },
+        { email: { [Op.like]: `%${search}%` } },
+      ];
+    }
+    const students = await User.findAll({
+      where,
+      attributes: ['id', 'name', 'phone', 'email', 'maxAttemptsPerTest', 'createdAt'],
+      order: [['name', 'ASC']],
+      limit: 50,
+    });
+    res.json({ students, permissions: { ...req.studentTools, isAdmin: req.user.role === 'admin' } });
+  } catch (err) {
+    logError('Lỗi tìm học sinh', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
+// PATCH /api/admin/students/:id/max-attempts — đổi số lần làm bài tối đa của học sinh
+router.patch('/students/:id/max-attempts', requireAuth, requireRole('admin', 'teacher'), requireStudentTool('canManageAttempts'), async (req, res) => {
+  try {
+    const parsedLimit = Number.parseInt(String(req.body?.maxAttemptsPerTest), 10);
+    if (!Number.isFinite(parsedLimit) || parsedLimit < 1) {
+      return res.status(400).json({ message: 'Số lần làm bài tối đa phải là số nguyên >= 1.' });
+    }
+    const user = await User.findOne({ where: { id: req.params.id, role: 'student' } });
+    if (!user) return res.status(404).json({ message: 'Không tìm thấy học sinh.' });
+
+    await user.update({ maxAttemptsPerTest: normalizeAttemptLimit(parsedLimit) });
+    res.json({
+      message: `Đã cập nhật số lần làm bài cho "${user.name}".`,
+      id: user.id,
+      maxAttemptsPerTest: user.maxAttemptsPerTest,
+    });
+  } catch (err) {
+    logError('Lỗi cập nhật số lần làm bài của học sinh', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
+// GET /api/admin/students/:id/attempts — các bài đã làm của học sinh + số lượt "làm lại" đã cấp
+router.get('/students/:id/attempts', requireAuth, requireRole('admin', 'teacher'), requireStudentTool('canManageAttempts'), async (req, res) => {
+  try {
+    const student = await User.findOne({
+      where: { id: req.params.id, role: 'student' },
+      attributes: ['id', 'name', 'maxAttemptsPerTest'],
+    });
+    if (!student) return res.status(404).json({ message: 'Không tìm thấy học sinh.' });
+    const userId = student.id;
+    const notDraft = { [Op.or]: [{ finished: true }, { finished: null }] };
+
+    const [writing, reading, listening, cambridge, gateway, general, grants] = await Promise.all([
+      Submission.findAll({
+        where: { userId, [Op.or]: [{ isDraft: false }, { isDraft: null, submittedAt: { [Op.not]: null } }] },
+        attributes: ['testId', 'submittedAt', 'bandOverall'],
+      }),
+      ReadingSubmission.findAll({ where: { userId, ...notDraft }, attributes: ['testId', 'correct', 'total', 'createdAt'] }),
+      ListeningSubmission.findAll({ where: { userId, ...notDraft, total: { [Op.gt]: 0 } }, attributes: ['testId', 'correct', 'total', 'createdAt'] }),
+      CambridgeSubmission.findAll({ where: { userId, ...notDraft }, attributes: ['testId', 'testType', 'testTitle', 'score', 'totalQuestions', 'submittedAt'] }),
+      GatewaySubmission.findAll({ where: { userId, ...notDraft }, attributes: ['testId', 'testType', 'testTitle', 'score', 'totalQuestions', 'submittedAt'] }),
+      GeneralSubmission.findAll({ where: { userId, ...notDraft }, attributes: ['testId', 'testType', 'testTitle', 'score', 'totalQuestions', 'submittedAt'] }),
+      RetakeGrant.findAll({ where: { userId }, attributes: ['id', 'scope', 'testId', 'testType'], order: [['id', 'DESC']] }),
+    ]);
+
+    const readingIds = [...new Set(reading.map((r) => Number(r.testId)).filter(Number.isFinite))];
+    const readingTests = readingIds.length
+      ? await ReadingTest.findAll({ where: { id: readingIds }, attributes: ['id', 'title', 'classCode', 'teacherName'] })
+      : [];
+    const readingTitles = new Map(readingTests.map((t) => [Number(t.id), t]));
+
+    // Lấy chi tiết bài test (tên, lớp, giáo viên) để giáo viên nhận ra đúng bài.
+    const metaByKey = new Map();
+    const loadMeta = async (Model, ids, keyOf, attributes) => {
+      if (!ids.length) return;
+      const rows = await Model.findAll({ where: { id: ids }, attributes });
+      rows.forEach((row) => metaByKey.set(keyOf(row), row));
+    };
+    const ids = (pred) => [...new Set([...writing.map((s) => ({ scope: 'ix-writing', id: s.testId })), ...listening.map((s) => ({ scope: 'ix-listening', id: s.testId })), ...[...cambridge, ...gateway, ...general].map((s) => ({ scope: 'cambridge', id: s.testId, testType: String(s.testType || '').toLowerCase() }))].filter(pred).map((x) => Number(x.id)))];
+    const cambridgeTypes = [...new Set([...cambridge, ...gateway, ...general].map((s) => String(s.testType || '').toLowerCase()))];
+    await Promise.all([
+      loadMeta(WritingTest, ids((x) => x.scope === 'ix-writing'), (r) => `ix-writing:${r.id}:`, ['id', 'index', 'testType', 'classCode', 'teacherName']),
+      loadMeta(ListeningTest, ids((x) => x.scope === 'ix-listening'), (r) => `ix-listening:${r.id}:`, ['id', 'classCode', 'teacherName']),
+      ...cambridgeTypes.map((type) =>
+        loadMeta(
+          cambridgeModelFor(type),
+          ids((x) => x.scope === 'cambridge' && x.testType === type),
+          (r) => `cambridge:${r.id}:${type}`,
+          ['id', 'title', 'classCode', 'teacherName']
+        )
+      ),
+    ]);
+
+    const groups = new Map();
+    const add = (scope, testId, testType, title, lastAt, result) => {
+      const normalizedType = scope === 'cambridge' ? String(testType || '').toLowerCase() : '';
+      const key = `${scope}:${testId}:${normalizedType}`;
+      const entry = groups.get(key) || { scope, testId: Number(testId), testType: normalizedType, title, used: 0, lastAt: null, lastResult: '', grants: 0, latestGrantId: null };
+      entry.used += 1;
+      if (title) entry.title = title;
+      if (!entry.lastAt || (lastAt && new Date(lastAt) > new Date(entry.lastAt))) {
+        entry.lastAt = lastAt;
+        entry.lastResult = result;
+      }
+      groups.set(key, entry);
+    };
+    const ratio = (a, b) => (b ? `${a}/${b}` : '');
+
+    writing.forEach((s) => add('ix-writing', s.testId, '', `Writing #${s.testId}`, s.submittedAt, s.bandOverall != null ? `Band ${s.bandOverall}` : ''));
+    reading.forEach((s) => add('ix-reading', s.testId, '', readingTitles.get(Number(s.testId))?.title || `Reading #${s.testId}`, s.createdAt, ratio(s.correct, s.total)));
+    listening.forEach((s) => add('ix-listening', s.testId, '', `Listening #${s.testId}`, s.createdAt, ratio(s.correct, s.total)));
+    [...cambridge, ...gateway, ...general].forEach((s) =>
+      add('cambridge', s.testId, s.testType, s.testTitle || `${s.testType} #${s.testId}`, s.submittedAt, ratio(s.score, s.totalQuestions))
+    );
+
+    grants.forEach((g) => {
+      const key = `${g.scope}:${g.testId}:${g.scope === 'cambridge' ? g.testType : ''}`;
+      const entry = groups.get(key);
+      if (!entry) return;
+      entry.grants += 1;
+      if (!entry.latestGrantId) entry.latestGrantId = g.id;
+    });
+
+    const maxAttempts = normalizeAttemptLimit(student.maxAttemptsPerTest);
+    const describe = (e) => {
+      if (e.scope === 'ix-reading') {
+        const t = readingTitles.get(e.testId);
+        return { skill: 'Reading', level: 'IX', title: t?.title || `Reading #${e.testId}`, classCode: t?.classCode, teacherName: t?.teacherName };
+      }
+      if (e.scope === 'ix-listening') {
+        const t = metaByKey.get(`ix-listening:${e.testId}:`);
+        return { skill: 'Listening', level: 'IX', title: `Listening #${e.testId}`, classCode: t?.classCode, teacherName: t?.teacherName };
+      }
+      if (e.scope === 'ix-writing') {
+        const t = metaByKey.get(`ix-writing:${e.testId}:`);
+        return { skill: 'Writing', level: 'IX', title: `Writing #${t?.index ?? e.testId}`, classCode: t?.classCode, teacherName: t?.teacherName, subtype: t?.testType };
+      }
+      const t = metaByKey.get(`cambridge:${e.testId}:${e.testType}`);
+      const parts = e.testType.split('-');
+      const skill = e.testType.includes('listening') ? 'Listening' : e.testType.includes('reading') ? 'Reading' : 'Writing';
+      return { skill, level: parts.filter((p) => !['reading', 'listening'].includes(p)).join(' ').toUpperCase(), title: t?.title || e.title, classCode: t?.classCode, teacherName: t?.teacherName };
+    };
+    const tests = [...groups.values()]
+      .map((e) => ({ ...e, ...describe(e), allowed: maxAttempts + e.grants, canRetake: e.used >= maxAttempts + e.grants }))
+      .sort((a, b) => new Date(b.lastAt || 0) - new Date(a.lastAt || 0));
+
+    res.json({ student: { id: student.id, name: student.name }, maxAttempts, tests });
+  } catch (err) {
+    logError('Lỗi lấy danh sách bài đã làm của học sinh', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
+// POST /api/admin/students/:id/retake — cho học sinh làm lại đúng 1 bài (thêm 1 lượt)
+router.post('/students/:id/retake', requireAuth, requireRole('admin', 'teacher'), requireStudentTool('canManageAttempts'), async (req, res) => {
+  try {
+    const scope = String(req.body?.scope || '').trim().toLowerCase();
+    const testId = Number.parseInt(String(req.body?.testId), 10);
+    const testType = scope === 'cambridge' ? String(req.body?.testType || '').trim().toLowerCase() : '';
+    if (!['ix-reading', 'ix-listening', 'ix-writing', 'cambridge'].includes(scope) || !Number.isFinite(testId) || testId <= 0 || (scope === 'cambridge' && !testType)) {
+      return res.status(400).json({ message: 'Thông tin bài test không hợp lệ.' });
+    }
+    const student = await User.findOne({ where: { id: req.params.id, role: 'student' }, attributes: ['id', 'name'] });
+    if (!student) return res.status(404).json({ message: 'Không tìm thấy học sinh.' });
+
+    const [used, extra] = await Promise.all([
+      countFinalizedAttempts({ scope, userId: student.id, testId, testType }),
+      RetakeGrant.count({ where: { userId: student.id, scope, testId, testType } }),
+    ]);
+    const maxAttempts = normalizeAttemptLimit((await User.findByPk(student.id, { attributes: ['maxAttemptsPerTest'] })).maxAttemptsPerTest);
+    if (used < maxAttempts + extra) {
+      return res.status(409).json({ message: 'Học sinh vẫn còn lượt làm bài này, chưa cần cấp thêm.' });
+    }
+
+    await RetakeGrant.create({ userId: student.id, scope, testId, testType, grantedByUserId: req.user.id });
+    res.status(201).json({ message: `Đã cho "${student.name}" làm lại bài này 1 lần.` });
+  } catch (err) {
+    logError('Lỗi cấp lượt làm lại', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
+// DELETE /api/admin/students/:id/retake — thu hồi lượt làm lại chưa dùng
+router.delete('/students/:id/retake', requireAuth, requireRole('admin', 'teacher'), requireStudentTool('canManageAttempts'), async (req, res) => {
+  try {
+    const scope = String(req.body?.scope || req.query.scope || '').trim().toLowerCase();
+    const testId = Number.parseInt(String(req.body?.testId ?? req.query.testId), 10);
+    const testType = scope === 'cambridge' ? String(req.body?.testType || req.query.testType || '').trim().toLowerCase() : '';
+    const userId = Number(req.params.id);
+    const [used, extra] = await Promise.all([
+      countFinalizedAttempts({ scope, userId, testId, testType }),
+      RetakeGrant.count({ where: { userId, scope, testId, testType } }),
+    ]);
+    const user = await User.findOne({ where: { id: userId, role: 'student' }, attributes: ['maxAttemptsPerTest'] });
+    if (!user) return res.status(404).json({ message: 'Không tìm thấy học sinh.' });
+    if (extra < 1 || used >= normalizeAttemptLimit(user.maxAttemptsPerTest) + extra) {
+      return res.status(409).json({ message: 'Không có lượt làm lại chưa dùng để thu hồi.' });
+    }
+    const grant = await RetakeGrant.findOne({ where: { userId, scope, testId, testType }, order: [['id', 'DESC']] });
+    await grant.destroy();
+    res.json({ message: 'Đã thu hồi lượt làm lại.' });
+  } catch (err) {
+    logError('Lỗi thu hồi lượt làm lại', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
+// PATCH /api/admin/students/:id/password — reset mật khẩu học sinh (chỉ role student)
+router.patch('/students/:id/password', requireAuth, requireRole('admin', 'teacher'), requireStudentTool('canResetPasswords'), async (req, res) => {
+  try {
+    const { newPassword } = req.body;
+    if (typeof newPassword !== 'string' || newPassword.length < 6) {
+      return res.status(400).json({ message: 'Mật khẩu mới phải có ít nhất 6 ký tự.' });
+    }
+    const user = await User.findOne({ where: { id: req.params.id, role: 'student' } });
+    if (!user) return res.status(404).json({ message: 'Không tìm thấy học sinh.' });
+
+    user.password = newPassword;
+    await user.save();
+    await RefreshToken.destroy({ where: { userId: user.id } });
+
+    res.json({ message: `Đã đặt lại mật khẩu cho "${user.name}".` });
+  } catch (err) {
+    logError('Lỗi reset mật khẩu học sinh', err);
+    res.status(500).json({ message: 'Lỗi server.' });
+  }
+});
+
 // DELETE /api/admin/users/bulk — xóa nhiều user cùng lúc
 router.delete('/users/bulk', requireAuth, requireRole('admin'), async (req, res) => {
   try {
@@ -802,7 +1067,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
           createdAt: { [Op.gte]: liveWindowStart },
           eventType: { [Op.in]: ['page_view', 'heartbeat'] },
         },
-        attributes: ['userId', 'sessionId', 'eventType', 'pagePath'],
+        attributes: ['userId', 'sessionId', 'eventType', 'pagePath', 'createdAt', 'meta'],
         raw: true,
       }),
       Submission.findAll({
@@ -912,6 +1177,35 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
         raw: true,
       }),
     ]);
+
+    const liveTestGroups = [
+      { label: 'Writing', records: liveWritingDrafts },
+      { label: 'Reading', records: liveReadingSessions },
+      { label: 'Listening', records: liveListeningSessions },
+      { label: 'Cambridge', records: liveCambridgeSessions },
+      { label: 'Gateway', records: liveGatewaySessions },
+      { label: 'General', records: liveGeneralSessions },
+      { label: 'Prepare', records: livePrepareSessions },
+    ];
+    const liveUserIds = new Set();
+    [...liveTestGroups.flatMap((group) => group.records || []), ...(liveVisitorEvents || [])].forEach((row) => {
+      const id = Number(row?.userId);
+      if (Number.isFinite(id) && id > 0) liveUserIds.add(id);
+    });
+    const liveUserRows = liveUserIds.size
+      ? await User.findAll({
+          where: { id: { [Op.in]: Array.from(liveUserIds) } },
+          attributes: ['id', 'name', 'phone'],
+          raw: true,
+        })
+      : [];
+    const liveLearners = buildLiveLearners({
+      testGroups: liveTestGroups,
+      events: liveVisitorEvents,
+      users: liveUserRows,
+      campusIps: await loadCampusIpMap().catch(() => new Map()),
+      buildIdentityKey,
+    });
 
     const liveUsers = new Set();
     addRecordsToIdentitySet(liveUsers, liveWritingDrafts, 'writing-draft');
@@ -1107,6 +1401,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
         sessionsByType: liveSessionsByType,
         cambridgeSessionsByLevel: liveCambridgeSessionsByLevel,
         games: summarizeGameActivity(liveVisitorEvents, buildAnalyticsUserKey),
+        learners: liveLearners,
       },
       today: {
         date: dateLabel,
@@ -1599,6 +1894,42 @@ router.delete('/tests/:scope/:id', requireAuth, requireRole('admin'), async (req
   }
 });
 
+const cambridgeModelFor = (testType) => {
+  const isListening = testType.includes('listening');
+  if (testType.startsWith('gateway-')) return isListening ? GatewayListening : GatewayReading;
+  if (testType.startsWith('general-')) return isListening ? GeneralListening : GeneralReading;
+  return isListening ? CambridgeListening : CambridgeReading;
+};
+
+// Chi tiết bài test (tên, cấp độ, lớp, giáo viên) cho danh sách bài làm.
+const loadTestDetails = async ({ writing = [], reading = [], listening = [], cambridge = [] }) => {
+  const uniq = (list) => [...new Set(list.map(Number).filter(Number.isFinite))];
+  const details = new Map();
+  const byId = async (Model, ids, attributes) => (ids.length ? Model.findAll({ where: { id: ids }, attributes }) : []);
+  const typeOf = (s) => String(s.testType || '').toLowerCase();
+  const cambridgeTypes = [...new Set(cambridge.map(typeOf))];
+
+  const [writingRows, readingRows, listeningRows, ...cambridgeRows] = await Promise.all([
+    byId(WritingTest, uniq(writing.map((s) => s.testId)), ['id', 'index', 'testType', 'classCode', 'teacherName']),
+    byId(ReadingTest, uniq(reading.map((s) => s.testId)), ['id', 'title', 'classCode', 'teacherName']),
+    byId(ListeningTest, uniq(listening.map((s) => s.testId)), ['id', 'classCode', 'teacherName']),
+    ...cambridgeTypes.map((type) =>
+      byId(cambridgeModelFor(type), uniq(cambridge.filter((s) => typeOf(s) === type).map((s) => s.testId)), ['id', 'title', 'classCode', 'teacherName'])
+    ),
+  ]);
+
+  writingRows.forEach((t) => details.set(`ix-writing:${t.id}:`, { skill: 'Writing', level: 'IX', title: `Writing #${t.index ?? t.id}`, subtype: t.testType, classCode: t.classCode, teacherName: t.teacherName }));
+  readingRows.forEach((t) => details.set(`ix-reading:${t.id}:`, { skill: 'Reading', level: 'IX', title: t.title || `Reading #${t.id}`, classCode: t.classCode, teacherName: t.teacherName }));
+  listeningRows.forEach((t) => details.set(`ix-listening:${t.id}:`, { skill: 'Listening', level: 'IX', title: `Listening #${t.id}`, classCode: t.classCode, teacherName: t.teacherName }));
+  cambridgeTypes.forEach((type, index) => {
+    const parts = type.split('-');
+    const skill = type.includes('listening') ? 'Listening' : type.includes('reading') ? 'Reading' : 'Writing';
+    const level = parts.filter((p) => !['reading', 'listening'].includes(p)).join(' ').toUpperCase();
+    cambridgeRows[index].forEach((t) => details.set(`cambridge:${t.id}:${type}`, { skill, level, title: t.title || `${type} #${t.id}`, classCode: t.classCode, teacherName: t.teacherName }));
+  });
+  return details;
+};
+
 // GET /api/admin/submissions?userId=123
 router.get('/submissions', requireAuth, requireRole('admin'), async (req, res) => {
   try {
@@ -1648,7 +1979,21 @@ router.get('/submissions', requireAuth, requireRole('admin'), async (req, res) =
       }),
     ]);
 
-    res.json({ writing, reading, listening, cambridge, gateway, general });
+    const details = await loadTestDetails({ writing, reading, listening, cambridge: [...cambridge, ...gateway, ...general] });
+    const withInfo = (rows, scope) => rows.map((row) => {
+      const plain = row.toJSON();
+      const type = scope === 'cambridge' ? String(plain.testType || '').toLowerCase() : '';
+      return { ...plain, testInfo: details.get(`${scope}:${plain.testId}:${type}`) || null };
+    });
+
+    res.json({
+      writing: withInfo(writing, 'ix-writing'),
+      reading: withInfo(reading, 'ix-reading'),
+      listening: withInfo(listening, 'ix-listening'),
+      cambridge: withInfo(cambridge, 'cambridge'),
+      gateway: withInfo(gateway, 'cambridge'),
+      general: withInfo(general, 'cambridge'),
+    });
   } catch (err) {
     logError('Lỗi lấy submissions', err);
     res.status(500).json({ message: 'Lỗi server.' });
