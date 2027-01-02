@@ -1,5 +1,6 @@
 import React, { useCallback } from "react";
 import { hostPath } from "../../../utils/api";
+import { resolveShareImageUrl } from "../../../utils/oneDriveImageUrls";
 
 /**
  * LookReadWriteDisplay – Cambridge Movers Part 6 (student view)
@@ -111,7 +112,7 @@ export default function LookReadWriteDisplay({
     <div style={{ padding: "0 4px" }}>
       {partImage && (
         <img
-          src={/^https?:\/\//i.test(partImage) ? partImage : hostPath(partImage)}
+          src={/^https?:\/\//i.test(partImage) ? resolveShareImageUrl(partImage) : hostPath(partImage)}
           alt="Part illustration"
           style={{
             width: "100%",

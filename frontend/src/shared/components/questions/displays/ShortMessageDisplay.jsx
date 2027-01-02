@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { hostPath } from '../../../utils/api';
+import { resolveShareImageUrl } from '../../../utils/oneDriveImageUrls';
 
 /**
  * ShortMessageDisplay - Display component for short-message writing (KET Part 7)
@@ -41,7 +42,7 @@ const ShortMessageDisplay = ({
             {images.map((imageUrl, idx) => (
               <div key={idx} style={styles.imageCard}>
                 <img 
-                  src={hostPath(imageUrl)} 
+                  src={hostPath(resolveShareImageUrl(imageUrl))} 
                   alt={`Scene ${idx + 1}`}
                   style={styles.image}
                 />
