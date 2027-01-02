@@ -1027,38 +1027,38 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
     ] = await Promise.all([
       Submission.findAll({
         where: liveWritingDraftWhere,
-        attributes: ['id', 'userId', 'userPhone', 'userName'],
+        attributes: ['id', 'userId', 'userPhone', 'userName', 'testId'],
         raw: true,
       }),
       ReadingSubmission.findAll({
         where: liveRuntimeWhere,
-        attributes: ['id', 'userId', 'userName'],
+        attributes: ['id', 'userId', 'userName', 'testId'],
         raw: true,
       }),
       ListeningSubmission.findAll({
         where: liveRuntimeWhere,
-        attributes: ['id', 'userId', 'userName'],
+        attributes: ['id', 'userId', 'userName', 'testId'],
         raw: true,
       }),
       CambridgeSubmission.findAll({
         where: liveRuntimeWhere,
-        attributes: ['id', 'userId', 'studentPhone', 'studentName', 'testType'],
+        attributes: ['id', 'userId', 'studentPhone', 'studentName', 'testType', 'testId'],
         raw: true,
       }),
       GatewaySubmission.findAll({
         where: liveRuntimeWhere,
-        attributes: ['id', 'userId', 'studentPhone', 'studentName'],
+        attributes: ['id', 'userId', 'studentPhone', 'studentName', 'testType', 'testId'],
         raw: true,
       }),
       GeneralSubmission.findAll({
         where: liveRuntimeWhere,
-        attributes: ['id', 'userId', 'studentPhone', 'studentName'],
+        attributes: ['id', 'userId', 'studentPhone', 'studentName', 'testType', 'testId'],
         raw: true,
       }),
       prepareLevelId
         ? ExamLevelSubmission.findAll({
             where: { ...liveRuntimeWhere, levelId: prepareLevelId },
-            attributes: ['id', 'userId', 'studentPhone', 'studentName'],
+            attributes: ['id', 'userId', 'studentPhone', 'studentName', 'skill', 'testType', 'testId'],
             raw: true,
           })
         : Promise.resolve([]),
@@ -1178,7 +1178,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
       }),
     ]);
 
-    const liveTestGroups = [
+    const liveTestGroups = await attachLiveTestInfo([
       { label: 'Writing', records: liveWritingDrafts },
       { label: 'Reading', records: liveReadingSessions },
       { label: 'Listening', records: liveListeningSessions },
@@ -1186,7 +1186,7 @@ router.get('/usage-overview', requireAuth, requireRole('admin', 'teacher'), asyn
       { label: 'Gateway', records: liveGatewaySessions },
       { label: 'General', records: liveGeneralSessions },
       { label: 'Prepare', records: livePrepareSessions },
-    ];
+    ]);
     const liveUserIds = new Set();
     [...liveTestGroups.flatMap((group) => group.records || []), ...(liveVisitorEvents || [])].forEach((row) => {
       const id = Number(row?.userId);
@@ -1928,6 +1928,50 @@ const loadTestDetails = async ({ writing = [], reading = [], listening = [], cam
     cambridgeRows[index].forEach((t) => details.set(`cambridge:${t.id}:${type}`, { skill, level, title: t.title || `${type} #${t.id}`, classCode: t.classCode, teacherName: t.teacherName }));
   });
   return details;
+};
+
+// Gắn thông tin đề vào từng phiên đang làm để cột Test hiển thị giống bảng Retake.
+const attachLiveTestInfo = async (groups) => {
+  const recordsOf = (...labels) => groups.filter((g) => labels.includes(g.label)).flatMap((g) => g.records || []);
+  const prepareIds = recordsOf('Prepare').map((r) => r.testId).filter(Boolean);
+
+  // Lỗi tra đề không được làm hỏng cả trang thống kê: khi đó cột Test chỉ hiện "Level - Skill".
+  const [details, prepareTests] = await Promise.all([
+    loadTestDetails({
+      writing: recordsOf('Writing'),
+      reading: recordsOf('Reading'),
+      listening: recordsOf('Listening'),
+      cambridge: recordsOf('Cambridge', 'Gateway', 'General'),
+    }),
+    prepareIds.length
+      ? ExamLevelTest.findAll({ where: { id: prepareIds }, attributes: ['id', 'title', 'classCode', 'teacherName'] })
+      : [],
+  ]).catch((err) => {
+    logError('Lỗi lấy thông tin đề đang làm', err);
+    return [new Map(), []];
+  });
+  const prepareById = new Map(prepareTests.map((test) => [Number(test.id), test]));
+
+  const infoFor = (label, record) => {
+    if (label === 'Prepare') {
+      const test = prepareById.get(Number(record.testId));
+      if (!test) return null;
+      const skill = record.skill === 'listening' ? 'Listening' : 'Reading & Writing';
+      return { level: 'PREPARE', skill, title: test.title, classCode: test.classCode, teacherName: test.teacherName };
+    }
+    const scope = ['Writing', 'Reading', 'Listening'].includes(label) ? `ix-${label.toLowerCase()}` : 'cambridge';
+    const type = scope === 'cambridge' ? String(record.testType || '').toLowerCase() : '';
+    return details.get(`${scope}:${record.testId}:${type}`) || null;
+  };
+
+  return groups.map(({ label, records }) => ({
+    label,
+    records: (records || []).map((record) => {
+      const testInfo = infoFor(label, record);
+      // Writing dùng chung cho IX và PET nên lấy loại đề để ghi đúng nhãn.
+      return { ...record, testType: record.testType || testInfo?.subtype, testInfo };
+    }),
+  }));
 };
 
 // GET /api/admin/submissions?userId=123

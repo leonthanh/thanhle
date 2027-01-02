@@ -3,7 +3,42 @@ const { getGameIdFromPath, classifyGameId } = require('./gameActivity');
 
 const text = (value) => String(value ?? '').trim();
 
-const normalizeIp = (value = '') => text(value).replace(/^::ffff:/i, '').slice(0, 64);
+// ::1 là địa chỉ máy nội bộ viết kiểu IPv6, coi như 127.0.0.1.
+const normalizeIp = (value = '') => {
+  const ip = text(value).replace(/^::ffff:/i, '').slice(0, 64);
+  return ip === '::1' ? '127.0.0.1' : ip;
+};
+
+// MariaDB trả cột JSON về dạng chuỗi khi query raw, nên phải parse trước khi đọc meta.ip.
+const parseMeta = (meta) => {
+  if (typeof meta !== 'string') return meta || {};
+  try {
+    return JSON.parse(meta) || {};
+  } catch {
+    return {};
+  }
+};
+
+const LEVEL_NAMES = { ket: 'KET', pet: 'PET', flyers: 'Flyers', movers: 'Movers', starters: 'Starters' };
+
+// Nhãn "Level - Skill" cho cột Test. groupLabel là tên bảng bài làm (Reading, Cambridge, Prepare...).
+const describeTest = (groupLabel, record = {}) => {
+  const testType = text(record.testType).toLowerCase();
+
+  if (groupLabel === 'Writing') return testType === 'pet-writing' ? 'PET - Writing' : 'IX - Writing';
+  if (groupLabel === 'Reading' || groupLabel === 'Listening') return `IX - ${groupLabel}`;
+
+  const isListening = `${text(record.skill)} ${testType}`.toLowerCase().includes('listening');
+  if (groupLabel === 'Cambridge') {
+    const level = LEVEL_NAMES[testType.split('-')[0]];
+    if (!level) return groupLabel;
+    return `${level} - ${isListening ? 'Listening' : 'Reading & Writing'}`;
+  }
+
+  if (!testType && !record.skill) return groupLabel;
+  const readingName = groupLabel === 'General' ? 'Reading' : 'Reading & Writing';
+  return `${groupLabel} - ${isListening ? 'Listening' : readingName}`;
+};
 
 // CAMPUS_IPS="1.2.3.4=Cơ sở 1;5.6.7.8=Cơ sở 2" (public IP của mạng wifi từng cơ sở).
 const parseCampusIps = (raw = process.env.CAMPUS_IPS) => {
@@ -57,7 +92,14 @@ const buildLiveLearners = ({ testGroups = [], events = [], users = [], buildIden
       if (Number.isFinite(userId) && userId > 0) entry.userId = userId;
       entry.name = entry.name || text(record?.userName || record?.studentName);
       entry.phone = entry.phone || text(record?.userPhone || record?.studentPhone);
-      entry.tests[label] = (entry.tests[label] || 0) + 1;
+      const testLabel = describeTest(label, record);
+      const testId = record?.testId || null;
+      const testKey = `${testLabel}|${testId}`;
+      if (!entry.tests[testKey]) {
+        // testInfo: tên đề, level, skill, lớp, giáo viên (giống bảng Retake).
+        entry.tests[testKey] = { label: testLabel, count: 0, testId, ...record?.testInfo };
+      }
+      entry.tests[testKey].count += 1;
       entry.attempts += 1;
     });
   });
@@ -72,7 +114,7 @@ const buildLiveLearners = ({ testGroups = [], events = [], users = [], buildIden
 
     const createdAt = event?.createdAt ? new Date(event.createdAt) : null;
     const time = createdAt && !Number.isNaN(createdAt.getTime()) ? createdAt : null;
-    const ip = normalizeIp(event?.meta?.ip);
+    const ip = normalizeIp(parseMeta(event?.meta).ip);
 
     const gameInfo = classifyGameId(getGameIdFromPath(text(event?.pagePath).split('?')[0]));
     const existing = entries.get(key);
@@ -99,7 +141,7 @@ const buildLiveLearners = ({ testGroups = [], events = [], users = [], buildIden
         phone: text(user?.phone) || entry.phone,
         inTest: entry.attempts > 0,
         attempts: entry.attempts,
-        tests: Object.entries(entry.tests).map(([label, count]) => ({ label, count })),
+        tests: Object.values(entry.tests),
         inGame: entry.games.size > 0,
         games: Array.from(entry.games),
         ip,
